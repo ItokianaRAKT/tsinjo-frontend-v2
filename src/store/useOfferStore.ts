@@ -9,10 +9,10 @@ import {
   type Offer,
   type OfferId,
   type OfferInput,
+  type OfferPlace,
+  type OfferUnit,
   type PickupWindow,
-  type Place,
   type PublicationStatus,
-  type Unit,
 } from '../schemas'
 
 /** Données du formulaire « Publier », avant complétion des champs calculés. */
@@ -22,13 +22,19 @@ export interface OfferDraft {
   name: string
   description: string
   categoryId: CategoryId
-  place: Place
+  place: OfferPlace
+  /** Quartier saisi librement si `place` vaut « Autre ». */
+  placeCustom?: string
   quantity: number
-  unit: Unit
+  unit: OfferUnit
+  /** Unité saisie librement si `unit` vaut « Autre ». */
+  unitCustom?: string
   /** Prix d’origine facultatif (sans lui, pas de réduction affichée). */
   originalPrice?: number
   price: number
   pickupUntil: PickupWindow
+  /** Date limite de consommation (`AAAA-MM-JJ`), facultative. */
+  dlc?: string
   /** Teinte de repli ; déduite de la catégorie si absente. */
   tone?: string
   /** Slug de la photo ; déduit du nom du produit si absent. */
@@ -49,10 +55,7 @@ const TONE_BY_CATEGORY: Record<CategoryId, string> = {
 }
 
 /** Transitions autorisées du cycle de publication (onglet « Publications »). */
-const PUBLICATION_TRANSITIONS: Record<
-  PublicationStatus,
-  readonly PublicationStatus[]
-> = {
+const PUBLICATION_TRANSITIONS: Record<PublicationStatus, readonly PublicationStatus[]> = {
   Active: ['Réservée', 'Retirée'],
   'Réservée': ['Terminée', 'Retirée'],
   Terminée: [],
@@ -91,20 +94,12 @@ export const useOfferStore = create<OfferStoreState>()(
     (set, get) => ({
       ...createSeedState(),
       publishOffer: (draft) => {
+        const { tone, imageSlug, ...fields } = draft
         const candidate: OfferInput = {
           id: get().nextOfferId,
-          merchantId: draft.merchantId.trim(),
-          name: draft.name.trim(),
-          description: draft.description.trim(),
-          categoryId: draft.categoryId,
-          place: draft.place,
-          quantity: draft.quantity,
-          unit: draft.unit,
-          originalPrice: draft.originalPrice,
-          price: draft.price,
-          pickupUntil: draft.pickupUntil,
-          tone: draft.tone ?? TONE_BY_CATEGORY[draft.categoryId],
-          imageSlug: draft.imageSlug ?? slugify(draft.name),
+          ...fields,
+          tone: tone ?? TONE_BY_CATEGORY[draft.categoryId],
+          imageSlug: imageSlug ?? slugify(draft.name),
         }
 
         const parsed = OfferSchema.safeParse(candidate)

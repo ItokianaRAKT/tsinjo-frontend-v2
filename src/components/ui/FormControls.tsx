@@ -1,5 +1,7 @@
 import type { ChangeEvent } from 'react'
 import { FormField } from './FormField'
+import { CustomSelect, type CustomSelectOption } from './CustomSelect'
+import { NumberStepper } from './NumberStepper'
 
 interface ControlProps {
   id: string
@@ -10,22 +12,21 @@ interface ControlProps {
 }
 
 interface TextFieldProps extends ControlProps {
-  maxLength: number
+  maxLength?: number
   placeholder?: string
   multiline?: boolean
+  /** `date` ou `time` : sélecteurs natifs (retrait, DLC). */
+  type?: 'date' | 'time'
+  /** Bornes natives des sélecteurs temporels (ISO). */
+  min?: string
 }
 
 interface NumberFieldProps extends ControlProps {
   min: number
 }
 
-interface SelectOption {
-  value: string
-  label: string
-}
-
 interface SelectFieldProps extends ControlProps {
-  options: readonly SelectOption[]
+  options: readonly CustomSelectOption[]
 }
 
 /** Style commun des contrôles (`.field input/select/textarea` de la maquette). */
@@ -36,7 +37,7 @@ const controlClass = (invalid: boolean): string =>
     invalid ? 'border-warn' : 'border-ink',
   ].join(' ')
 
-/** Champ texte (ou zone de texte si `multiline`) avec compteur de caractères. */
+/** Champ texte (ou zone de texte si `multiline`) ; `type` pour date/heure. */
 export function TextField({
   id,
   label,
@@ -46,6 +47,8 @@ export function TextField({
   maxLength,
   placeholder,
   multiline = false,
+  type,
+  min,
 }: TextFieldProps) {
   return (
     <FormField id={id} label={label} error={error}>
@@ -66,6 +69,8 @@ export function TextField({
         ) : (
           <input
             {...control}
+            type={type}
+            min={min}
             value={value}
             maxLength={maxLength}
             placeholder={placeholder}
@@ -78,43 +83,23 @@ export function TextField({
   )
 }
 
-/** Champ numérique entier (`type="number"`), rejeté par Zod si vide ou invalide. */
+/** Champ numérique entier avec boutons + / − (flèches natives masquées). */
 export function NumberField({ id, label, value, error, onChange, min }: NumberFieldProps) {
   return (
     <FormField id={id} label={label} error={error}>
       {(control) => (
-        <input
-          {...control}
-          type="number"
-          min={min}
-          inputMode="numeric"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className={controlClass(control['aria-invalid'])}
-        />
+        <NumberStepper {...control} label={label} min={min} value={value} onChange={onChange} />
       )}
     </FormField>
   )
 }
 
-/** Sélecteur à options (`.field select` de la maquette). */
+/** Sélecteur à options stylisé (flèche du sprite, `.field select`). */
 export function SelectField({ id, label, value, error, onChange, options }: SelectFieldProps) {
   return (
     <FormField id={id} label={label} error={error}>
       {(control) => (
-        <select
-          {...control}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className={controlClass(control['aria-invalid'])}
-        >
-          <option value="">Choisir…</option>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <CustomSelect {...control} value={value} options={options} onChange={onChange} />
       )}
     </FormField>
   )

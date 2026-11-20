@@ -1,4 +1,5 @@
 import { categories, merchants } from '../../data/mockData'
+import { placeLabel, unitLabel } from '../../lib/format'
 import type { CategoryIcon, Offer, Reservation, ReservationStatus } from '../../schemas'
 import { merchantNameOf, useAllOffers, useCartStore } from '../../store'
 import { Icon } from '../ui/Icon'
@@ -62,7 +63,7 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
           <ReservationStatusBadge status={reservation.status} />
         </div>
         <p className="mt-1 text-sm text-ink-2">
-          {merchant} · {offer.place}
+          {merchant} · {placeLabel(offer)}
         </p>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
           <span className="inline-flex items-center gap-1.5">
@@ -70,7 +71,7 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
             À récupérer : {offer.pickupUntil}
           </span>
           <span>
-            {reservation.quantity} {offer.unit} · Total{' '}
+            {reservation.quantity} {unitLabel(offer)} · Total{' '}
             <b className="font-semibold text-ink">{formatAr(total)}</b>
           </span>
           <span>

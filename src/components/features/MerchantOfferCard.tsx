@@ -1,5 +1,5 @@
 import { categories } from '../../data/mockData'
-import { formatAr } from '../../lib/format'
+import { formatAr, formatDlc, placeLabel, unitLabel } from '../../lib/format'
 import type { Offer, PublicationStatus } from '../../schemas'
 import { remainingQuantity, useCartStore, useOfferStore } from '../../store'
 import { Icon } from '../ui/Icon'
@@ -68,15 +68,20 @@ export function MerchantOfferCard({ offer }: MerchantOfferCardProps) {
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
           <span className="inline-flex items-center gap-1.5">
             <Icon name="pin" />
-            {offer.place}
+            {placeLabel(offer)}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Icon name="clock" />
             {offer.pickupUntil}
           </span>
+          {offer.dlc !== undefined && (
+            <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+              DLC {formatDlc(offer.dlc)}
+            </span>
+          )}
           <span>
-            <b className="font-semibold text-ink">{remaining}</b>/{offer.quantity} {offer.unit}{' '}
-            restants
+            <b className="font-semibold text-ink">{remaining}</b>/{offer.quantity}{' '}
+            {unitLabel(offer)} restants
           </span>
           <span>
             <b className="font-semibold text-ink">{formatAr(offer.price)}</b>{' '}

@@ -13,6 +13,14 @@ import { chromium } from 'playwright-core'
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:4173'
 const BUTTON_NAME = /Publier l.offre/
 
+/** Date locale en décalage de jours, au format ISO des `input[type="date"]`. */
+const isoDay = (offset) => {
+  const day = new Date()
+  day.setDate(day.getDate() + offset)
+  const pad = (part) => String(part).padStart(2, '0')
+  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`
+}
+
 /** Erreurs attendues après une soumission sur formulaire vide. */
 const EXPECTED_ERRORS = {
   '#name-error': '3 caractères minimum.',
@@ -21,7 +29,7 @@ const EXPECTED_ERRORS = {
   '#quantity-error': 'Saisissez un nombre valide.',
   '#unit-error': 'Choisissez une option dans la liste.',
   '#price-error': 'Saisissez un nombre valide.',
-  '#pickupUntil-error': 'Choisissez une option dans la liste.',
+  '#pickupTime-error': 'Choisissez une heure de retrait.',
   '#place-error': 'Choisissez une option dans la liste.',
 }
 
@@ -63,7 +71,8 @@ try {
   await page.selectOption('#unit', 'pièces')
   await page.fill('#originalPrice', '5000')
   await page.fill('#price', '2500')
-  await page.selectOption('#pickupUntil', 'Demain, 12 h')
+  await page.fill('#pickupDate', isoDay(1))
+  await page.fill('#pickupTime', '12:00')
   await page.selectOption('#place', 'Analakely')
   await page.getByRole('button', { name: BUTTON_NAME }).click()
 
@@ -89,7 +98,8 @@ try {
   await page.fill('#quantity', '6')
   await page.selectOption('#unit', 'pots')
   await page.fill('#price', '500')
-  await page.selectOption('#pickupUntil', 'Demain, 12 h')
+  await page.fill('#pickupDate', isoDay(1))
+  await page.fill('#pickupTime', '12:00')
   await page.selectOption('#place', 'Analakely')
   await page.getByRole('button', { name: BUTTON_NAME }).click()
   const plainCard = page.locator('article').filter({ hasText: 'Yaourts du soir' })

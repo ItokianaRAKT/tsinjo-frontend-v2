@@ -1,5 +1,5 @@
 import { categories, merchants } from '../../data/mockData'
-import { formatAr, singularUnit } from '../../lib/format'
+import { formatAr, formatDlc, placeLabel, singularUnit, unitLabel } from '../../lib/format'
 import type { Offer, OfferId } from '../../schemas'
 import { discountPercent, merchantNameOf } from '../../store'
 import { Icon } from '../ui/Icon'
@@ -29,7 +29,8 @@ export function OfferCard({
 }: OfferCardProps) {
   const seller = merchantNameOf(offer, merchants)
   const category = categories.find((item) => item.id === offer.categoryId)
-  const stockLabel = remaining > 0 ? `${remaining} ${offer.unit} restants` : 'Épuisé'
+  const unit = unitLabel(offer)
+  const stockLabel = remaining > 0 ? `${remaining} ${unit} restants` : 'Épuisé'
   const discount = discountPercent(offer)
   const { originalPrice } = offer
 
@@ -71,7 +72,7 @@ export function OfferCard({
         {originalPrice !== undefined && (
           <s className="text-[0.95rem] text-ink-2">{formatAr(originalPrice)}</s>
         )}
-        <span className="text-[0.95rem] text-ink-2">/ {singularUnit(offer.unit)}</span>
+        <span className="text-[0.95rem] text-ink-2">/ {singularUnit(unit)}</span>
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.88rem] text-ink-2">
@@ -81,12 +82,15 @@ export function OfferCard({
         </span>
         <span className="inline-flex items-center gap-1">
           <Icon name="pin" />
-          {offer.place}
+          {placeLabel(offer)}
         </span>
         <span className="inline-flex items-center gap-1">
           <Icon name="clock" />
           {offer.pickupUntil}
         </span>
+        {offer.dlc !== undefined && (
+          <span className="font-semibold text-ink">DLC {formatDlc(offer.dlc)}</span>
+        )}
         <span className={remaining > 0 ? '' : 'font-semibold text-warn'}>{stockLabel}</span>
       </div>
 

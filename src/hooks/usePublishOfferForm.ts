@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { z } from 'zod'
-import type { CategoryId, PickupWindow, Place, Unit } from '../schemas'
+import type { CategoryId, OfferPlace, OfferUnit } from '../schemas'
+import { pickupLabel, todayISO } from '../lib/format'
+import { mapIssues, type ZodIssue } from '../lib/zodIssues'
 import { useOfferStore, useUserStore, type OfferDraft } from '../store'
 
 /** Valeurs brutes du formulaire de publication (chaînes saisies). */
@@ -10,46 +11,27 @@ export interface PublishFormValues {
   categoryId: string
   quantity: string
   unit: string
+  /** Précision de l’unité si « Autre » est sélectionné. */
+  unitCustom: string
   originalPrice: string
   price: string
-  pickupUntil: string
+  pickupDate: string
+  pickupTime: string
   place: string
+  /** Nom du quartier si « Autre » est sélectionné. */
+  placeCustom: string
+  dlc: string
 }
 
 /** Erreur par champ, plus la clé `form` pour les issues hors champs. */
 export type PublishFormErrors = Partial<Record<keyof PublishFormValues | 'form', string>>
 
-type PublishField = keyof PublishFormValues
+export type PublishField = keyof PublishFormValues
 
 const EMPTY_VALUES: PublishFormValues = {
-  name: '', description: '', categoryId: '', quantity: '', unit: '',
-  originalPrice: '', price: '', pickupUntil: '', place: '',
-}
-
-type ZodIssue = z.ZodError['issues'][number]
-
-/** Traduit une issue Zod en message français lisible (sinon le message brut). */
-function issueMessage(issue: ZodIssue): string {
-  switch (issue.code) {
-    case 'too_small':
-      if (issue.origin === 'string') return `${issue.minimum} caractères minimum.`
-      if (issue.origin === 'number') {
-        return issue.inclusive
-          ? `Au moins ${issue.minimum}.`
-          : `Doit être supérieur à ${issue.minimum}.`
-      }
-      return issue.message
-    case 'too_big':
-      if (issue.origin === 'string') return `${issue.maximum} caractères maximum.`
-      if (issue.origin === 'number') return `Au plus ${issue.maximum}.`
-      return issue.message
-    case 'invalid_value':
-      return 'Choisissez une option dans la liste.'
-    case 'invalid_type':
-      return issue.expected === 'number' ? 'Saisissez un nombre valide.' : 'Ce champ est requis.'
-    default:
-      return issue.message
-  }
+  name: '', description: '', categoryId: '', quantity: '', unit: '', unitCustom: '',
+  originalPrice: '', price: '', place: '', placeCustom: '', dlc: '',
+  pickupDate: todayISO(), pickupTime: '',
 }
 
 /**
@@ -58,21 +40,15 @@ function issueMessage(issue: ZodIssue): string {
  */
 const DERIVED_FIELD_ALIAS: Partial<Record<string, PublishField>> = { tone: 'categoryId' }
 
-/** Champ ciblé par une issue (les issues hors formulaire partent sur `form`). */
-function fieldKey(path: readonly PropertyKey[]): PublishField | 'form' {
-  const [head] = path
+/**
+ * Champ ciblé par une issue : le créneau `pickupUntil` combiné (date + heure)
+ * vise la saisie restée vide, sinon la clé issue ou `form`.
+ */
+function fieldOf(issue: ZodIssue, pickup: PublishField | null): PublishField | 'form' {
+  const [head] = issue.path
+  if (head === 'pickupUntil') return pickup ?? 'form'
   const key = typeof head === 'string' ? DERIVED_FIELD_ALIAS[head] ?? head : null
   return key !== null && key in EMPTY_VALUES ? (key as PublishField) : 'form'
-}
-
-/** Regroupe les issues Zod par champ (la première issue d’un champ gagne). */
-function mapIssues(error: z.ZodError): PublishFormErrors {
-  const errors: PublishFormErrors = {}
-  for (const issue of error.issues) {
-    const key = fieldKey(issue.path)
-    if (errors[key] === undefined) errors[key] = issueMessage(issue)
-  }
-  return errors
 }
 
 /** Saisie numérique → nombre (vide ou illisible : `NaN`, rejeté par Zod). */
@@ -88,22 +64,31 @@ function toOptionalInt(value: string): number | undefined {
   return value.trim() === '' ? undefined : Number.parseInt(value, 10)
 }
 
+/** Vide → `undefined` (facultatif sauf affinage « Autre » d’`OfferSchema`). */
+function optionalText(value: string): string | undefined {
+  return value.trim() === '' ? undefined : value
+}
+
 /**
  * Passe les valeurs au store : les sélecteurs encore vides (`''`) partent
- * tels quels, `publishOffer()` les rejette et leurs issues reviennent ici.
+ * tels quels, `publishOffer()` les rejette et leurs issues reviennent ici ;
+ * date + heure de retrait sont combinées en un seul libellé.
  */
 function toDraft(values: PublishFormValues, merchantId: string): OfferDraft {
   return {
-    merchantId,
-    name: values.name,
-    description: values.description,
+    merchantId: merchantId.trim(),
+    name: values.name.trim(),
+    description: values.description.trim(),
     categoryId: values.categoryId as CategoryId,
-    place: values.place as Place,
+    place: values.place as OfferPlace,
+    placeCustom: optionalText(values.placeCustom),
     quantity: toInt(values.quantity),
-    unit: values.unit as Unit,
+    unit: values.unit as OfferUnit,
+    unitCustom: optionalText(values.unitCustom),
     originalPrice: toOptionalInt(values.originalPrice),
     price: toInt(values.price),
-    pickupUntil: values.pickupUntil as PickupWindow,
+    pickupUntil: pickupLabel(values.pickupDate, values.pickupTime),
+    dlc: optionalText(values.dlc),
   }
 }
 
@@ -137,10 +122,14 @@ export function usePublishOfferForm(): PublishOfferFormState {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
+    const pickupField =
+      values.pickupDate === '' ? 'pickupDate' : values.pickupTime === '' ? 'pickupTime' : null
     const result = publishOffer(toDraft(values, merchantId))
 
     if (!result.ok) {
-      const nextErrors = mapIssues(result.error)
+      const nextErrors = mapIssues(result.error, (issue) => fieldOf(issue, pickupField))
+      if (values.pickupDate === '') nextErrors.pickupDate = 'Choisissez une date de retrait.'
+      if (values.pickupTime === '') nextErrors.pickupTime = 'Choisissez une heure de retrait.'
       setErrors(nextErrors)
       setSuccess(null)
       const firstField = Object.keys(nextErrors).find((key) => key !== 'form')

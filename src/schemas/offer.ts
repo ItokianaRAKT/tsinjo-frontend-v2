@@ -3,8 +3,8 @@ import { CategoryIdSchema } from './category'
 import {
   PickupWindowSchema,
   PublicationStatusSchema,
-  PlaceSchema,
-  UnitSchema,
+  OfferPlaceSchema,
+  OfferUnitSchema,
 } from './enums'
 
 /** Clé primaire d’une offre (anti-gaspi). */
@@ -24,13 +24,19 @@ export const OfferSchema = z
     description: z.string().min(20).max(500),
     categoryId: CategoryIdSchema,
     merchantId: z.string().min(2).max(60),
-    place: PlaceSchema,
+    place: OfferPlaceSchema,
+    /** Quartier saisi librement quand `place` vaut « Autre ». */
+    placeCustom: z.string().trim().min(2).max(40).optional(),
     quantity: z.number().int().min(1),
-    unit: UnitSchema,
+    unit: OfferUnitSchema,
+    /** Unité saisie librement quand `unit` vaut « Autre ». */
+    unitCustom: z.string().trim().min(1).max(30).optional(),
     /** Prix d’origine facultatif : sans lui, l’offre n’affiche aucune réduction. */
     originalPrice: z.number().int().positive().optional(),
     price: z.number().int().positive(),
     pickupUntil: PickupWindowSchema,
+    /** Date limite de consommation (`AAAA-MM-JJ`), facultative. */
+    dlc: z.iso.date({ message: 'Date invalide (AAAA-MM-JJ).' }).optional(),
     /** Teinte de repli affichée quand la photo est absente (`--t` de la maquette). */
     tone: z.string().regex(/^#[0-9a-f]{6}$/i, 'Couleur hexadécimale attendue (ex. #1d7a3a)'),
     /** Slug de la photo : `img/<imageSlug>.jpg` dans la maquette. */
@@ -42,6 +48,20 @@ export const OfferSchema = z
     {
       message: 'Le prix réduit doit être inférieur au prix initial.',
       path: ['price'],
+    },
+  )
+  .refine(
+    (offer) => offer.place !== 'Autre' || (offer.placeCustom?.trim().length ?? 0) >= 2,
+    {
+      message: 'Indiquez le nom du quartier.',
+      path: ['placeCustom'],
+    },
+  )
+  .refine(
+    (offer) => offer.unit !== 'Autre' || (offer.unitCustom?.trim().length ?? 0) >= 1,
+    {
+      message: 'Indiquez l’unité.',
+      path: ['unitCustom'],
     },
   )
 

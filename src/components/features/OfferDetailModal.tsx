@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { categories, merchants } from '../../data/mockData'
+import { formatDlc, unitLabel } from '../../lib/format'
 import type { Offer } from '../../schemas'
 import {
   merchantNameOf,
@@ -53,7 +54,7 @@ export function OfferDetailModal({ offer, onClose }: OfferDetailModalProps) {
   const seller = merchantNameOf(offer, merchants)
   const category = categories.find((item) => item.id === offer.categoryId)
   const success = result !== null && result.ok ? result.reservation : null
-  const failureMessage = failureMessageOf(result, remaining, offer.unit)
+  const failureMessage = failureMessageOf(result, remaining, unitLabel(offer))
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -108,6 +109,10 @@ export function OfferDetailModal({ offer, onClose }: OfferDetailModalProps) {
           icon={category?.icon}
           className="aspect-[16/10]"
         />
+
+        {offer.dlc !== undefined && (
+          <p className="text-sm font-semibold text-ink-2">DLC : {formatDlc(offer.dlc)}</p>
+        )}
 
         {success !== null ? (
           <ReservationSuccess offer={offer} seller={seller} reservation={success} onClose={onClose} />

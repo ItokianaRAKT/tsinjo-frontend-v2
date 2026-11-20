@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { categories } from '../../data/mockData'
-import { formatAr } from '../../lib/format'
+import { formatAr, placeLabel } from '../../lib/format'
 import type { Offer } from '../../schemas'
 import { useAllOffers, useUserStore } from '../../store'
 import { Icon } from '../ui/Icon'
@@ -32,7 +32,7 @@ function FavoriteRow({ offer, onRemove }: FavoriteRowProps) {
       <div className="min-w-0">
         <h3>{offer.name}</h3>
         <p className="mt-1 text-sm text-ink-2">
-          {formatAr(offer.price)} · {offer.place}
+          {formatAr(offer.price)} · {placeLabel(offer)}
         </p>
       </div>
       <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:justify-end">

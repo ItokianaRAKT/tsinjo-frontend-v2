@@ -16,23 +16,26 @@ export const PLACE_VALUES = [
 export const PlaceSchema = z.enum(PLACE_VALUES)
 export type Place = z.infer<typeof PlaceSchema>
 
+/** Quartiers proposés au publier : ceux de la maquette + « Autre » (saisie libre). */
+export const OFFER_PLACE_VALUES = [...PLACE_VALUES, 'Autre'] as const
+export const OfferPlaceSchema = z.enum(OFFER_PLACE_VALUES)
+export type OfferPlace = z.infer<typeof OfferPlaceSchema>
+
 /** Unités de vente proposées au publier (champ « Unité » du formulaire). */
 export const UNIT_VALUES = ['kg', 'pièces', 'pots', 'bottes', 'sacs'] as const
 export const UnitSchema = z.enum(UNIT_VALUES)
 export type Unit = z.infer<typeof UnitSchema>
 
-/** Créneaux de retrait proposés par le formulaire de publication. */
-export const PICKUP_WINDOW_VALUES = [
-  'Aujourd’hui, 16 h',
-  'Aujourd’hui, 17 h',
-  'Aujourd’hui, 18 h',
-  'Aujourd’hui, 19 h',
-  'Aujourd’hui, 20 h',
-  'Demain, 10 h',
-  'Demain, 12 h',
-  'Cette semaine',
-] as const
-export const PickupWindowSchema = z.enum(PICKUP_WINDOW_VALUES)
+/** Unités proposées au publier : celles de la maquette + « Autre » (saisie libre). */
+export const OFFER_UNIT_VALUES = [...UNIT_VALUES, 'Autre'] as const
+export const OfferUnitSchema = z.enum(OFFER_UNIT_VALUES)
+export type OfferUnit = z.infer<typeof OfferUnitSchema>
+
+/**
+ * Libellé du créneau de retrait, combiné à la soumission du formulaire
+ * (date `AAAA-MM-JJ` + heure `HH:MM` → « Aujourd’hui, 16 h 30 »).
+ */
+export const PickupWindowSchema = z.string().trim().min(3).max(60)
 export type PickupWindow = z.infer<typeof PickupWindowSchema>
 
 /** Cycle de vie d’une réservation (côté acheteur). */

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { placeLabel } from '../lib/format'
 import type { CategoryId, Merchant, Offer, Place, SortOption } from '../schemas'
 import { compareByDiscount, merchantNameOf } from './selectors'
 
@@ -72,7 +73,7 @@ export function filterOffers(
     if (query === '') {
       return true
     }
-    const haystack = `${offer.name} ${merchantNameOf(offer, merchants)} ${offer.place}`
+    const haystack = `${offer.name} ${merchantNameOf(offer, merchants)} ${placeLabel(offer)}`
     return haystack.toLowerCase().includes(query)
   })
 

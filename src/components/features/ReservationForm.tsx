@@ -1,4 +1,4 @@
-import { formatAr, singularUnit } from '../../lib/format'
+import { formatAr, placeLabel, singularUnit, unitLabel } from '../../lib/format'
 import type { Offer } from '../../schemas'
 import { discountPercent } from '../../store'
 import { Icon } from '../ui/Icon'
@@ -29,7 +29,7 @@ export function ReservationForm({
   onQuantityChange,
   onReserve,
 }: ReservationFormProps) {
-  const unit = singularUnit(offer.unit)
+  const unit = singularUnit(unitLabel(offer))
   const stockPercent = Math.round((remaining / offer.quantity) * 100)
   const discount = discountPercent(offer)
 
@@ -49,7 +49,7 @@ export function ReservationForm({
       <div className="my-4 grid gap-2 border-y border-line py-4 text-sm">
         <p className={factClass}>
           <Icon name="pin" />
-          {offer.place}, Antananarivo
+          {placeLabel(offer)}, Antananarivo
         </p>
         <p className={factClass}>
           <Icon name="clock" />
@@ -61,7 +61,7 @@ export function ReservationForm({
         </p>
         <div>
           <p className="font-semibold">
-            {remaining} {offer.unit} disponibles
+            {remaining} {unitLabel(offer)} disponibles
           </p>
           <div className="mt-1 h-[6px] overflow-hidden rounded-[9px] bg-line">
             <div className="h-full bg-leaf" style={{ width: `${stockPercent}%` }} />

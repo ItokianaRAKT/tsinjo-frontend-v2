@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { formatAr, singularUnit } from '../../lib/format'
+import { formatAr, placeLabel, singularUnit, unitLabel } from '../../lib/format'
 import type { Offer, Reservation } from '../../schemas'
 import { Icon } from '../ui/Icon'
 
@@ -22,7 +22,7 @@ export function ReservationSuccess({
   reservation,
   onClose,
 }: ReservationSuccessProps) {
-  const unit = singularUnit(offer.unit)
+  const unit = singularUnit(unitLabel(offer))
 
   return (
     <div role="status" className="grid gap-3">
@@ -32,7 +32,7 @@ export function ReservationSuccess({
       <h2 className="text-[clamp(1.6rem,4vw,2rem)]">Réservation confirmée</h2>
       <p>
         {reservation.quantity} {unit} de <b>{offer.name}</b> vous attendent chez {seller},{' '}
-        {offer.place}.
+        {placeLabel(offer)}.
       </p>
       <p className="rounded-[2rem_0.6rem_2rem_0.6rem] border-[1.5px] border-dashed border-ink px-4 py-3 text-center font-serif text-[1.8rem] font-bold tracking-[0.06em]">
         {reservation.code}

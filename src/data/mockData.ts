@@ -108,6 +108,7 @@ const RAW_OFFERS: readonly OfferInput[] = [
     originalPrice: 1500,
     price: 800,
     pickupUntil: 'Demain, 12 h',
+    dlc: '2026-11-24',
     tone: '#e9e1c8',
     imageSlug: 'yaourts',
   },
