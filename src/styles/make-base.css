@@ -18,7 +18,7 @@
 .figma-page .frame { width: min(1420px, calc(100% - 96px)); margin-inline: auto; }
 .figma-page .section { padding-block: 34px 48px; }
 .figma-page h2 { font: 700 38px/1.1 'Playfair Display', serif; letter-spacing: -1.2px; }
-.figma-page .header { width: min(1180px, calc(100% - 48px)); height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid rgba(88,17,47,.1); background: var(--cream); }
+.figma-page .header { position: sticky; top: 0; z-index: 800; width: min(1180px, calc(100% - 48px)); height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid rgba(88,17,47,.1); background: var(--cream); }
 .figma-page .header nav { display: flex; align-items: center; gap: 34px; margin-left: auto; margin-right: 34px; font-weight: 600; font-size: 13px; }
 .figma-page .header nav a:hover, .figma-page .header nav button:hover { color: var(--coral); }
 .figma-page .header .nav-active { position: relative; }
