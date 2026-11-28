@@ -41,8 +41,10 @@ export function updateMyMerchant(payload: UpdateShopPayload): Promise<Shop> {
 }
 
 /** `GET /merchants/:id` : profil public d'une boutique. */
-export function getMerchantById(id: string): Promise<PublicShop> {
-  return apiRequest(`/merchants/${encodeURIComponent(z.uuid().parse(id))}`, {
+export async function getMerchantById(id: string): Promise<PublicShop> {
+  const parsedId = z.uuid().safeParse(id)
+  if (!parsedId.success) throw new ApiError(404, 'Boutique introuvable.')
+  return apiRequest(`/merchants/${encodeURIComponent(parsedId.data)}`, {
     schema: PublicShopSchema,
   })
 }
