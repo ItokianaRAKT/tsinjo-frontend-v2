@@ -92,7 +92,7 @@ export const OfferSchema = z.strictObject({
 })
 export type Offer = z.infer<typeof OfferSchema>
 
-export const OfferSortSchema = z.enum(['default', 'distance', 'dlc'])
+export const OfferSortSchema = z.enum(['default', 'distance', 'dlc', 'price'])
 export type OfferSort = z.infer<typeof OfferSortSchema>
 
 /** Paramètres acceptés par `GET /offers`. */
@@ -100,7 +100,6 @@ export const ListOffersParamsSchema = z.strictObject({
   category: FoodCategorySchema.optional(),
   quartier: z.string().optional(),
   q: z.string().optional(),
-  onlyFree: z.boolean().optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
   maxDistanceKm: z.number().optional(),

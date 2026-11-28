@@ -9,7 +9,6 @@ export interface FilterState {
   query: string
   category: FoodCategory | null
   quartier: string
-  onlyFree: boolean
   lat: number | null
   lng: number | null
   maxDistanceKm: number | null
@@ -22,7 +21,6 @@ export const DEFAULT_FILTERS: FilterState = {
   query: '',
   category: null,
   quartier: '',
-  onlyFree: false,
   lat: null,
   lng: null,
   maxDistanceKm: null,

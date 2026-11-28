@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { Icon } from '../components/ui/Icon'
-import { discountLabel, formatAr } from '../lib/format'
+import { formatAr, offerBadge } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import {
   FoodCategorySchema,
@@ -21,7 +21,6 @@ function toParams(filters: ReturnType<typeof useFilterStore.getState>): ListOffe
     category: filters.category ?? undefined,
     quartier: filters.quartier || undefined,
     q: filters.query || undefined,
-    onlyFree: filters.onlyFree || undefined,
     lat: filters.lat ?? undefined,
     lng: filters.lng ?? undefined,
     maxDistanceKm: filters.maxDistanceKm ?? undefined,
@@ -74,6 +73,8 @@ export function ExplorerPage() {
   }, [filters])
 
   const loading = offers === null && error === null
+  const hasFilters =
+    filters.query.trim() !== '' || filters.category !== null || filters.lat !== null
   const all = offers ?? []
   const hasNext = all.length > filters.limit
   const list = all.slice(0, filters.limit)
@@ -173,18 +174,11 @@ export function ExplorerPage() {
           <button
             type="button"
             onClick={() =>
-              filters.setFilters({ sortBy: filters.sortBy === 'dlc' ? 'default' : 'dlc' })
+              filters.setFilters({ sortBy: filters.sortBy === 'price' ? 'default' : 'price' })
             }
-            aria-pressed={filters.sortBy === 'dlc'}
+            aria-pressed={filters.sortBy === 'price'}
           >
             <Icon name="filter" /> Prix <Icon name="chev" />
-          </button>
-          <button
-            type="button"
-            onClick={() => filters.setFilters({ onlyFree: !filters.onlyFree })}
-            aria-pressed={filters.onlyFree}
-          >
-            <Icon name="check" /> Disponibilité <Icon name="chev" />
           </button>
         </div>
       </section>
@@ -202,8 +196,16 @@ export function ExplorerPage() {
         {!loading && list.length === 0 && error === null ? (
           <div className="empty-state">
             <span><Icon name="search" /></span>
-            <h2>Aucun produit trouvé</h2>
-            <p>Essayez une autre recherche ou parcourez une autre catégorie.</p>
+            <h2>
+              {hasFilters
+                ? 'Aucun produit trouvé'
+                : "Aucune offre n'est disponible pour le moment."}
+            </h2>
+            <p>
+              {hasFilters
+                ? 'Essayez une autre recherche ou parcourez une autre catégorie.'
+                : 'Revenez bientôt : de nouvelles offres sont publiées chaque jour.'}
+            </p>
           </div>
         ) : (
           <div className="catalog-grid">
@@ -216,8 +218,10 @@ export function ExplorerPage() {
                       label={`Photo · ${offer.title}`}
                       variant={variantOf(offer.category)}
                     />
-                    {discountLabel(offer.discountPercentage) !== null && (
-                      <span className="save-tag">{discountLabel(offer.discountPercentage)}</span>
+                    {offerBadge(offer.price, offer.discountPercentage) !== null && (
+                      <span className="save-tag">
+                        {offerBadge(offer.price, offer.discountPercentage)}
+                      </span>
                     )}
                     <button
                       type="button"

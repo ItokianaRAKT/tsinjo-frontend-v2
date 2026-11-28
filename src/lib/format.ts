@@ -17,6 +17,11 @@ export function discountLabel(percentage: number | null): string | null {
   return `-${percentage.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} %`
 }
 
+/** Badge de l'offre : une offre gratuite affiche « gratuit » plutôt qu'une remise. */
+export function offerBadge(price: number, percentage: number | null): string | null {
+  return price === 0 ? 'gratuit' : discountLabel(percentage)
+}
+
 /** Distance lisible : « 850 m » sous le kilomètre, « 2,4 km » au-delà. */
 export function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`
