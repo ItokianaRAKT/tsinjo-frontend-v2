@@ -7,9 +7,6 @@ import { issueMessage } from '../lib/zodIssues'
 import { VerifyPhonePayloadSchema } from '../schemas/auth.schema'
 import { useAuthStore } from '../store/useAuthStore'
 
-const SUBMIT_CLASS =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-ink px-6 py-3.5 font-semibold text-paper transition-colors hover:bg-leaf disabled:opacity-60'
-
 /**
  * Route `/verify-phone` : instructions d'envoi SMS et, en dev uniquement,
  * simulation du webhook fournisseur (`POST /auth/verify-phone-webhook`).
@@ -72,7 +69,7 @@ export function VerifyPhonePage() {
       {canSimulate ? (
         <form noValidate onSubmit={handleSubmit} className="grid">
           {failure !== null && (
-            <p role="alert" className="mb-5 rounded-[0.6rem] bg-warn/10 px-4 py-3 text-warn">
+            <p role="alert" className="notice notice--alert mb-4">
               {failure}
             </p>
           )}
@@ -88,7 +85,7 @@ export function VerifyPhonePage() {
             onChange={setCode}
           />
 
-          <button type="submit" className={SUBMIT_CLASS} disabled={pending}>
+          <button type="submit" className="button" disabled={pending}>
             {pending ? 'Vérification…' : 'Simuler la vérification SMS'}
           </button>
 

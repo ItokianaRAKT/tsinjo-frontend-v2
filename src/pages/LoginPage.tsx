@@ -13,9 +13,6 @@ const FIELD_NAMES: readonly Field[] = ['identifier', 'password']
 const fieldOf = (issue: ZodIssue): Field =>
   FIELD_NAMES.find((name) => name === issue.path[0]) ?? 'identifier'
 
-const SUBMIT_CLASS =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-ink px-6 py-3.5 font-semibold text-paper transition-colors hover:bg-leaf disabled:opacity-60'
-
 /** Route `/login` : connexion réelle (`POST /auth/login` + `GET /users/me`). */
 export function LoginPage() {
   const login = useAuthStore((state) => state.login)
@@ -57,14 +54,14 @@ export function LoginPage() {
       description="Connectez-vous avec votre numéro de téléphone ou votre e-mail."
     >
       {verified && (
-        <p role="status" className="rounded-[0.6rem] bg-paper-2 px-4 py-3 font-semibold">
+        <p role="status" className="notice">
           Numéro vérifié. Vous pouvez maintenant vous connecter.
         </p>
       )}
 
       <form noValidate onSubmit={handleSubmit} className="grid">
         {failure !== null && (
-          <p role="alert" className="mb-5 rounded-[0.6rem] bg-warn/10 px-4 py-3 text-warn">
+          <p role="alert" className="notice notice--alert mb-4">
             {failure}
           </p>
         )}
@@ -87,7 +84,7 @@ export function LoginPage() {
           onChange={setPassword}
         />
 
-        <button type="submit" className={SUBMIT_CLASS} disabled={pending}>
+        <button type="submit" className="button" disabled={pending}>
           {pending ? 'Connexion…' : 'Se connecter'}
         </button>
       </form>

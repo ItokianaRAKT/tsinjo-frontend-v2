@@ -15,9 +15,6 @@ interface ReportModalProps {
   targetId: string | null
 }
 
-const FIELD =
-  'w-full rounded-xl border-0 bg-paper-2 px-4 py-3 text-ink shadow-[inset_0_0_0_1.5px_var(--color-line)]'
-
 /** Bouton discret + modale de signalement (offre, avis ou profil). */
 export function ReportModal({ targetType, targetId }: ReportModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -71,7 +68,7 @@ export function ReportModal({ targetType, targetId }: ReportModalProps) {
         disabled={targetId === null}
         onClick={() => dialogRef.current?.showModal()}
         title={targetId === null ? 'Identifiant du profil indisponible.' : undefined}
-        className="cursor-pointer border-0 bg-transparent p-0 text-xs text-ink-2 underline underline-offset-2 disabled:opacity-50"
+        className="button button--outline min-h-[38px] px-4 text-[12px]"
       >
         Signaler
       </button>
@@ -86,59 +83,41 @@ export function ReportModal({ targetType, targetId }: ReportModalProps) {
         onClick={(event) => {
           if (event.target === dialogRef.current) close()
         }}
-        className="fixed inset-0 m-auto max-h-[90dvh] w-[min(30rem,92vw)] overflow-y-auto rounded-[2rem_0.6rem_2rem_0.6rem] border-0 bg-paper p-6 text-ink"
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[min(30rem,92vw)] overflow-y-auto rounded-[2rem_0.6rem_2rem_0.6rem] border-0 bg-paper p-7 text-ink"
       >
-        <h2 id={titleId} className="text-h3">
-          Signaler ce contenu
-        </h2>
-        <form onSubmit={submit} className="mt-4 grid gap-3">
-          <label className="grid gap-1 text-sm font-semibold">
-            Motif
-            <select
-              value={reason}
-              onChange={(event) => setReason(event.target.value as ReportReason)}
-              className={FIELD}
-            >
-              {REPORT_REASON_VALUES.map((value) => (
-                <option key={value} value={value}>
-                  {REPORT_REASON_LABELS[value]}
-                </option>
-              ))}
-            </select>
+        <h2 id={titleId}>Signaler ce contenu</h2>
+        <form onSubmit={submit} className="stack">
+          <label className="form-field">
+            <span>Motif</span>
+            <span className="input-shell">
+              <select
+                value={reason}
+                onChange={(event) => setReason(event.target.value as ReportReason)}
+              >
+                {REPORT_REASON_VALUES.map((value) => (
+                  <option key={value} value={value}>
+                    {REPORT_REASON_LABELS[value]}
+                  </option>
+                ))}
+              </select>
+            </span>
           </label>
-          <label className="grid gap-1 text-sm font-semibold">
-            Détails (facultatif)
+          <label className="form-field">
+            <span>Détails (facultatif)</span>
             <textarea
               value={details}
               onChange={(event) => setDetails(event.target.value)}
               maxLength={2000}
               rows={4}
-              className={FIELD}
             />
           </label>
-          {error !== null && (
-            <p role="alert" className="text-sm font-semibold text-warn">
-              {error}
-            </p>
-          )}
-          {done && (
-            <p role="status" className="text-sm font-semibold text-leaf">
-              Signalement envoyé. Merci.
-            </p>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={saving}
-              className="cursor-pointer rounded-full border-0 bg-ink px-5 py-2 text-sm font-semibold text-paper disabled:opacity-60"
-            >
-              {saving ? 'Envoi…' : 'Envoyer le signalement'}
+          {error !== null && <p role="alert" className="publish-error">{error}</p>}
+          {done && <p role="status" className="notice">Signalement envoyé. Merci.</p>}
+          <div className="meta-list">
+            <button type="submit" disabled={saving} className="button">
+              {saving ? 'Envoi…' : 'Envoyer le signalement →'}
             </button>
-            <button
-              type="button"
-              onClick={close}
-              className="cursor-pointer rounded-full border-0 bg-transparent px-5 py-2 text-sm font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--color-line)]"
-            >
+            <button type="button" onClick={close} className="button button--outline">
               Fermer
             </button>
           </div>

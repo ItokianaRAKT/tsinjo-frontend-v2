@@ -9,11 +9,6 @@ import {
 import { getOffer } from '../../services/offers.service'
 import { useUserStore } from '../../store'
 
-const PRIMARY_BUTTON =
-  'inline-flex items-center gap-2 rounded-full bg-ink px-4 py-[0.45rem] text-[0.88rem] font-semibold text-paper no-underline transition-colors hover:bg-leaf'
-const GHOST_BUTTON =
-  'cursor-pointer rounded-full border-0 bg-transparent px-4 py-[0.45rem] text-[0.88rem] font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-ink hover:text-paper'
-
 /** Favoris persistés localement, résolus via `GET /offers/:id`. */
 export function FavoriteOffersList() {
   const favorites = useUserStore((state) => state.favorites)
@@ -35,52 +30,51 @@ export function FavoriteOffersList() {
   }, [favorites])
 
   return (
-    <section>
-      <h2 className="text-h2">Vos favoris</h2>
-      <span aria-hidden="true" className="mt-3 mb-6 block h-[3px] w-10 bg-lime" />
+    <section className="section stack">
+      <h2>Vos favoris</h2>
 
       {offers.length === 0 ? (
-        <div className="grid justify-items-start gap-3">
+        <div className="panel stack justify-items-start">
           <h3>Aucun favori</h3>
-          <p className="text-ink-2">Touchez une offre pour la retrouver ici.</p>
-          <Link to="/explorer" className={GHOST_BUTTON}>
-            Explorer les offres
+          <p className="meta-list">Touchez une offre pour la retrouver ici.</p>
+          <Link to="/explorer" className="button button--outline">
+            Explorer les offres →
           </Link>
         </div>
       ) : (
-        <ul className="grid">
+        <ul className="stack">
           {offers.map((offer) => {
             const image = mainImageOf(offer)
             return (
               <li
                 key={offer.id}
-                className="grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-4 border-b border-line py-[1.3rem] md:grid-cols-[5rem_1fr_auto]"
+                className="panel grid grid-cols-[4.5rem_1fr] items-center gap-5 md:grid-cols-[5rem_1fr_auto]"
               >
                 {image === null ? (
-                  <div className="grid h-[4.5rem] w-[4.5rem] place-items-center bg-paper-2 text-center text-xs">
+                  <div className="grid h-20 w-20 place-items-center rounded-2xl bg-[var(--cream-2)] text-center text-xs">
                     {FOOD_CATEGORY_LABELS[offer.category]}
                   </div>
                 ) : (
                   <img
                     src={image.url}
                     alt={offer.title}
-                    className="h-[4.5rem] w-[4.5rem] object-cover"
+                    className="h-20 w-20 rounded-2xl object-cover"
                   />
                 )}
                 <div className="min-w-0">
                   <h3>{offer.title}</h3>
-                  <p className="mt-1 text-sm text-ink-2">
+                  <p className="meta-list">
                     {formatAr(offer.price)} · {offer.quartier ?? offer.address}
                   </p>
                 </div>
-                <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:justify-end">
-                  <Link to={`/offers/${offer.id}`} className={PRIMARY_BUTTON}>
-                    Voir l’offre
+                <div className="meta-list md:justify-end">
+                  <Link to={`/offers/${offer.id}`} className="button">
+                    Voir l’offre →
                   </Link>
                   <button
                     type="button"
                     onClick={() => toggleFavorite(offer.id)}
-                    className={GHOST_BUTTON}
+                    className="button button--outline"
                   >
                     Retirer
                   </button>

@@ -11,11 +11,6 @@ interface ReviewItemProps {
   onReply: (id: string, content: string) => Promise<void>
 }
 
-const ACTION =
-  'cursor-pointer rounded-full border-0 bg-transparent px-3 py-1 text-xs shadow-[inset_0_0_0_1.5px_var(--color-line)] disabled:opacity-50'
-const FIELD =
-  'w-full rounded-xl border-0 bg-paper px-4 py-2 text-sm text-ink shadow-[inset_0_0_0_1.5px_var(--color-line)]'
-
 /** Un avis vérifié, sa réponse marchand unique et ses votes utiles / non utiles. */
 export function ReviewItem({
   review,
@@ -58,26 +53,24 @@ export function ReviewItem({
   }
 
   return (
-    <li className="grid gap-2 rounded-2xl bg-paper-2 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold">
-          {'★'.repeat(review.rating)}
-          <span className="ml-2 text-sm font-normal text-ink-2">
-            {review.author.fullName} · {formatDateTime(review.createdAt)}
-          </span>
-        </p>
+    <li className="panel stack">
+      <div className="meta-list">
+        <strong>{'★'.repeat(review.rating)}</strong>
+        <span>
+          {review.author.fullName} · {formatDateTime(review.createdAt)}
+        </span>
         <ReportModal targetType="REVIEW" targetId={review.id} />
       </div>
 
-      {review.comment !== null && <p className="text-sm">{review.comment}</p>}
+      {review.comment !== null && <p>{review.comment}</p>}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="meta-list">
         <button
           type="button"
           disabled={busy || own}
           aria-pressed={review.userVote === true}
           onClick={() => void vote(true)}
-          className={ACTION}
+          className="button button--outline min-h-[38px] px-4 text-[12px]"
         >
           Utile ({review.helpfulCount})
         </button>
@@ -86,14 +79,14 @@ export function ReviewItem({
           disabled={busy || own}
           aria-pressed={review.userVote === false}
           onClick={() => void vote(false)}
-          className={ACTION}
+          className="button button--outline min-h-[38px] px-4 text-[12px]"
         >
           Pas utile ({review.unhelpfulCount})
         </button>
       </div>
 
       {review.reply !== null && (
-        <p className="rounded-xl bg-paper p-4 text-sm">
+        <p className="notice">
           <b>Réponse du marchand : </b>
           {review.reply.content}
         </p>
@@ -102,27 +95,22 @@ export function ReviewItem({
       {canReply && review.reply === null && (
         <>
           {replying ? (
-            <form onSubmit={submit} className="grid gap-2">
+            <form onSubmit={submit} className="stack">
               <textarea
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
                 maxLength={1000}
                 rows={3}
                 aria-label="Votre réponse"
-                className={FIELD}
               />
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="cursor-pointer rounded-full border-0 bg-ink px-4 py-2 text-sm font-semibold text-paper disabled:opacity-60"
-                >
-                  Publier la réponse
+              <div className="meta-list">
+                <button type="submit" disabled={busy} className="button">
+                  Publier la réponse →
                 </button>
                 <button
                   type="button"
                   onClick={() => setReplying(false)}
-                  className="cursor-pointer border-0 bg-transparent px-4 text-sm underline"
+                  className="all-link"
                 >
                   Annuler
                 </button>
@@ -132,16 +120,16 @@ export function ReviewItem({
             <button
               type="button"
               onClick={() => setReplying(true)}
-              className="cursor-pointer justify-self-start border-0 bg-transparent p-0 text-sm font-semibold text-leaf underline"
+              className="all-link p-0"
             >
-              Répondre à cet avis
+              Répondre à cet avis →
             </button>
           )}
         </>
       )}
 
       {error !== null && (
-        <p role="alert" className="text-sm font-semibold text-warn">
+        <p role="alert" className="publish-error">
           {error}
         </p>
       )}

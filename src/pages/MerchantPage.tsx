@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { PageHead } from '../components/figma/MakeUI'
 import { ReportModal } from '../components/features/ReportModal'
 import { ReviewsSection } from '../components/features/ReviewsSection'
 import type { PublicShop } from '../schemas/merchant.schema'
@@ -54,13 +55,15 @@ export function MerchantPage() {
 
   if (id === undefined || shop === null) {
     return (
-      <section className="px-pad py-14">
-        <p role="alert" className="font-semibold text-warn">
+      <section className="section frame">
+        <PageHead
+          backTo="/explorer"
+          backLabel="Retour au catalogue"
+          title="Boutique introuvable"
+        />
+        <p role="alert" className="notice notice--alert">
           {error ?? 'Chargement…'}
         </p>
-        <Link to="/explorer" className="mt-4 inline-block text-leaf">
-          Retour au catalogue
-        </Link>
       </section>
     )
   }
@@ -68,31 +71,31 @@ export function MerchantPage() {
   const canReply = user?.merchant?.id === shop.id
 
   return (
-    <section className="px-pad py-14">
-      <Link to="/explorer" className="text-sm text-leaf">
-        ← Retour au catalogue
-      </Link>
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
-        <div>
-          <p className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-leaf">
-            Boutique du commerce
-          </p>
-          <h1 className="mt-2 text-[clamp(2.2rem,6vw,3.6rem)]">{shop.businessName}</h1>
-          {shop.isVerified && <p className="mt-2 text-sm font-semibold text-leaf">✓ Vérifiée</p>}
+    <section className="section frame">
+      <PageHead
+        backTo="/explorer"
+        backLabel="Retour au catalogue"
+        title={shop.businessName}
+        description="La boutique et ses avis vérifiés."
+      >
+        <div className="meta-list">
+          {shop.isVerified && <span className="badge badge--blush">✓ Vérifiée</span>}
           {shop.reviewCount > 0 && (
-            <p className="mt-2 text-ink-2">
+            <span>
               ★ {shop.averageRating.toFixed(1)} ({shop.reviewCount} avis)
-            </p>
+            </span>
           )}
+          <ReportModal targetType="USER" targetId={ownerId} />
         </div>
-        <ReportModal targetType="USER" targetId={ownerId} />
-      </div>
+      </PageHead>
 
-      {shop.description !== null && <p className="mt-6 max-w-[60ch]">{shop.description}</p>}
-      <p className="mt-3 text-sm text-ink-2">
-        {shop.address} · {shop.quartier}
-      </p>
+      <div className="panel stack">
+        {shop.description !== null && <p>{shop.description}</p>}
+        <p className="meta-list">
+          <span>⌖ {shop.address}</span>
+          <span>◇ {shop.quartier}</span>
+        </p>
+      </div>
 
       <ReviewsSection
         targetType="MERCHANT"

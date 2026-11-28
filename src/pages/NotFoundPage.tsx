@@ -1,22 +1,28 @@
 import { Link } from 'react-router-dom'
-import { Icon } from '../components/ui/Icon'
+import { LeafMark, PageHead } from '../components/figma/MakeUI'
 
 /** Route `*` : adresse inconnue. */
 export function NotFoundPage() {
   return (
-    <section className="px-pad py-14">
-      <p className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-leaf">Erreur 404</p>
-      <h1 className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)]">Page introuvable</h1>
-      <p className="mt-4 max-w-[46ch] text-ink-2">
-        Cette adresse ne correspond à aucune page de Tsinjo.
-      </p>
-      <Link
-        to="/explorer"
-        className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-paper no-underline transition-colors hover:bg-leaf"
-      >
-        Retourner explorer
-        <Icon name="arrow" />
-      </Link>
+    <section className="section frame">
+      <PageHead
+        backTo="/"
+        backLabel="Accueil"
+        title={
+          <>
+            404 <em>introuvable</em>
+          </>
+        }
+        description="Cette adresse ne correspond à aucune page de Tsinjo."
+      />
+      <div className="panel stack">
+        <p className="text-[15px] font-semibold">
+          <LeafMark /> La page que vous cherchez a peut-être été déplacée.
+        </p>
+        <Link className="button" to="/explorer">
+          Retourner explorer →
+        </Link>
+      </div>
     </section>
   )
 }

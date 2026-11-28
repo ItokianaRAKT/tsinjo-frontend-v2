@@ -1,4 +1,3 @@
-import type { ChangeEvent } from 'react'
 import { FormField } from './FormField'
 
 interface ControlProps {
@@ -31,14 +30,6 @@ interface SelectFieldProps extends ControlProps {
   options: readonly SelectOption[]
 }
 
-/** Style commun des contrôles (`.field input/select/textarea` de la maquette). */
-const controlClass = (invalid: boolean): string =>
-  [
-    'w-full rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-[0.55rem] text-ink',
-    'focus:outline-none focus:border-leaf focus:shadow-[0_2px_0_var(--color-leaf)]',
-    invalid ? 'border-warn' : 'border-ink',
-  ].join(' ')
-
 /** Champ texte (ou zone de texte si `multiline`) avec compteur de caractères. */
 export function TextField({
   id,
@@ -54,33 +45,30 @@ export function TextField({
 }: TextFieldProps) {
   return (
     <FormField id={id} label={label} error={error}>
-      {(control) => {
-        const className = controlClass(control['aria-invalid'])
-        const handle = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void =>
-          onChange(event.target.value)
-        return multiline ? (
+      {(control) =>
+        multiline ? (
           <textarea
             {...control}
             rows={4}
             value={value}
             maxLength={maxLength}
             placeholder={placeholder}
-            onChange={handle}
-            className={`${className} min-h-[6rem] resize-y`}
+            onChange={(event) => onChange(event.target.value)}
           />
         ) : (
-          <input
-            {...control}
-            type={type}
-            value={value}
-            maxLength={maxLength}
-            placeholder={placeholder}
-            autoComplete={autoComplete}
-            onChange={handle}
-            className={className}
-          />
+          <div className="input-shell">
+            <input
+              {...control}
+              type={type}
+              value={value}
+              maxLength={maxLength}
+              placeholder={placeholder}
+              autoComplete={autoComplete}
+              onChange={(event) => onChange(event.target.value)}
+            />
+          </div>
         )
-      }}
+      }
     </FormField>
   )
 }
@@ -90,38 +78,36 @@ export function NumberField({ id, label, value, error, onChange, min }: NumberFi
   return (
     <FormField id={id} label={label} error={error}>
       {(control) => (
-        <input
-          {...control}
-          type="number"
-          min={min}
-          inputMode="numeric"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className={controlClass(control['aria-invalid'])}
-        />
+        <div className="input-shell">
+          <input
+            {...control}
+            type="number"
+            min={min}
+            inputMode="numeric"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </div>
       )}
     </FormField>
   )
 }
 
-/** Sélecteur à options (`.field select` de la maquette). */
+/** Sélecteur à options. */
 export function SelectField({ id, label, value, error, onChange, options }: SelectFieldProps) {
   return (
     <FormField id={id} label={label} error={error}>
       {(control) => (
-        <select
-          {...control}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className={controlClass(control['aria-invalid'])}
-        >
-          <option value="">Choisir…</option>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="input-shell">
+          <select {...control} value={value} onChange={(event) => onChange(event.target.value)}>
+            <option value="">Choisir…</option>
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
     </FormField>
   )

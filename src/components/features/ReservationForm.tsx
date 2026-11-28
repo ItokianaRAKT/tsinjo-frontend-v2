@@ -11,11 +11,6 @@ interface ReservationFormProps {
   onCreated: () => void
 }
 
-const FIELD_CLASS =
-  'w-full rounded-xl border-0 bg-paper-2 px-4 py-3 text-ink shadow-[inset_0_0_0_1.5px_var(--color-line)]'
-const BUTTON_CLASS =
-  'w-full cursor-pointer rounded-full border-0 bg-leaf px-6 py-3 font-semibold text-paper disabled:opacity-60 sm:w-auto'
-
 function localInput(iso: string): string {
   const date = new Date(Date.parse(iso) - new Date().getTimezoneOffset() * 60_000)
   return date.toISOString().slice(0, 16)
@@ -55,8 +50,8 @@ export function ReservationForm({ offer, onCreated }: ReservationFormProps) {
 
   if (user === null) {
     return (
-      <p className="rounded-2xl bg-paper-2 p-5 text-sm text-ink-2">
-        <Link to="/login" className="font-semibold text-leaf underline">
+      <p className="notice">
+        <Link to="/login" className="all-link">
           Connectez-vous
         </Link>{' '}
         pour réserver ce panier.
@@ -65,43 +60,45 @@ export function ReservationForm({ offer, onCreated }: ReservationFormProps) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-2xl bg-paper-2 p-5">
-      <h2 className="text-h3">Réserver ce panier</h2>
-      <p className="text-sm text-ink-2">
+    <form onSubmit={submit} className="stack panel">
+      <h2>Réserver ce panier</h2>
+      <p className="meta-list">
         {offer.quantityAvailable} disponible(s). Le stock est décrémenté à la réservation.
       </p>
-      <label className="grid gap-1 text-sm font-semibold">
-        Quantité
-        <input
-          type="number"
-          min={1}
-          max={offer.quantityAvailable}
-          value={quantity}
-          onChange={(event) => setQuantity(event.target.value)}
-          className={FIELD_CLASS}
-        />
+      <label className="form-field">
+        <span>Quantité</span>
+        <div className="input-shell">
+          <input
+            type="number"
+            min={1}
+            max={offer.quantityAvailable}
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
+          />
+        </div>
       </label>
-      <label className="grid gap-1 text-sm font-semibold">
-        Heure approximative de passage
-        <input
-          type="datetime-local"
-          value={pickup}
-          max={localInput(offer.pickupDeadline)}
-          onChange={(event) => setPickup(event.target.value)}
-          className={FIELD_CLASS}
-        />
+      <label className="form-field">
+        <span>Heure approximative de passage</span>
+        <div className="input-shell">
+          <input
+            type="datetime-local"
+            value={pickup}
+            max={localInput(offer.pickupDeadline)}
+            onChange={(event) => setPickup(event.target.value)}
+          />
+        </div>
       </label>
-      <p className="text-xs text-ink-2">
-        Règle d’expiration : passé l’heure indiquée, la réservation est classée NO_SHOW 1 h
-        après, sans nouvelle validation.
+      <p className="meta-list">
+        Règle d’expiration : passé l’heure indiquée, la réservation est classée NO_SHOW 1 h après,
+        sans nouvelle validation.
       </p>
       {error !== null && (
-        <p role="alert" className="text-sm font-semibold text-warn">
+        <p role="alert" className="publish-error">
           {error}
         </p>
       )}
-      <button type="submit" disabled={saving} className={BUTTON_CLASS}>
-        {saving ? 'Réservation…' : 'Confirmer la réservation'}
+      <button type="submit" disabled={saving} className="button">
+        {saving ? 'Réservation…' : 'Confirmer la réservation →'}
       </button>
     </form>
   )

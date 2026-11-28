@@ -78,10 +78,10 @@ export function ReviewsSection({
 
   if (user === null) {
     return (
-      <section className="mt-10">
-        <h2 className="text-h2">Avis vérifiés</h2>
-        <p className="mt-3 text-sm text-ink-2">
-          <Link to="/login" className="text-leaf underline">
+      <section className="section panel">
+        <h2>Avis vérifiés</h2>
+        <p className="meta-list">
+          <Link to="/login" className="all-link">
             Connectez-vous
           </Link>{' '}
           pour consulter les avis.
@@ -91,18 +91,18 @@ export function ReviewsSection({
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="text-h2">Avis vérifiés</h2>
-      <p className="mt-2 text-sm text-ink-2" aria-live="polite">
+    <section className="section panel">
+      <h2>Avis vérifiés</h2>
+      <p className="meta-list" aria-live="polite">
         {reviews === null ? 'Chargement…' : `${reviews.total} avis · triés par pertinence`}
       </p>
       {error !== null && (
-        <p role="alert" className="mt-3 text-sm font-semibold text-warn">
+        <p role="alert" className="publish-error">
           {error}
         </p>
       )}
       {reviewableReservationId !== null && (
-        <div className="mt-4">
+        <div>
           <ReviewForm
             reservationId={reviewableReservationId}
             targetType={targetType}
@@ -111,7 +111,7 @@ export function ReviewsSection({
         </div>
       )}
 
-      <ul className="mt-4 grid gap-3">
+      <ul className="stack">
         {(reviews?.items ?? []).map((review) => (
           <ReviewItem
             key={review.id}

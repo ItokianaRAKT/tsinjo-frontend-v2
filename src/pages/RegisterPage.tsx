@@ -18,9 +18,6 @@ const ROLE_OPTIONS = [
   { value: 'MERCHANT', label: 'Commerçant' },
 ]
 
-const SUBMIT_CLASS =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-ink px-6 py-3.5 font-semibold text-paper transition-colors hover:bg-leaf disabled:opacity-60'
-
 /** Route `/register` : `POST /auth/register`, puis vérification du téléphone. */
 export function RegisterPage() {
   const register = useAuthStore((state) => state.register)
@@ -71,7 +68,7 @@ export function RegisterPage() {
     >
       <form noValidate onSubmit={handleSubmit} className="grid">
         {failure !== null && (
-          <p role="alert" className="mb-5 rounded-[0.6rem] bg-warn/10 px-4 py-3 text-warn">
+          <p role="alert" className="notice notice--alert mb-4">
             {failure}
           </p>
         )}
@@ -121,7 +118,7 @@ export function RegisterPage() {
           onChange={(value) => setRole(value === 'MERCHANT' ? 'MERCHANT' : 'USER')}
         />
 
-        <button type="submit" className={SUBMIT_CLASS} disabled={pending}>
+        <button type="submit" className="button" disabled={pending}>
           {pending ? 'Création…' : 'Créer mon compte'}
         </button>
       </form>

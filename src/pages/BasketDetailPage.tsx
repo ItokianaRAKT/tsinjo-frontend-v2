@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { PageHead, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { ReportModal } from '../components/features/ReportModal'
 import { ReservationForm } from '../components/features/ReservationForm'
 import { ReviewsSection } from '../components/features/ReviewsSection'
 import { formatAr, formatDateTime, formatDistance, haversineKm } from '../lib/format'
-import {
-  FOOD_CATEGORY_LABELS,
-  mainImageOf,
-  type Offer,
-} from '../schemas/offer.schema'
+import { variantOf } from '../lib/makeVariants'
+import { FOOD_CATEGORY_LABELS, mainImageOf, type Offer } from '../schemas/offer.schema'
 import { getOffer } from '../services/offers.service'
 import { getMyReservations } from '../services/reservations.service'
 import { useFilterStore } from '../store'
 import { useAuthStore } from '../store/useAuthStore'
-
-const META_CLASS = 'flex flex-wrap gap-x-5 gap-y-2 text-ink-2'
 
 /** Route `/offers/:id` : détail d'une offre servie par `GET /offers/:id`. */
 export function BasketDetailPage() {
@@ -62,17 +58,24 @@ export function BasketDetailPage() {
   }, [user, current])
 
   if (id !== undefined && current === null && error === null) {
-    return <p className="px-pad py-14 text-ink-2">Chargement…</p>
+    return (
+      <section className="section frame">
+        <p className="notice">Chargement…</p>
+      </section>
+    )
   }
   if (current === null) {
     return (
-      <section className="px-pad py-14">
-        <p role="alert" className="font-semibold text-warn">
+      <section className="section frame">
+        <PageHead
+          backTo="/explorer"
+          backLabel="Retour au catalogue"
+          title="Offre introuvable"
+          description="Cette offre n’est plus disponible."
+        />
+        <p role="alert" className="notice notice--alert">
           {error ?? 'Offre introuvable.'}
         </p>
-        <Link to="/explorer" className="mt-4 inline-block text-leaf">
-          Retour au catalogue
-        </Link>
       </section>
     )
   }
@@ -88,85 +91,72 @@ export function BasketDetailPage() {
       : null)
 
   return (
-    <section className="px-pad pb-16 pt-10">
-      <Link to="/explorer" className="text-sm text-leaf">
-        ← Retour au catalogue
-      </Link>
+    <section className="section frame">
+      <PageHead
+        backTo="/explorer"
+        backLabel="Retour au catalogue"
+        title={current.title}
+        description={FOOD_CATEGORY_LABELS[current.category]}
+      />
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
-        <div className="relative overflow-hidden rounded-[2rem_0.6rem_2rem_0.6rem] bg-paper-2">
+      <div className="detail-grid">
+        <div className="detail-photo">
           {image !== null ? (
-            <img src={image.url} alt={current.title} className="h-full w-full object-cover" />
+            <img src={image.url} alt={current.title} />
           ) : (
-            <div className="grid aspect-[4/3] place-items-center text-ink-2">
-              {FOOD_CATEGORY_LABELS[current.category]}
-            </div>
+            <PhotoPlaceholder
+              label={`Photo · ${current.title}`}
+              variant={variantOf(current.category)}
+            />
           )}
-          {discount !== null && (
-            <span className="absolute left-3 top-3 rounded-full bg-lime px-3 py-1 font-semibold text-ink">
-              -{discount}%
-            </span>
-          )}
+          {discount !== null && <span className="save-tag">-{discount}%</span>}
         </div>
 
-        <div className="grid content-start gap-4">
-          <p className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-leaf">
-            {FOOD_CATEGORY_LABELS[current.category]}
-          </p>
-          <h1 className="text-[clamp(2rem,5vw,3.4rem)]">{current.title}</h1>
-
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <b className="font-serif text-[2rem]">
-              {current.price === 0 ? 'Gratuit' : formatAr(current.price)}
-            </b>
+        <div className="detail-panel panel">
+          <div className="price">
+            <strong>{current.price === 0 ? 'Gratuit' : formatAr(current.price)}</strong>
             {current.originalPrice !== null && current.originalPrice > current.price && (
-              <s className="text-ink-2">{formatAr(current.originalPrice)}</s>
+              <del>{formatAr(current.originalPrice)}</del>
             )}
           </div>
 
           {current.description !== null && <p>{current.description}</p>}
 
-          <div className={META_CLASS}>
-            <span>{current.quantityAvailable} disponible(s)</span>
-            <span>{current.address}</span>
-            {current.quartier !== null && <span>{current.quartier}</span>}
-            {distanceKm !== null && <span>{formatDistance(distanceKm)}</span>}
+          <div className="meta-list">
+            <span>♟ {current.quantityAvailable} disponible(s)</span>
+            <span>⌖ {current.address}</span>
+            {current.quartier !== null && <span>◇ {current.quartier}</span>}
+            {distanceKm !== null && <span>↗ {formatDistance(distanceKm)}</span>}
           </div>
 
-          <div className={META_CLASS}>
-            <span>DLC : {formatDateTime(current.expirationDate)}</span>
-            <span>Retrait avant : {formatDateTime(current.pickupDeadline)}</span>
+          <div className="meta-list">
+            <span>▦ DLC : {formatDateTime(current.expirationDate)}</span>
+            <span>◷ Retrait avant : {formatDateTime(current.pickupDeadline)}</span>
           </div>
 
-          <div className="mt-2 border-t border-line pt-4">
-            {merchant !== null ? (
-              <p className="grid gap-1">
-                <span className="font-semibold">
-                  {merchant.businessName}
-                  {merchant.isVerified && (
-                    <span className="ml-2 rounded-full bg-mint px-2 py-0.5 text-xs">
-                      Vérifié
-                    </span>
-                  )}
+          {merchant !== null ? (
+            <div className="meta-list">
+              <strong>{merchant.businessName}</strong>
+              {merchant.isVerified && <span className="badge badge--blush">✓ Vérifiée</span>}
+              {merchant.reviewCount > 0 && (
+                <span>
+                  ★ {merchant.averageRating.toFixed(1)} ({merchant.reviewCount} avis)
                 </span>
-                {merchant.reviewCount > 0 && (
-                  <span className="text-sm text-ink-2">
-                    ★ {merchant.averageRating.toFixed(1)} ({merchant.reviewCount} avis)
-                  </span>
-                )}
-              </p>
-            ) : (
-              <p className="text-sm text-ink-2">Publié par {current.creator.fullName}</p>
-            )}
-          </div>
+              )}
+            </div>
+          ) : (
+            <p className="text-[13px] font-semibold text-ink-2">
+              Publié par {current.creator.fullName}
+            </p>
+          )}
 
-          <div className="flex flex-wrap items-center gap-4 pt-2 text-sm">
+          <div className="meta-list">
             {merchant !== null && (
               <Link
+                className="all-link"
                 to={`/merchants/${merchant.id}?owner=${current.creatorId}`}
-                className="text-leaf underline"
               >
-                Voir la boutique
+                Voir la boutique →
               </Link>
             )}
             <ReportModal targetType="OFFER" targetId={current.id} />
@@ -180,7 +170,7 @@ export function BasketDetailPage() {
               }}
             />
           ) : (
-            <p className="text-sm text-ink-2">Cette offre n’est plus réservable.</p>
+            <p className="notice">Cette offre n’est plus réservable.</p>
           )}
         </div>
       </div>
