@@ -7,16 +7,16 @@
 .figma-page .catalog-intro h1 .leaf-mark { transform: translateY(-8px); }
 .figma-page .catalog-intro p { font-size: 20px; line-height: 1.35; font-weight: 600; }
 .figma-page .catalog-controls { display: grid; grid-template-columns: minmax(340px, .9fr) 1.3fr; align-items: center; gap: 26px; padding-bottom: 28px; }
-.figma-page .search-field { height: 64px; display: flex; align-items: center; gap: 18px; padding-left: 25px; border: 1px solid #ebd2c4; border-radius: 999px; background: rgba(255,255,255,.55); box-shadow: 0 5px 14px rgba(88,17,47,.06); }
-.figma-page .search-field > span { font-size: 31px; line-height: 0; transform: rotate(-16deg); }
-.figma-page .search-field input { flex: 1; min-width: 0; border: 0; outline: 0; color: var(--wine); background: transparent; font-size: 15px; }
+.figma-page .search-field { height: 56px; display: flex; align-items: center; gap: 14px; padding-left: 20px; border: 1px solid #ebd2c4; border-radius: 999px; background: rgba(255,255,255,.55); box-shadow: 0 5px 14px rgba(88,17,47,.06); }
+.figma-page .search-field > span { font-size: 26px; line-height: 0; transform: rotate(-16deg); }
+.figma-page .search-field input { flex: 1; min-width: 0; border: 0; outline: 0; color: var(--wine); background: transparent; font-size: 14px; }
 .figma-page .search-field input::placeholder { color: #956a79; }
-.figma-page .search-field button { width: 58px; height: 58px; margin-right: 3px; border: 0; border-radius: 50%; color: #fff; background: var(--wine); font-size: 26px; cursor: pointer; }
-.figma-page .filter-buttons { display: flex; gap: 12px; }
-.figma-page .filter-buttons button { flex: 1; height: 58px; padding: 0 17px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: transparent; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.figma-page .filter-buttons button i { display: inline-block; width: 14px; height: 14px; margin-right: 7px; border-radius: 50%; background: #b8d837; vertical-align: -2px; }
-.figma-page .category-filter { position: relative; flex: 0 0 auto; }
-.figma-page .category-filter .category-toggle { height: 46px; padding: 0 15px; border-radius: 999px; font-size: 12px; }
+.figma-page .search-field button { width: 48px; height: 48px; margin-right: 3px; border: 0; border-radius: 50%; color: #fff; background: var(--wine); font-size: 24px; cursor: pointer; }
+.figma-page .filter-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.figma-page .filter-buttons button, .figma-page .category-toggle { width: 100%; min-width: 0; height: 56px; padding: 0 15px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.figma-page .filter-buttons button:hover, .figma-page .category-toggle:hover { border-color: var(--wine); }
+.figma-page .filter-buttons button[aria-pressed='true'], .figma-page .category-toggle[aria-pressed='true'] { border-color: var(--wine); color: #fff; background: var(--wine); }
+.figma-page .category-filter { position: relative; min-width: 0; }
 .figma-page .category-menu { position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; width: max-content; min-width: 210px; max-height: 280px; overflow: auto; padding: 8px; border: 1px solid #d7b8b7; border-radius: 18px; background: var(--cream-2); box-shadow: 0 12px 26px rgba(88,17,47,.16); }
 .figma-page .category-menu button { width: 100%; height: 38px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; font-size: 12px; text-align: left; }
 .figma-page .category-menu button:hover, .figma-page .category-menu button.active { color: #fff; background: var(--wine); }

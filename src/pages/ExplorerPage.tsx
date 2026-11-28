@@ -135,6 +135,7 @@ export function ExplorerPage() {
               type="button"
               className="category-toggle"
               aria-expanded={categoryOpen}
+              aria-pressed={filters.category !== null}
               aria-haspopup="menu"
               onClick={() => setCategoryOpen((open) => !open)}
             >
