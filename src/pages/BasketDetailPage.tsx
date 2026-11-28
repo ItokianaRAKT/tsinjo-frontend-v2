@@ -5,7 +5,7 @@ import { ReportModal } from '../components/features/ReportModal'
 import { ReservationForm } from '../components/features/ReservationForm'
 import { ReviewsSection } from '../components/features/ReviewsSection'
 import { Icon } from '../components/ui/Icon'
-import { formatAr, formatDateTime, formatDistance, haversineKm } from '../lib/format'
+import { formatAr, formatDate, formatDateTime, formatDistance, haversineKm } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import { FOOD_CATEGORY_LABELS, mainImageOf, type Offer } from '../schemas/offer.schema'
 import { getOffer } from '../services/offers.service'
@@ -84,7 +84,6 @@ export function BasketDetailPage() {
   const image = mainImageOf(current)
   const merchant = current.merchant
   const canReply = user !== null && merchant !== null && user.merchant?.id === merchant.id
-  const discount = merchant === null ? null : current.discountPercentage
   const distanceKm =
     current.distanceKm ??
     (lat !== null && lng !== null
@@ -110,7 +109,6 @@ export function BasketDetailPage() {
               variant={variantOf(current.category)}
             />
           )}
-          {discount !== null && <span className="save-tag">-{discount}%</span>}
         </div>
 
         <div className="detail-panel panel">
@@ -131,7 +129,7 @@ export function BasketDetailPage() {
           </div>
 
           <div className="meta-list">
-            <span><Icon name="calendar" /> DLC : {formatDateTime(current.expirationDate)}</span>
+            <span><Icon name="calendar" /> DLC : {formatDate(current.expirationDate)}</span>
             <span><Icon name="clock" /> Retrait avant : {formatDateTime(current.pickupDeadline)}</span>
           </div>
 

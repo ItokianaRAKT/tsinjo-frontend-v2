@@ -22,6 +22,11 @@ export function offerBadge(price: number, percentage: number | null): string | n
   return price === 0 ? 'gratuit' : discountLabel(percentage)
 }
 
+/** Date seule : « 28/11/2026 » (la DLC n'a pas d'heure utile). */
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('fr-FR')
+}
+
 /** Distance lisible : « 850 m » sous le kilomètre, « 2,4 km » au-delà. */
 export function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`
