@@ -49,6 +49,7 @@ export function ExplorerPage() {
   const [searchParams] = useSearchParams()
   const [offers, setOffers] = useState<Offer[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [search, setSearch] = useState(filters.query)
 
   // Lien profond depuis l'accueil (`?q=` ou `?category=`).
   useEffect(() => {
@@ -85,6 +86,7 @@ export function ExplorerPage() {
 
   const applySearch = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
+    filters.setFilters({ query: search.trim() })
   }
 
   const locateMe = (): void => {
@@ -126,8 +128,8 @@ export function ExplorerPage() {
         <form className="search-field" role="search" onSubmit={applySearch}>
           <span aria-hidden="true">⌕</span>
           <input
-            value={filters.query}
-            onChange={(event) => filters.setFilters({ query: event.target.value })}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
             placeholder="Rechercher un produit..."
             aria-label="Rechercher un produit"
           />
