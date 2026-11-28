@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowButton, CoralBurst, LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { Icon } from '../components/ui/Icon'
-import { formatAr } from '../lib/format'
+import { discountLabel, formatAr } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import type { Offer } from '../schemas/offer.schema'
 import { listOffers } from '../services/offers.service'
@@ -139,7 +139,9 @@ export function HomePage() {
                   label={`Photo · ${offer.title}`}
                   variant={variantOf(offer.category)}
                 />
-                <span className="save-tag">♥ À sauver</span>
+                {discountLabel(offer.discountPercentage) !== null && (
+                  <span className="save-tag">{discountLabel(offer.discountPercentage)}</span>
+                )}
               </div>
               <div className="offer-info">
                 <div>

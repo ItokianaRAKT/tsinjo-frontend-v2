@@ -40,6 +40,7 @@ try {
     'grille ou état vide du catalogue',
   )
   expect((await page.locator('.pagination').count()) === 0, 'pagination masquée sans page suivante')
+  expect((await page.getByText('À sauver', { exact: false }).count()) === 0, 'badge sans réduction retiré')
 
   await page.getByRole('link', { name: 'Réservation' }).click()
   await page.getByRole('heading', { name: /Mes réservations/ }).waitFor()

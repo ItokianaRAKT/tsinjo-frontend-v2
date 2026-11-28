@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { Icon } from '../components/ui/Icon'
-import { formatAr } from '../lib/format'
+import { discountLabel, formatAr } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import {
   FoodCategorySchema,
@@ -216,7 +216,9 @@ export function ExplorerPage() {
                       label={`Photo · ${offer.title}`}
                       variant={variantOf(offer.category)}
                     />
-                    <span className="save-tag">♥ À sauver</span>
+                    {discountLabel(offer.discountPercentage) !== null && (
+                      <span className="save-tag">{discountLabel(offer.discountPercentage)}</span>
+                    )}
                     <button
                       type="button"
                       className="favorite"

@@ -11,6 +11,12 @@ export function formatDateTime(iso: string): string {
   })
 }
 
+/** Badge de réduction : uniquement si le backend fournit une remise positive. */
+export function discountLabel(percentage: number | null): string | null {
+  if (percentage === null || percentage <= 0) return null
+  return `-${percentage.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} %`
+}
+
 /** Distance lisible : « 850 m » sous le kilomètre, « 2,4 km » au-delà. */
 export function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`
