@@ -35,6 +35,8 @@
 .figma-page .button { min-height: 48px; padding: 0 24px; border: 1.5px solid var(--wine); border-radius: 999px; color: #fff; background: var(--wine); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 15px; cursor: pointer; transition: transform .2s, background .2s; }
 .figma-page .button:hover { transform: translateY(-2px); background: var(--wine-dark); }
 .figma-page .button--outline { background: transparent; color: var(--wine); font-weight: 600; }
+.figma-page .button--danger { border-color: #b93a32; color: #fff; background: #b93a32; }
+.figma-page .button--danger:hover { background: #9d2c25; }
 .figma-page .hero { min-height: 440px; display: grid; grid-template-columns: 40% 60%; align-items: stretch; }
 .figma-page .hero-copy { padding: 48px 0 40px 14px; display: flex; flex-direction: column; align-items: flex-start; position: relative; z-index: 2; }
 .figma-page .hero-title { font: 700 72px/.83 'Playfair Display', serif; letter-spacing: -3.8px; }
@@ -143,3 +145,53 @@
 .figma-page .legal { border-top: 1px solid rgba(255,255,255,.25); padding-top: 25px; display: flex; justify-content: space-between; font-size: 10px; opacity: .9; }
 .figma-page .footer-plant { width: 160px; height: 160px; bottom: 0; }
 .figma-page .footer-plant i { width: 100px; height: 45px; background: var(--lime); }
+
+/* Secondary screens reuse the Make tokens through the legacy Tailwind aliases. */
+.figma-page {
+  --color-paper: #fff5e9;
+  --color-paper-2: #fffaf3;
+  --color-ink: #58112f;
+  --color-ink-2: #7a405d;
+  --color-leaf: #8c2a4a;
+  --color-lime: #dce62c;
+  --color-line: #d4adad;
+  --color-warn: #b93a32;
+  --color-search: #fffaf3;
+  --color-mint: #ffdace;
+  --color-tint: #dce62c;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --spacing-pad: clamp(14px, 3.33vw, 48px);
+}
+.figma-page .button:active { transform: scale(.97); }
+.figma-page .secondary-main { min-height: 55vh; }
+.figma-page .page-head { display: grid; gap: 12px; padding: 34px 0 28px; }
+.figma-page .page-head h1 { max-width: 22ch; font: 700 clamp(40px, 5vw, 62px)/.95 'Playfair Display', serif; letter-spacing: -2px; }
+.figma-page .page-head h1 em { color: var(--coral); font-style: italic; }
+.figma-page .page-head p { max-width: 62ch; font-size: 15px; font-weight: 500; color: var(--color-ink-2); }
+.figma-page .panel { padding: 26px; border-radius: 26px; background: rgba(255,255,255,.42); box-shadow: 0 6px 28px rgba(88,17,47,.06); }
+.figma-page .panel h2 { font-size: 24px; }
+.figma-page .detail-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 34px; align-items: start; }
+.figma-page .detail-photo { min-height: 380px; overflow: hidden; border-radius: 48% 10px 48% 10px; }
+.figma-page .detail-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.figma-page .detail-panel { display: grid; gap: 16px; }
+.figma-page .detail-panel .price { flex-direction: row; align-items: baseline; gap: 12px; }
+.figma-page .detail-panel .price strong { font: 700 34px 'Playfair Display', serif; }
+.figma-page .meta-list { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; font-weight: 600; color: var(--color-ink-2); }
+.figma-page .badge { display: inline-block; padding: 7px 13px; border-radius: 999px; background: var(--lime); font-size: 11px; font-weight: 700; }
+.figma-page .badge--blush { background: var(--blush); }
+.figma-page .stack { display: grid; gap: 24px; }
+.figma-page .profile-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 30px; }
+.figma-page .auth-card { display: grid; gap: 22px; width: min(100%, 520px); margin-inline: auto; }
+.figma-page .auth-card h1 { font-size: clamp(38px, 5vw, 58px); }
+.figma-page .auth-card form { display: grid; gap: 18px; }
+.figma-page .auth-card .button { margin-top: 8px; }
+.figma-page .notice { padding: 16px 20px; border-radius: 18px; background: var(--blush); font-size: 14px; font-weight: 600; }
+.figma-page .notice--alert { background: rgba(255,90,79,.14); color: #9d2c25; }
+@media (max-width: 900px) {
+  .figma-page .detail-grid, .figma-page .profile-grid { grid-template-columns: 1fr; }
+  .figma-page .detail-photo { min-height: 280px; }
+}
+@media (max-width: 760px) {
+  .figma-page { --spacing-pad: 14px; }
+}

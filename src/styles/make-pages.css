@@ -5,6 +5,7 @@
 .figma-page .catalog-header .nav-active::after { content: ''; position: absolute; height: 2px; left: 0; right: 0; bottom: -18px; background: var(--wine); }
 .figma-page .catalog-intro { padding: 54px 14px 58px; }
 .figma-page .back-link { border: 0; background: transparent; color: var(--wine); font-weight: 600; padding: 0; cursor: pointer; }
+.figma-page .back-link:hover { color: var(--coral); }
 .figma-page .catalog-intro h1 { margin: 22px 0 14px; font: 700 72px/.95 'Playfair Display', serif; letter-spacing: -3.5px; }
 .figma-page .catalog-intro h1 .leaf-mark { transform: translateY(-8px); }
 .figma-page .catalog-intro p { font-size: 20px; line-height: 1.35; font-weight: 600; }
@@ -117,12 +118,14 @@
 .figma-page .input-shell input, .figma-page .input-shell select { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--wine); background: transparent; font-size: 15px; }
 .figma-page .input-shell select { appearance: auto; }
 .figma-page .input-shell i { flex: none; font-style: normal; font-weight: 700; }
+.figma-page .input-shell:has([aria-invalid="true"]) { border-color: var(--coral); }
 .figma-page .price-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .figma-page .quantity-row { display: flex; align-items: center; gap: 20px; }
 .figma-page .quantity-control { min-width: 210px; height: 52px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #dfc3ba; border-radius: 17px; overflow: hidden; }
 .figma-page .quantity-control button { width: 52px; height: 52px; border: 0; color: var(--wine); background: transparent; font-size: 22px; cursor: pointer; }
 .figma-page .quantity-row .input-shell { width: 170px; }
-.figma-page .form-field textarea { min-height: 112px; resize: vertical; padding: 15px 17px; border: 1px solid #dfc3ba; border-radius: 17px; outline: 0; color: var(--wine); background: transparent; font: 15px 'DM Sans', sans-serif; }
+.figma-page textarea { width: 100%; min-height: 112px; resize: vertical; padding: 15px 17px; border: 1px solid #dfc3ba; border-radius: 17px; outline: 0; color: var(--wine); background: rgba(255,255,255,.16); font: 15px 'DM Sans', sans-serif; }
+.figma-page textarea:focus { border-color: var(--wine); }
 .figma-page .merchant-form-footer { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; margin-top: 4px; }
 .figma-page .merchant-form-footer p { min-height: 58px; display: flex; align-items: center; padding: 10px 23px; border-radius: 999px; background: linear-gradient(90deg, #e9ed83, #f2ed8b); font-size: 14px; font-weight: 600; }
 .figma-page .publish-button { min-width: 280px; height: 60px; border: 0; border-radius: 999px; color: #fff; background: var(--wine); font-weight: 700; cursor: pointer; box-shadow: 0 8px 17px rgba(88,17,47,.15); }

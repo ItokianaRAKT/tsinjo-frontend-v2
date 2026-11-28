@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Footer } from './Footer'
-import { Navbar } from './Navbar'
+import { MakeFooter, MakeHeader } from '../figma/MakeUI'
 
-/** Routes reproduites de la maquette : elles portent leur propre en-tête et pied de page. */
-const MAKE_ROUTES = new Set(['/', '/explorer', '/reservations', '/merchant'])
+/** Routes qui portent leur propre en-tête et pied de page. */
+const SELF_CONTAINED_ROUTES = new Set(['/', '/explorer', '/reservations', '/merchant'])
 
 /**
- * Structure globale : en-tête, contenu de la route (`Outlet`), pied de page.
+ * Structure globale : toutes les routes partagent le même canvas Make.
  * Le menu mobile se referme à chaque navigation (remontage par `key`).
  */
 export function MainLayout() {
@@ -19,7 +18,7 @@ export function MainLayout() {
     mainRef.current?.focus({ preventScroll: true })
   }, [pathname])
 
-  if (MAKE_ROUTES.has(pathname)) {
+  if (SELF_CONTAINED_ROUTES.has(pathname)) {
     return (
       <div className="figma-page">
         <Outlet />
@@ -28,12 +27,12 @@ export function MainLayout() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <Navbar key={pathname} />
-      <main id="app" ref={mainRef} tabIndex={-1} className="grow outline-none">
+    <div className="figma-page">
+      <MakeHeader />
+      <main id="app" ref={mainRef} tabIndex={-1} className="secondary-main outline-none">
         <Outlet />
       </main>
-      <Footer />
+      <MakeFooter />
     </div>
   )
 }

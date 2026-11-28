@@ -98,6 +98,30 @@ export function MakeHeader({ className = '' }: { className?: string }) {
   )
 }
 
+interface PageHeadProps {
+  backTo: string
+  backLabel: string
+  title: ReactNode
+  description?: string
+  children?: ReactNode
+}
+
+/** En-tête des écrans secondaires, dans le même langage que les quatre écrans Make. */
+export function PageHead({ backTo, backLabel, title, description, children }: PageHeadProps) {
+  return (
+    <header className="page-head frame">
+      <Link className="back-link" to={backTo}>
+        ← {backLabel}
+      </Link>
+      <h1>
+        {title} <LeafMark />
+      </h1>
+      {description !== undefined && <p>{description}</p>}
+      {children}
+    </header>
+  )
+}
+
 export function MerchantTopbar() {
   return (
     <header className="merchant-topbar frame">
