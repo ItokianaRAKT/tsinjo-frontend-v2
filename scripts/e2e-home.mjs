@@ -49,7 +49,36 @@ try {
   )
   expect((await page.locator('footer').count()) === 0, 'pas de pied de page sur /merchant')
 
-  console.log('✅ Figma Make : accueil, catalogue, réservations et publication OK')
+  // Écrans secondaires : même canvas, même en-tête, mêmes tokens.
+  const secondary = [
+    ['/login', '.auth-card'],
+    ['/register', '.auth-card'],
+    ['/verify-phone', '.auth-card'],
+    ['/profile', '.page-head'],
+    ['/offers/00000000-0000-0000-0000-000000000000', '.notice'],
+    ['/merchants/inconnu', '.page-head'],
+    ['/adresse-inconnue', '.page-head'],
+  ]
+  for (const [path, selector] of secondary) {
+    await page.goto(`${BASE_URL}${path}`)
+    await page.locator(selector).first().waitFor()
+    expect((await page.locator('.figma-page .header nav a').count()) === 3, `nav sur ${path}`)
+    expect((await page.locator('footer').count()) === 1, `pied sur ${path}`)
+    const style = await page.locator('.figma-page').evaluate((el) => {
+      const computed = getComputedStyle(el)
+      return { background: computed.backgroundColor, color: computed.color }
+    })
+    expect(style.background === 'rgb(255, 245, 233)', `fond Make sur ${path}`)
+    expect(style.color === 'rgb(88, 17, 47)', `texte vin sur ${path}`)
+    const fonts = await page.evaluate(() => ({
+      heading: getComputedStyle(document.querySelector('.figma-page h1')).fontFamily,
+      body: getComputedStyle(document.querySelector('.figma-page')).fontFamily,
+    }))
+    expect(fonts.heading.includes('Playfair Display'), `titre Playfair sur ${path}`)
+    expect(fonts.body.includes('DM Sans'), `corps DM Sans sur ${path}`)
+  }
+
+  console.log('✅ Figma Make : 4 écrans principaux et écrans secondaires alignés')
 } finally {
   await browser.close()
 }
