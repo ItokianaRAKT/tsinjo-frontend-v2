@@ -47,7 +47,14 @@ try {
     (await page.locator('.merchant-page section.frame a[href="/login"]').count()) === 1,
     'accès protégé',
   )
-  expect((await page.locator('footer').count()) === 0, 'pas de pied de page sur /merchant')
+  expect((await page.locator('footer').count()) === 1, 'pied de page sur /merchant')
+  expect(
+    (await page.locator('.header').evaluate((el) => getComputedStyle(el).height)) === '68px',
+    'header compact',
+  )
+  for (const label of ['Liens utiles', 'Suivez-nous', 'Restez informé', 'Votre email']) {
+    expect((await page.getByText(label, { exact: false }).count()) === 0, `footer sans ${label}`)
+  }
 
   // Écrans secondaires : même canvas, même en-tête, mêmes tokens.
   const secondary = [

@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  ArrowButton,
-  CoralBurst,
-  LeafMark,
-  MakeFooter,
-  MakeHeader,
-  PhotoPlaceholder,
-} from '../components/figma/MakeUI'
+import { ArrowButton, CoralBurst, LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { formatAr } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import type { Offer } from '../schemas/offer.schema'
@@ -71,9 +64,7 @@ export function HomePage() {
   }
 
   return (
-    <main id="top">
-      <MakeHeader />
-
+    <div className="home-page">
       <section className="hero frame">
         <div className="hero-copy">
           <p className="hero-title">
@@ -285,8 +276,6 @@ export function HomePage() {
           </aside>
         </div>
       </section>
-
-      <MakeFooter />
-    </main>
+    </div>
   )
 }

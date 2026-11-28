@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MerchantTopbar, CoralBurst, LeafMark } from '../components/figma/MakeUI'
+import { CoralBurst, LeafMark } from '../components/figma/MakeUI'
 import { MerchantShopForm } from '../components/features/MerchantShopForm'
 import { useMyShop } from '../hooks/useMyShop'
 import { usePublishOfferForm } from '../hooks/usePublishOfferForm'
@@ -247,9 +247,7 @@ export function MerchantDashboardPage() {
   const { shop, loading, error, reload } = useMyShop()
 
   return (
-    <main id="top" className="merchant-page">
-      <MerchantTopbar />
-
+    <div className="merchant-page">
       <section className="merchant-hero frame">
         <div className="merchant-hero-copy">
           <Link className="back-link" to="/">
@@ -289,6 +287,6 @@ export function MerchantDashboardPage() {
           <MakePublishForm shop={shop} isMerchant={user.role === 'MERCHANT'} />
         )}
       </section>
-    </main>
+    </div>
   )
 }

@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuthStore } from '../../store'
 
@@ -122,23 +122,7 @@ export function PageHead({ backTo, backLabel, title, description, children }: Pa
   )
 }
 
-export function MerchantTopbar() {
-  return (
-    <header className="merchant-topbar frame">
-      <button className="notification-button" type="button" aria-label="Notifications">
-        ♧<i />
-      </button>
-      <ProfileAvatar />
-      <button className="profile-chevron" type="button" aria-label="Menu du profil">
-        ⌄
-      </button>
-    </header>
-  )
-}
-
 export function MakeFooter() {
-  const subscribe = (event: FormEvent<HTMLFormElement>): void => event.preventDefault()
-
   return (
     <footer>
       <div className="footer-wave frame">
@@ -149,34 +133,6 @@ export function MakeFooter() {
             <br />
             Plus de bonnes choses.
           </p>
-        </div>
-        <div className="footer-links">
-          <h3>Liens utiles</h3>
-          <Link to="/explorer">Découvrir</Link>
-          <Link to="/#how">Comment ça marche</Link>
-          <Link to="/#impact">Notre impact</Link>
-          <Link to="/">FAQ</Link>
-        </div>
-        <div className="footer-links">
-          <h3>Suivez-nous</h3>
-          <div className="socials">
-            <span>◎</span>
-            <span>f</span>
-            <span>▶</span>
-            <span>in</span>
-          </div>
-        </div>
-        <div className="newsletter">
-          <h3>Restez informé</h3>
-          <p>Recevez nos actualités et nos bons plans.</p>
-          <form onSubmit={subscribe}>
-            <label>
-              <input type="email" placeholder="Votre email" aria-label="Votre email" />
-              <button type="submit" aria-label="S'inscrire">
-                →
-              </button>
-            </label>
-          </form>
         </div>
       </div>
       <div className="legal frame">

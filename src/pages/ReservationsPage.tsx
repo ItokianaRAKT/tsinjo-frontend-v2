@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  CoralBurst,
-  LeafMark,
-  MakeFooter,
-  MakeHeader,
-} from '../components/figma/MakeUI'
+import { CoralBurst, LeafMark } from '../components/figma/MakeUI'
 import { ReservationCard } from '../components/features/ReservationCard'
 import { ReviewForm } from '../components/features/ReviewForm'
 import type { Reservation } from '../schemas/reservation.schema'
@@ -85,9 +80,7 @@ export function ReservationsPage() {
   }
 
   return (
-    <main id="top" className="reservations-page">
-      <MakeHeader className="catalog-header" />
-
+    <div className="reservations-page">
       <section className="reservations-hero frame">
         <div className="reservations-hero-copy">
           <Link className="back-link" to="/profile">
@@ -216,8 +209,6 @@ export function ReservationsPage() {
           </>
         )}
       </section>
-
-      <MakeFooter />
-    </main>
+    </div>
   )
 }

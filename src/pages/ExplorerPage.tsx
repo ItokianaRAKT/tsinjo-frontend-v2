@@ -1,11 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import {
-  LeafMark,
-  MakeFooter,
-  MakeHeader,
-  PhotoPlaceholder,
-} from '../components/figma/MakeUI'
+import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { formatAr } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import {
@@ -107,9 +102,7 @@ export function ExplorerPage() {
   }
 
   return (
-    <main id="top" className="catalog-page">
-      <MakeHeader className="catalog-header" />
-
+    <div className="catalog-page">
       <section className="catalog-intro frame" id="catalog">
         <Link className="back-link" to="/">
           ← Accueil
@@ -264,8 +257,6 @@ export function ExplorerPage() {
           </button>
         </nav>
       </section>
-
-      <MakeFooter />
-    </main>
+    </div>
   )
 }
