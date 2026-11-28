@@ -4,6 +4,7 @@ import { useOfferStore } from './useOfferStore'
 import { useUserStore } from './useUserStore'
 
 export * from './selectors'
+export * from './useAuthStore'
 export * from './useCartStore'
 export * from './useFilterStore'
 export * from './useOfferStore'

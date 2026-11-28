@@ -10,9 +10,12 @@ interface ControlProps {
 }
 
 interface TextFieldProps extends ControlProps {
-  maxLength: number
+  maxLength?: number
   placeholder?: string
   multiline?: boolean
+  /** `email`/`password` pour les formulaires d'authentification. */
+  type?: 'email' | 'password'
+  autoComplete?: string
 }
 
 interface NumberFieldProps extends ControlProps {
@@ -46,6 +49,8 @@ export function TextField({
   maxLength,
   placeholder,
   multiline = false,
+  type,
+  autoComplete,
 }: TextFieldProps) {
   return (
     <FormField id={id} label={label} error={error}>
@@ -66,9 +71,11 @@ export function TextField({
         ) : (
           <input
             {...control}
+            type={type}
             value={value}
             maxLength={maxLength}
             placeholder={placeholder}
+            autoComplete={autoComplete}
             onChange={handle}
             className={className}
           />

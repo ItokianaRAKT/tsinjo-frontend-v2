@@ -2,10 +2,13 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { MainLayout } from './components/layout/MainLayout'
 import { ExplorerPage } from './pages/ExplorerPage'
 import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
 import { MerchantDashboardPage } from './pages/MerchantDashboardPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { RegisterPage } from './pages/RegisterPage'
 import { ReservationsPage } from './pages/ReservationsPage'
+import { VerifyPhonePage } from './pages/VerifyPhonePage'
 
 /**
  * Routage de l’application : une structure globale (`MainLayout`) qui
@@ -21,6 +24,9 @@ function App() {
           <Route path="/reservations" element={<ReservationsPage />} />
           <Route path="/merchant" element={<MerchantDashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/verify-phone" element={<VerifyPhonePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

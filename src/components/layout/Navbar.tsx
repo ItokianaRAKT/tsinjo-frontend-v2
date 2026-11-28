@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { selectActiveReservationCount, useCartStore, useUserStore } from '../../store'
+import { selectActiveReservationCount, useAuthStore, useCartStore, useUserStore } from '../../store'
 import logoDark from '../../assets/logo/logo-dark-transparent.png'
 import { Icon } from '../ui/Icon'
 
@@ -35,7 +35,10 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const activeReservations = useCartStore(selectActiveReservationCount)
   const profile = useUserStore((state) => state.profile)
-  const initial = (profile.name.charAt(0) || 'T').toUpperCase()
+  const user = useAuthStore((state) => state.user)
+  const initial = (user?.fullName ?? profile.name).charAt(0).toUpperCase() || 'T'
+  const navItems: readonly NavItem[] =
+    user === null ? [...NAV_ITEMS, { to: '/login', label: 'Connexion' }] : NAV_ITEMS
 
   useEffect(() => {
     if (!menuOpen) return
@@ -57,7 +60,7 @@ export function Navbar() {
         aria-label="Navigation principale"
         className={`${menuOpen ? 'flex' : 'hidden'} fixed inset-0 z-30 flex-col justify-center gap-5 bg-ink p-pad lg:static lg:flex lg:flex-row lg:items-center lg:gap-11 lg:bg-transparent lg:p-0`}
       >
-        {NAV_ITEMS.map((item) => (
+        {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -84,8 +87,8 @@ export function Navbar() {
         </Link>
 
         <Link
-          to="/profile"
-          aria-label="Mon profil"
+          to={user === null ? '/login' : '/profile'}
+          aria-label={user === null ? 'Se connecter' : 'Mon profil'}
           className="hidden h-[2.4rem] w-[2.4rem] place-items-center rounded-full bg-leaf text-base font-semibold text-paper no-underline lg:grid"
         >
           {initial}

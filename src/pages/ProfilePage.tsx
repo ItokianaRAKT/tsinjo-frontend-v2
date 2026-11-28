@@ -3,6 +3,7 @@ import { FavoriteOffersList } from '../components/features/FavoriteOffersList'
 import { ProfileForm } from '../components/features/ProfileForm'
 import { ProfileIdentity } from '../components/features/ProfileIdentity'
 import { ProfileStats } from '../components/features/ProfileStats'
+import { SessionBar } from '../components/features/auth/SessionBar'
 
 /**
  * Route `/profile` : identité et édition du profil, statistiques d’impact,
@@ -23,6 +24,8 @@ export function ProfilePage() {
           d’une démo vierge.
         </p>
       </header>
+
+      <SessionBar />
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
         <div className="grid content-start gap-10">
