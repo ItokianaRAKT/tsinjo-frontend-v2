@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import reservationPage from '../assets/images/reservation_page.jpg'
-import { CoralBurst, LeafMark } from '../components/figma/MakeUI'
+import reservationPage from '../assets/images/reservation_page.png'
+import { LeafMark } from '../components/figma/MakeUI'
 import { ReservationCard } from '../components/features/ReservationCard'
 import { ReviewForm } from '../components/features/ReviewForm'
 import { Icon } from '../components/ui/Icon'
@@ -101,7 +101,6 @@ export function ReservationsPage() {
             src={reservationPage}
             alt="Produits locaux sur un étal de marché"
           />
-          <CoralBurst />
         </div>
       </section>
 

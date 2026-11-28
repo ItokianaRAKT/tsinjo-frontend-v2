@@ -1,7 +1,7 @@
 /* Catalog, reservations, merchant and responsive rules from Figma Make. */
 .figma-page .catalog-page { min-height: 100vh; background: var(--cream); }
-.figma-page .catalog-intro { display: grid; grid-template-columns: 1fr .8fr; align-items: center; gap: 36px; padding: 54px 14px 58px; }
-.figma-page .catalog-intro-photo { width: 100%; height: 260px; display: block; object-fit: cover; border-radius: 48% 48% 15% 47% / 49% 47% 12% 52%; }
+.figma-page .catalog-intro { display: grid; grid-template-columns: 1fr .7fr; align-items: center; gap: 36px; padding: 54px 14px 58px; }
+.figma-page .catalog-intro-photo { width: min(100%, 440px); height: auto; aspect-ratio: 1393 / 752; display: block; justify-self: end; object-fit: contain; }
 .figma-page .back-link { border: 0; background: transparent; color: var(--wine); font-weight: 600; padding: 0; cursor: pointer; }
 .figma-page .back-link:hover { color: var(--coral); }
 .figma-page .catalog-intro h1 { margin: 22px 0 14px; font: 700 72px/.95 'Playfair Display', serif; letter-spacing: -3.5px; }
@@ -53,10 +53,8 @@
 .figma-page .reservations-hero-copy h1 span { color: var(--coral); }
 .figma-page .reservations-hero-copy h1 .leaf-mark { transform: translate(8px,-12px); }
 .figma-page .reservations-hero-copy p { font-size: 17px; line-height: 1.35; font-weight: 600; }
-.figma-page .reservations-hero-image { margin-left: 16px; position: relative; min-width: 0; }
-.figma-page .reservations-hero-image img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 48% 44% 20% 44% / 50% 44% 17% 45%; }
-.figma-page .reservations-hero-image > span { position: absolute; top: 75px; right: 12px; z-index: 2; text-align: center; font: italic 700 23px/1.15 'Playfair Display', serif; transform: rotate(-8deg); }
-.figma-page .reservations-hero-image .coral-burst { left: -50px; top: 35px; z-index: -1; }
+.figma-page .reservations-hero-image { display: flex; align-items: center; justify-content: flex-end; margin-left: 16px; min-width: 0; }
+.figma-page .reservations-hero-image img { width: min(100%, 560px); height: auto; aspect-ratio: 1474 / 720; display: block; object-fit: contain; }
 .figma-page .reservations-content { padding-top: 28px; padding-bottom: 75px; }
 .figma-page .reservation-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 790px; margin-bottom: 34px; }
 .figma-page .reservation-tabs button { min-height: 58px; padding: 10px 24px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: transparent; font-weight: 700; cursor: pointer; }
@@ -94,9 +92,8 @@
 .figma-page .merchant-hero-copy h1 span { color: var(--coral); font-style: italic; }
 .figma-page .merchant-hero-copy h1 .leaf-mark { transform: translate(6px,-7px); }
 .figma-page .merchant-hero-copy p { font-size: 20px; font-weight: 600; }
-.figma-page .merchant-hero-image { min-width: 0; position: relative; }
-.figma-page .merchant-hero-image img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 48% 0 18% 47% / 50% 0 19% 44%; }
-.figma-page .merchant-hero-image .coral-burst { left: -62px; top: 18px; z-index: -1; }
+.figma-page .merchant-hero-image { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.figma-page .merchant-hero-image img { width: min(100%, 520px); height: auto; aspect-ratio: 1393 / 752; display: block; object-fit: contain; }
 .figma-page .merchant-form { display: grid; grid-template-columns: 40% 60%; gap: 28px 40px; padding: 32px 28px 28px; border-radius: 30px; background: rgba(255,255,255,.32); box-shadow: 0 6px 28px rgba(88,17,47,.06); }
 .figma-page .merchant-left, .figma-page .merchant-fields { display: flex; flex-direction: column; gap: 22px; }
 .figma-page .photo-dropzone { min-height: 270px; display: flex; align-items: center; justify-content: center; flex-direction: column; overflow: hidden; border: 1.5px dashed #d7b8b7; border-radius: 17px; cursor: pointer; }
@@ -168,7 +165,8 @@
   .figma-page .hero { grid-template-columns: 1fr; padding-bottom: 22px; }
   .figma-page .hero-copy { padding: 35px 0 24px; }
   .figma-page .hero-title { font-size: clamp(2rem, 9vw, 4rem); line-height: 1.05; }
-  .figma-page .hero-visual { height: 345px; padding: 0; }
+  .figma-page .hero-visual { height: auto; justify-content: center; padding: 0; }
+  .figma-page .hero-photo { width: 100%; margin: 0; }
   .figma-page .section-heading { align-items: flex-start; flex-direction: column; }
   .figma-page .all-link { margin-left: 0; }
   .figma-page .offer-grid { grid-template-columns: 1fr; }
@@ -187,7 +185,7 @@
   .figma-page .footer-wave { grid-template-columns: 1fr 1fr; }
   .figma-page .legal { flex-direction: column; gap: 12px; padding-bottom: 20px; }
   .figma-page .catalog-intro { grid-template-columns: 1fr; gap: 22px; padding-block: 38px; }
-  .figma-page .catalog-intro-photo { height: 220px; }
+  .figma-page .catalog-intro-photo { width: min(100%, 520px); height: auto; justify-self: center; }
   .figma-page .catalog-intro h1 { font-size: 58px; }
   .figma-page .catalog-intro p { font-size: 16px; }
   .figma-page .filter-buttons { display: grid; grid-template-columns: 1fr 1fr; }
@@ -196,8 +194,7 @@
   .figma-page .reservations-hero { grid-template-columns: 1fr; }
   .figma-page .reservations-hero-copy { padding-bottom: 25px; }
   .figma-page .reservations-hero-copy h1 { font-size: 54px; }
-  .figma-page .reservations-hero-image { height: 300px; margin: 0; }
-  .figma-page .reservations-hero-image > span { top: 38px; font-size: 18px; }
+  .figma-page .reservations-hero-image { height: auto; justify-content: center; margin: 0; }
   .figma-page .reservation-tabs { grid-template-columns: 1fr; }
   .figma-page .reservation-group-heading { align-items: flex-start; flex-direction: column; }
   .figma-page .reservation-group-heading h2 { font-size: 26px; }
@@ -208,7 +205,7 @@
   .figma-page .merchant-hero { grid-template-columns: 1fr; }
   .figma-page .merchant-hero-copy { padding: 35px 0; }
   .figma-page .merchant-hero-copy h1 { font-size: 47px; white-space: normal; }
-  .figma-page .merchant-hero-image { height: 270px; }
+  .figma-page .merchant-hero-image { height: auto; justify-content: center; }
   .figma-page .merchant-form { width: min(100% - 20px, 560px); padding: 22px 16px; gap: 25px; }
   .figma-page .merchant-form-footer { grid-template-columns: 1fr; }
   .figma-page .publish-button { width: 100%; min-width: 0; }

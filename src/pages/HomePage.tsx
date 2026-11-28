@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import homeHero from '../assets/images/home_hero.jpg'
-import { ArrowButton, CoralBurst, LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
+import homeHero from '../assets/images/home_hero.png'
+import { ArrowButton, LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { Icon } from '../components/ui/Icon'
 import { formatAr, offerBadge } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
@@ -77,11 +77,10 @@ export function HomePage() {
         </div>
         <div className="hero-visual">
           <PhotoPlaceholder
-            label="Photo hero · produits frais et viennoiseries"
+            label="Produits frais et viennoiseries à sauver"
             variant="hero-photo"
             image={homeHero}
           />
-          <CoralBurst />
         </div>
       </section>
 

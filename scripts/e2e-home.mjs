@@ -22,9 +22,7 @@ try {
     'hero Make',
   )
   expect((await page.locator('.hero .photo-placeholder.hero-photo').count()) === 1, 'hero Make')
-  const heroImage = await page
-    .locator('.hero-photo')
-    .evaluate((el) => getComputedStyle(el).backgroundImage)
+  const heroImage = await page.locator('.hero-photo').getAttribute('src')
   expect(heroImage.includes('home_hero-'), 'photo locale dans le hero')
   expect((await page.getByRole('heading', { name: /À sauver aujourd’hui/ }).count()) === 1, 'offres')
   expect((await page.locator('.mission-benefits > div').count()) === 3, 'bénéfices mission')

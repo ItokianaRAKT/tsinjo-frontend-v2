@@ -42,17 +42,6 @@ export function ArrowButton({ children, outline = false, onClick }: ArrowButtonP
   )
 }
 
-export function CoralBurst() {
-  return (
-    <div className="coral-burst" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-      <i />
-    </div>
-  )
-}
-
 export function PhotoPlaceholder({
   label,
   variant = '',
@@ -62,14 +51,10 @@ export function PhotoPlaceholder({
   variant?: string
   image?: string
 }) {
-  return (
-    <div
-      className={`photo-placeholder ${variant}`}
-      role="img"
-      aria-label={label}
-      style={image === undefined ? undefined : { backgroundImage: `url(${image})` }}
-    />
-  )
+  if (image !== undefined) {
+    return <img className={`photo-placeholder ${variant}`} src={image} alt={label} />
+  }
+  return <div className={`photo-placeholder ${variant}`} role="img" aria-label={label} />
 }
 
 export function ProfileAvatar() {

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import explorationPage from '../assets/images/exploration_page.jpg'
+import explorationPage from '../assets/images/exploration_page.png'
 import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { OffersMapModal } from '../components/features/OffersMapModal'
 import { Icon } from '../components/ui/Icon'

@@ -1,4 +1,8 @@
 /* Figma Make reference styles, scoped to the reproduced screens. */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+input, textarea, select { font-size: 16px; }
+button, a, [role='button'] { touch-action: manipulation; }
+button, [role='button'] { user-select: none; -webkit-user-select: none; }
 .figma-page {
   --cream: #fff5e9;
   --cream-2: #fffaf3;
@@ -62,9 +66,8 @@
 .figma-page .hero-title strong { color: var(--coral); font-weight: 700; }
 .figma-page .hero-subtitle { margin-top: 26px; font-size: 16px; line-height: 1.45; font-weight: 500; }
 .figma-page .hero-actions { display: flex; gap: 18px; margin-top: 18px; }
-.figma-page .hero-visual { position: relative; padding: 0 0 0 16px; min-width: 0; }
+.figma-page .hero-visual { display: flex; align-items: center; justify-content: flex-end; padding-left: 16px; min-width: 0; }
 .figma-page .photo-placeholder { width: 100%; height: 100%; position: relative; overflow: hidden; background-color: #ead2b9; background-image: url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=75'); background-size: cover; background-position: center; }
-.figma-page .photo-placeholder.hero-photo { background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=75'); }
 .figma-page .photo-placeholder.woman { background-image: url('https://images.unsplash.com/photo-1528712306091-ed0763094c98?auto=format&fit=crop&w=1000&q=75'); }
 .figma-page .photo-placeholder.bread, .figma-page .photo-placeholder.croissants { background-image: url('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=75'); }
 .figma-page .photo-placeholder.apples, .figma-page .photo-placeholder.tomatoes { background-image: url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=75'); }
@@ -73,16 +76,8 @@
 .figma-page .photo-placeholder.yogurt, .figma-page .photo-placeholder.cheese { background-image: url('https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=75'); }
 .figma-page .photo-placeholder.juice { background-image: url('https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=75'); }
 .figma-page .photo-placeholder.fish { background-image: url('https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=75'); }
-.figma-page .hero-photo { border-radius: 48% 48% 15% 47% / 49% 47% 12% 52%; }
-.figma-page .hero-visual::after { content: ''; position: absolute; right: -72px; bottom: 2px; width: 170px; height: 220px; border-radius: 80% 0 0 80%; background: var(--lime); z-index: -1; transform: rotate(-10deg); }
-.figma-page .hero-note { position: absolute; top: 74px; right: 34px; z-index: 3; font: italic 700 27px/1.04 'Playfair Display', serif; transform: rotate(-9deg); text-align: center; }
-.figma-page .hero-note::after { content: ''; height: 2px; width: 90px; background: var(--wine); display: block; margin-top: 8px; }
-.figma-page .coral-burst { position: absolute; left: -16px; top: 28px; width: 150px; height: 140px; z-index: -1; }
-.figma-page .coral-burst i { position: absolute; left: 55px; top: 55px; width: 94px; height: 30px; background: var(--coral); border-radius: 99px 8px 8px 99px; transform-origin: left; }
-.figma-page .coral-burst i:nth-child(1) { transform: rotate(210deg); }
-.figma-page .coral-burst i:nth-child(2) { transform: rotate(242deg); }
-.figma-page .coral-burst i:nth-child(3) { transform: rotate(275deg); }
-.figma-page .coral-burst i:nth-child(4) { transform: rotate(308deg); }
+/* Le PNG contient déjà sa découpe : on affiche l'image sans masque ni recadrage. */
+.figma-page .hero-photo { display: block; width: min(100%, 640px); height: auto; aspect-ratio: 896 / 523; object-fit: contain; border-radius: 0; background: none; }
 .figma-page .promise-strip { background: var(--wine); color: #fff; min-height: 50px; display: flex; align-items: center; font-size: 12px; }
 .figma-page .promise-strip .frame { display: flex; align-items: center; gap: 18px; }
 .figma-page .promise-strip .leaf-mark { margin-left: auto; transform: rotate(15deg); }
