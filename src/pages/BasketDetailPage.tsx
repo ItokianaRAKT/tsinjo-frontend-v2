@@ -4,6 +4,7 @@ import { PageHead, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { ReportModal } from '../components/features/ReportModal'
 import { ReservationForm } from '../components/features/ReservationForm'
 import { ReviewsSection } from '../components/features/ReviewsSection'
+import { Icon } from '../components/ui/Icon'
 import { formatAr, formatDateTime, formatDistance, haversineKm } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import { FOOD_CATEGORY_LABELS, mainImageOf, type Offer } from '../schemas/offer.schema'
@@ -123,24 +124,26 @@ export function BasketDetailPage() {
           {current.description !== null && <p>{current.description}</p>}
 
           <div className="meta-list">
-            <span>♟ {current.quantityAvailable} disponible(s)</span>
-            <span>⌖ {current.address}</span>
-            {current.quartier !== null && <span>◇ {current.quartier}</span>}
-            {distanceKm !== null && <span>↗ {formatDistance(distanceKm)}</span>}
+            <span><Icon name="bag" /> {current.quantityAvailable} disponible(s)</span>
+            <span><Icon name="pin" /> {current.address}</span>
+            {current.quartier !== null && <span><Icon name="home" /> {current.quartier}</span>}
+            {distanceKm !== null && <span><Icon name="arrow" /> {formatDistance(distanceKm)}</span>}
           </div>
 
           <div className="meta-list">
-            <span>▦ DLC : {formatDateTime(current.expirationDate)}</span>
-            <span>◷ Retrait avant : {formatDateTime(current.pickupDeadline)}</span>
+            <span><Icon name="calendar" /> DLC : {formatDateTime(current.expirationDate)}</span>
+            <span><Icon name="clock" /> Retrait avant : {formatDateTime(current.pickupDeadline)}</span>
           </div>
 
           {merchant !== null ? (
             <div className="meta-list">
               <strong>{merchant.businessName}</strong>
-              {merchant.isVerified && <span className="badge badge--blush">✓ Vérifiée</span>}
+              {merchant.isVerified && (
+                <span className="badge badge--blush"><Icon name="check" /> Vérifiée</span>
+              )}
               {merchant.reviewCount > 0 && (
                 <span>
-                  ★ {merchant.averageRating.toFixed(1)} ({merchant.reviewCount} avis)
+                  <Icon name="star" /> {merchant.averageRating.toFixed(1)} ({merchant.reviewCount} avis)
                 </span>
               )}
             </div>
@@ -156,7 +159,7 @@ export function BasketDetailPage() {
                 className="all-link"
                 to={`/merchants/${merchant.id}?owner=${current.creatorId}`}
               >
-                Voir la boutique →
+                Voir la boutique <Icon name="arrow" />
               </Link>
             )}
             <ReportModal targetType="OFFER" targetId={current.id} />

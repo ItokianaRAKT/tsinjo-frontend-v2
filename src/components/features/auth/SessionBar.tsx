@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { Icon } from '../../ui/Icon'
 import { useAuthStore } from '../../../store/useAuthStore'
 
 /** Bandeau de session affiché en tête de `/profile` : identité et déconnexion. */
@@ -29,7 +30,7 @@ export function SessionBar() {
         Connecté en tant que <strong>{user.fullName}</strong> · {user.role}
       </p>
       <button type="button" className="button" onClick={handleLogout}>
-        Se déconnecter →
+        Se déconnecter <Icon name="arrow" />
       </button>
     </div>
   )

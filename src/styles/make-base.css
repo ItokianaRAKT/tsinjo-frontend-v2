@@ -64,6 +64,8 @@
 .figma-page .promise-strip .frame { display: flex; align-items: center; gap: 18px; }
 .figma-page .promise-strip .leaf-mark { margin-left: auto; transform: rotate(15deg); }
 .figma-page .tiny-leaf { color: var(--lime); font-size: 20px; }
+.figma-page .filters button .papicon { font-size: 14px; }
+.figma-page .stars { display: inline-flex; gap: 2px; }
 .figma-page .section-heading { display: flex; align-items: center; gap: 28px; margin-bottom: 22px; }
 .figma-page .section-heading h2 { flex: none; }
 .figma-page .filters { display: flex; gap: 8px; flex-wrap: wrap; }

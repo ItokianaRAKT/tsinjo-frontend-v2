@@ -25,6 +25,8 @@ try {
   expect((await page.getByRole('heading', { name: /À sauver aujourd’hui/ }).count()) === 1, 'offres')
   expect((await page.locator('.mission-benefits > div').count()) === 3, 'bénéfices mission')
   expect((await page.locator('.step').count()) === 4, 'quatre étapes')
+  const mask = await page.locator('.papicon').first().evaluate((el) => getComputedStyle(el).maskImage)
+  expect(mask.includes('cdn.jsdelivr.net/gh/PapillonApp/Papicons'), 'icônes Papicons via CDN')
 
   await page.getByRole('button', { name: /Découvrir les offres/ }).click()
   await page.getByRole('heading', { name: /Découvrir/ }).waitFor()

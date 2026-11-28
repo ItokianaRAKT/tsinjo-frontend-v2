@@ -1,51 +1,68 @@
 import type { CSSProperties } from 'react'
 
-/** Noms disponibles dans le sprite `/icons.svg` (icônes de la maquette). */
-type IconName =
-  | 'search'
-  | 'heart'
-  | 'arrow'
-  | 'pin'
-  | 'clock'
-  | 'user'
-  | 'menu'
-  | 'chev'
-  | 'x'
-  | 'check'
-  | 'plus'
-  | 'minus'
-  | 'leaf'
-  | 'apple'
-  | 'carrot'
-  | 'bread'
-  | 'milk'
-  | 'dots'
+/**
+ * Papicons servis par CDN (aucun asset local) : le SVG est utilisé comme masque
+ * pour hériter de `currentColor`, comme les icônes de la maquette.
+ */
+const CDN = 'https://cdn.jsdelivr.net/gh/PapillonApp/Papicons@master/icons'
+
+const FILES = {
+  search: 'search',
+  heart: 'heart',
+  arrow: 'arrow-right',
+  back: 'arrow-left',
+  pin: 'map-pin',
+  clock: 'clock',
+  user: 'user',
+  menu: 'menu',
+  chev: 'chevron-down',
+  x: 'cross',
+  check: 'check',
+  plus: 'plus',
+  minus: 'minus',
+  leaf: 'sparkles',
+  globe: 'globe',
+  sparkles: 'sparkles',
+  calendar: 'calendar',
+  home: 'home',
+  tag: 'gallery',
+  gallery: 'gallery',
+  apple: 'apple',
+  carrot: 'cutlery',
+  bread: 'gallery',
+  milk: 'gallery',
+  dots: 'list',
+  bell: 'bell',
+  filter: 'filter',
+  bag: 'archive',
+  mail: 'mail',
+  phone: 'phone',
+  lock: 'lock',
+  star: 'star',
+  'arrow-right': 'arrow-right',
+  'arrow-left': 'arrow-left',
+  'chevron-down': 'chevron-down',
+  'chevron-left': 'chevron-left',
+  'chevron-right': 'chevron-right',
+  'map-pin': 'map-pin',
+} as const
+
+type IconName = keyof typeof FILES
 
 interface IconProps {
   name: IconName
   /** Classes Tailwind complémentaires (couleur, taille d’affichage…). */
   className?: string
-  /**
-   * Styles en ligne prioritaires (ex. `fill: currentColor` pour le cœur
-   * favori : la classe `fill-none` du sprite prime sur `fill-current`).
-   */
   style?: CSSProperties
 }
 
-/**
- * Icône issue du sprite `/icons.svg` : aucune dépendance npm.
- * `stroke-*` hérité reproduit la classe `.i` de la maquette
- * (trait 1.6, extrémités arrondies, remplissage transparent).
- */
 export function Icon({ name, className = '', style }: IconProps) {
+  const mask = `url(${CDN}/${FILES[name]}.svg)`
   return (
-    <svg
+    <span
       aria-hidden="true"
-      focusable="false"
-      style={style}
-      className={`h-[1.35em] w-[1.35em] flex-none fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6] ${className}`}
-    >
-      <use href={`/icons.svg#i-${name}`} />
-    </svg>
+      className={`papicon ${className}`}
+      style={{ maskImage: mask, WebkitMaskImage: mask, backgroundColor: 'currentColor', ...style }}
+    />
   )
 }

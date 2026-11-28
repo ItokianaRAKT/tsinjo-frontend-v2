@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
+import { Icon } from '../components/ui/Icon'
 import { formatAr } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import {
@@ -105,7 +106,7 @@ export function ExplorerPage() {
     <div className="catalog-page">
       <section className="catalog-intro frame" id="catalog">
         <Link className="back-link" to="/">
-          ← Accueil
+          <Icon name="back" /> Accueil
         </Link>
         <h1>
           Découvrir <LeafMark />
@@ -119,7 +120,7 @@ export function ExplorerPage() {
 
       <section className="catalog-controls frame" aria-label="Recherche et filtres">
         <form className="search-field" role="search" onSubmit={applySearch}>
-          <span aria-hidden="true">⌕</span>
+          <span aria-hidden="true"><Icon name="search" /></span>
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -127,7 +128,7 @@ export function ExplorerPage() {
             aria-label="Rechercher un produit"
           />
           <button type="submit" aria-label="Rechercher">
-            ⌕
+            <Icon name="search" />
           </button>
         </form>
         <div className="filter-buttons">
@@ -139,7 +140,8 @@ export function ExplorerPage() {
               aria-haspopup="menu"
               onClick={() => setCategoryOpen((open) => !open)}
             >
-              {filters.category === null ? 'Toutes catégories' : FOOD_CATEGORY_LABELS[filters.category]} ⌄
+              {filters.category === null ? 'Toutes catégories' : FOOD_CATEGORY_LABELS[filters.category]}{' '}
+              <Icon name="chev" />
             </button>
             {categoryOpen && (
               <div className="category-menu" role="menu" aria-label="Catégories">
@@ -166,7 +168,7 @@ export function ExplorerPage() {
             )}
           </div>
           <button type="button" onClick={locateMe} aria-pressed={filters.lat !== null}>
-            ⌖ Ma position ⌄
+            <Icon name="pin" /> Ma position <Icon name="chev" />
           </button>
           <button
             type="button"
@@ -175,14 +177,14 @@ export function ExplorerPage() {
             }
             aria-pressed={filters.sortBy === 'dlc'}
           >
-            ◇ Prix ⌄
+            <Icon name="filter" /> Prix <Icon name="chev" />
           </button>
           <button
             type="button"
             onClick={() => filters.setFilters({ onlyFree: !filters.onlyFree })}
             aria-pressed={filters.onlyFree}
           >
-            <i /> Disponibilité ⌄
+            <Icon name="check" /> Disponibilité <Icon name="chev" />
           </button>
         </div>
       </section>
@@ -199,7 +201,7 @@ export function ExplorerPage() {
 
         {!loading && list.length === 0 && error === null ? (
           <div className="empty-state">
-            <span>⌕</span>
+            <span><Icon name="search" /></span>
             <h2>Aucun produit trouvé</h2>
             <p>Essayez une autre recherche ou parcourez une autre catégorie.</p>
           </div>
@@ -224,13 +226,15 @@ export function ExplorerPage() {
                       } favoris`}
                       onClick={() => toggleFavorite(offer.id)}
                     >
-                      {favorite ? '♥' : '♡'}
+                      <Icon name="heart" style={{ opacity: favorite ? 1 : 0.4 }} />
                     </button>
                   </div>
                   <Link className="catalog-card-info" to={`/offers/${offer.id}`}>
                     <div>
                       <h2>{offer.title}</h2>
-                      <p>⌖ {offer.quartier ?? offer.address}</p>
+                      <p>
+                        <Icon name="pin" /> {offer.quartier ?? offer.address}
+                      </p>
                     </div>
                     <div className="price">
                       <strong>{formatAr(offer.price)}</strong>
@@ -253,7 +257,7 @@ export function ExplorerPage() {
               disabled={filters.page <= 1}
               onClick={() => filters.setFilters({ page: filters.page - 1 })}
             >
-              ‹
+              <Icon name="chevron-left" />
             </button>
             {Array.from({ length: lastPage }, (_, index) => index + 1).map((page) => (
               <button
@@ -272,7 +276,7 @@ export function ExplorerPage() {
               disabled={!hasNext}
               onClick={() => filters.setFilters({ page: filters.page + 1 })}
             >
-              ›
+              <Icon name="chevron-right" />
             </button>
           </nav>
         )}

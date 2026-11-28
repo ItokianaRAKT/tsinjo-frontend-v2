@@ -1,27 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowButton, CoralBurst, LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
+import { Icon } from '../components/ui/Icon'
 import { formatAr } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
 import type { Offer } from '../schemas/offer.schema'
 import { listOffers } from '../services/offers.service'
 
 const FILTERS = [
-  { label: 'Tout', to: '/explorer' },
-  { label: '◉ Boulangerie', to: '/explorer?category=BOULANGERIE' },
-  { label: '● Fruits & légumes', to: '/explorer?category=FRUITS_ET_LEGUMES' },
-  { label: '◒ Plats préparés', to: '/explorer?category=PLATS_CUISINES' },
-  { label: '▦ Épicerie', to: '/explorer?category=EPICERIE_SECHE' },
-  { label: '▮ Produits frais', to: '/explorer?category=PRODUITS_LAITIERS' },
+  { label: 'Tout', icon: 'filter', to: '/explorer' },
+  { label: 'Boulangerie', icon: 'bread', to: '/explorer?category=BOULANGERIE' },
+  { label: 'Fruits & légumes', icon: 'apple', to: '/explorer?category=FRUITS_ET_LEGUMES' },
+  { label: 'Plats préparés', icon: 'carrot', to: '/explorer?category=PLATS_CUISINES' },
+  { label: 'Épicerie', icon: 'tag', to: '/explorer?category=EPICERIE_SECHE' },
+  { label: 'Produits frais', icon: 'milk', to: '/explorer?category=PRODUITS_LAITIERS' },
 ] as const
 
 const STEPS = [
-  { number: '1', icon: '⌕', title: 'Explorez', text: 'Trouvez des offres\nprès de chez vous' },
-  { number: '2', icon: '♧', title: 'Réservez', text: 'Réservez vos produits\nen quelques clics' },
-  { number: '3', icon: '▥', title: 'Récupérez', text: 'Retirez vos achats\nauprès du vendeur' },
+  { number: '1', icon: 'search', title: 'Explorez', text: 'Trouvez des offres\nprès de chez vous' },
+  { number: '2', icon: 'calendar', title: 'Réservez', text: 'Réservez vos produits\nen quelques clics' },
+  { number: '3', icon: 'bag', title: 'Récupérez', text: 'Retirez vos achats\nauprès du vendeur' },
   {
     number: '4',
-    icon: '☺',
+    icon: 'heart',
     title: 'Savourez',
     text: 'Profitez de bons produits\nà petit prix !',
   },
@@ -102,7 +103,7 @@ export function HomePage() {
 
       <div className="promise-strip">
         <div className="frame">
-          <span className="tiny-leaf">♥</span> Moins de gaspillage. Plus de bonnes choses.
+          <Icon name="heart" className="tiny-leaf" /> Moins de gaspillage. Plus de bonnes choses.
           <LeafMark />
         </div>
       </div>
@@ -115,12 +116,12 @@ export function HomePage() {
           <div className="filters" aria-label="Filtres de catégories">
             {FILTERS.map((filter, index) => (
               <Link key={filter.label} to={filter.to} className={index === 0 ? 'active' : ''}>
-                {filter.label}
+                <Icon name={filter.icon} /> {filter.label}
               </Link>
             ))}
           </div>
           <Link className="all-link" to="/explorer">
-            Tout voir →
+            Tout voir <Icon name="arrow" />
           </Link>
         </div>
 
@@ -143,7 +144,9 @@ export function HomePage() {
               <div className="offer-info">
                 <div>
                   <h3>{offer.title}</h3>
-                  <p>⌖ {offer.quartier ?? offer.address}</p>
+                  <p>
+                    <Icon name="pin" /> {offer.quartier ?? offer.address}
+                  </p>
                 </div>
                 <div className="price">
                   <strong>{formatAr(offer.price)}</strong>
@@ -188,7 +191,7 @@ export function HomePage() {
         </div>
         <div className="mission-benefits">
           <div>
-            <b>◎</b>
+            <b><Icon name="globe" /></b>
             <span>
               Agir pour
               <br />
@@ -196,7 +199,7 @@ export function HomePage() {
             </span>
           </div>
           <div>
-            <b>⌘</b>
+            <b><Icon name="heart" /></b>
             <span>
               Soutenir
               <br />
@@ -204,7 +207,7 @@ export function HomePage() {
             </span>
           </div>
           <div>
-            <b>♙</b>
+            <b><Icon name="star" /></b>
             <span>
               Faire des
               <br />
@@ -226,13 +229,15 @@ export function HomePage() {
             <div className="step-wrap" key={step.number}>
               <article className="step">
                 <span className="step-number">{step.number}</span>
-                <span className="step-icon">{step.icon}</span>
+                <span className="step-icon">
+                  <Icon name={step.icon} />
+                </span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </article>
               {index < STEPS.length - 1 && (
                 <span className="step-arrow" aria-hidden="true">
-                  →
+                  <Icon name="arrow" />
                 </span>
               )}
             </div>
@@ -250,7 +255,11 @@ export function HomePage() {
                 <div>
                   <p>{review.quote}</p>
                   <strong>{review.name}</strong>
-                  <span className="stars">★★★★★</span>
+                  <span className="stars">
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <Icon name="star" key={index} />
+                    ))}
+                  </span>
                 </div>
               </article>
             ))}

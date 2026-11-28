@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Icon } from '../ui/Icon'
 import { issueMessage } from '../../lib/zodIssues'
 import type { Offer } from '../../schemas/offer.schema'
 import { reservationDraftSchema } from '../../schemas/reservation.schema'
@@ -98,7 +99,11 @@ export function ReservationForm({ offer, onCreated }: ReservationFormProps) {
         </p>
       )}
       <button type="submit" disabled={saving} className="button">
-        {saving ? 'Réservation…' : 'Confirmer la réservation →'}
+        {saving ? (
+          'Réservation…'
+        ) : (
+          <>Confirmer la réservation <Icon name="arrow" /></>
+        )}
       </button>
     </form>
   )

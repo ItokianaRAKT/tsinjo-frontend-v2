@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuthStore } from '../../store'
+import { Icon } from '../ui/Icon'
 
 /** Marque feuille commune aux écrans issus de la maquette Figma Make. */
 export function LeafMark() {
@@ -36,7 +37,7 @@ export function ArrowButton({ children, outline = false, onClick }: ArrowButtonP
   return (
     <button type="button" className={`button ${outline ? 'button--outline' : ''}`} onClick={onClick}>
       <span>{children}</span>
-      <span aria-hidden="true">→</span>
+      <Icon name="arrow" />
     </button>
   )
 }
@@ -111,7 +112,7 @@ export function PageHead({ backTo, backLabel, title, description, children }: Pa
   return (
     <header className="page-head frame">
       <Link className="back-link" to={backTo}>
-        ← {backLabel}
+        <Icon name="back" /> {backLabel}
       </Link>
       <h1>
         {title} <LeafMark />

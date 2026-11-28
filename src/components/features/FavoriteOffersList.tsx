@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Icon } from '../ui/Icon'
 import { formatAr } from '../../lib/format'
 import {
   FOOD_CATEGORY_LABELS,
@@ -38,7 +39,7 @@ export function FavoriteOffersList() {
           <h3>Aucun favori</h3>
           <p className="meta-list">Touchez une offre pour la retrouver ici.</p>
           <Link to="/explorer" className="button button--outline">
-            Explorer les offres →
+            Explorer les offres <Icon name="arrow" />
           </Link>
         </div>
       ) : (
@@ -69,7 +70,7 @@ export function FavoriteOffersList() {
                 </div>
                 <div className="meta-list md:justify-end">
                   <Link to={`/offers/${offer.id}`} className="button">
-                    Voir l’offre →
+                    Voir l’offre <Icon name="arrow" />
                   </Link>
                   <button
                     type="button"

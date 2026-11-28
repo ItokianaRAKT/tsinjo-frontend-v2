@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { PageHead } from '../components/figma/MakeUI'
 import { ReportModal } from '../components/features/ReportModal'
 import { ReviewsSection } from '../components/features/ReviewsSection'
+import { Icon } from '../components/ui/Icon'
 import type { PublicShop } from '../schemas/merchant.schema'
 import { getMerchantById } from '../services/merchants.service'
 import { getMyReservations } from '../services/reservations.service'
@@ -79,10 +80,12 @@ export function MerchantPage() {
         description="La boutique et ses avis vérifiés."
       >
         <div className="meta-list">
-          {shop.isVerified && <span className="badge badge--blush">✓ Vérifiée</span>}
+          {shop.isVerified && (
+            <span className="badge badge--blush"><Icon name="check" /> Vérifiée</span>
+          )}
           {shop.reviewCount > 0 && (
             <span>
-              ★ {shop.averageRating.toFixed(1)} ({shop.reviewCount} avis)
+              <Icon name="star" /> {shop.averageRating.toFixed(1)} ({shop.reviewCount} avis)
             </span>
           )}
           <ReportModal targetType="USER" targetId={ownerId} />
@@ -92,8 +95,8 @@ export function MerchantPage() {
       <div className="panel stack">
         {shop.description !== null && <p>{shop.description}</p>}
         <p className="meta-list">
-          <span>⌖ {shop.address}</span>
-          <span>◇ {shop.quartier}</span>
+          <span><Icon name="pin" /> {shop.address}</span>
+          <span><Icon name="home" /> {shop.quartier}</span>
         </p>
       </div>
 

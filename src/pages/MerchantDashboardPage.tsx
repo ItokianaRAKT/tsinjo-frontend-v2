@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CoralBurst, LeafMark } from '../components/figma/MakeUI'
 import { MerchantShopForm } from '../components/features/MerchantShopForm'
+import { Icon } from '../components/ui/Icon'
 import { useMyShop } from '../hooks/useMyShop'
 import { usePublishOfferForm } from '../hooks/usePublishOfferForm'
 import { FOOD_CATEGORY_LABELS, FOOD_CATEGORY_VALUES } from '../schemas/offer.schema'
@@ -64,7 +65,8 @@ function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
           ) : (
             <>
               <span className="upload-icon">
-                ▧<b>＋</b>
+                <Icon name="gallery" />
+                <b><Icon name="plus" /></b>
               </span>
               <strong>Ajouter une photo</strong>
               <small>Glissez-déposez ou cliquez pour sélectionner</small>
@@ -78,7 +80,7 @@ function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
             Date limite de vente <b>*</b>
           </span>
           <div className="input-shell">
-            <i>▦</i>
+            <Icon name="calendar" />
             <input
               type="date"
               required
@@ -93,7 +95,7 @@ function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
             Lieu de retrait <b>*</b>
           </span>
           <div className="input-shell">
-            <i>●</i>
+            <Icon name="apple" />
             <input
               type="text"
               placeholder="Votre ville ou quartier"
@@ -127,7 +129,7 @@ function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
             Catégorie <b>*</b>
           </span>
           <div className="input-shell">
-            <i>♥</i>
+            <Icon name="heart" />
             <select
               required
               value={values.category}
@@ -187,7 +189,7 @@ function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
               </button>
               <strong>{values.quantityAvailable || '1'}</strong>
               <button type="button" onClick={() => setQuantity(quantity + 1)}>
-                ＋
+                <Icon name="plus" />
               </button>
             </div>
             <div className="input-shell">
@@ -211,7 +213,10 @@ function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
       </div>
 
       <div className="merchant-form-footer">
-        <p>♥ En publiant ce produit, vous contribuez à lutter contre le gaspillage alimentaire !</p>
+        <p>
+          <Icon name="heart" /> En publiant ce produit, vous contribuez à lutter contre le gaspillage
+          alimentaire !
+        </p>
         <button
           type="submit"
           className={`publish-button ${success !== null ? 'published' : ''}`}
@@ -220,8 +225,8 @@ function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
           {submitting
             ? 'Publication…'
             : success !== null
-              ? 'Produit publié ! ✓'
-              : 'Publier mon produit →'}
+              ? <>Produit publié ! <Icon name="check" /></>
+              : <>Publier mon produit <Icon name="arrow" /></>}
         </button>
       </div>
 
@@ -251,7 +256,7 @@ export function MerchantDashboardPage() {
       <section className="merchant-hero frame">
         <div className="merchant-hero-copy">
           <Link className="back-link" to="/">
-            ← Retour
+            <Icon name="back" /> Retour
           </Link>
           <h1>
             Publier un <span>produit</span> <LeafMark />

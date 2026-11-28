@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Icon } from '../ui/Icon'
 import { formatDateTime } from '../../lib/format'
 import type { ReviewItem } from '../../schemas/review.schema'
 import { ReportModal } from './ReportModal'
@@ -55,7 +56,11 @@ export function ReviewItem({
   return (
     <li className="panel stack">
       <div className="meta-list">
-        <strong>{'★'.repeat(review.rating)}</strong>
+        <strong>
+          {Array.from({ length: review.rating }, (_, index) => (
+            <Icon name="star" key={index} />
+          ))}
+        </strong>
         <span>
           {review.author.fullName} · {formatDateTime(review.createdAt)}
         </span>
@@ -105,7 +110,7 @@ export function ReviewItem({
               />
               <div className="meta-list">
                 <button type="submit" disabled={busy} className="button">
-                  Publier la réponse →
+                  Publier la réponse <Icon name="arrow" />
                 </button>
                 <button
                   type="button"
@@ -122,7 +127,7 @@ export function ReviewItem({
               onClick={() => setReplying(true)}
               className="all-link p-0"
             >
-              Répondre à cet avis →
+              Répondre à cet avis <Icon name="arrow" />
             </button>
           )}
         </>

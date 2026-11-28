@@ -4,6 +4,7 @@ import { formatAr, formatDateTime } from '../../lib/format'
 import { variantOf } from '../../lib/makeVariants'
 import type { Reservation, ReservationStatus } from '../../schemas/reservation.schema'
 import { PhotoPlaceholder } from '../figma/MakeUI'
+import { Icon } from '../ui/Icon'
 
 interface ReservationCardProps {
   reservation: Reservation
@@ -64,7 +65,9 @@ export function ReservationCard({
           label={`Photo · ${reservation.offer.title}`}
           variant={variantOf(reservation.offer.category)}
         />
-        <span className={`reservation-status ${status.className}`}>● {status.label}</span>
+        <span className={`reservation-status ${status.className}`}>
+          <Icon name="check" /> {status.label}
+        </span>
       </div>
 
       <div className="reservation-details">
@@ -72,12 +75,18 @@ export function ReservationCard({
         <p className="shop-name">
           {role === 'creator' ? reservation.buyer.fullName : 'Votre réservation'}
         </p>
-        <p>⌖ {reservation.offer.quartier ?? reservation.offer.address}</p>
-        <p>▦ {formatDateTime(reservation.estimatedPickupTime)}</p>
-        <p>♟ {role === 'creator' ? 'Réservation reçue' : 'Réservation effectuée'}</p>
         <p>
-          {reservation.buyerConfirmed ? '✓ Acheteur' : '○ Acheteur'} ·{' '}
-          {reservation.creatorConfirmed ? '✓ Vendeur' : '○ Vendeur'}
+          <Icon name="pin" /> {reservation.offer.quartier ?? reservation.offer.address}
+        </p>
+        <p>
+          <Icon name="calendar" /> {formatDateTime(reservation.estimatedPickupTime)}
+        </p>
+        <p>
+          <Icon name="bag" /> {role === 'creator' ? 'Réservation reçue' : 'Réservation effectuée'}
+        </p>
+        <p>
+          <Icon name={reservation.buyerConfirmed ? 'check' : 'x'} /> Acheteur ·{' '}
+          <Icon name={reservation.creatorConfirmed ? 'check' : 'x'} /> Vendeur
         </p>
       </div>
 
@@ -93,7 +102,7 @@ export function ReservationCard({
             disabled={busy}
             onClick={() => void run(onConfirm)}
           >
-            Confirmer la récupération →
+            Confirmer la récupération <Icon name="arrow" />
           </button>
         )}
         {pending && (
@@ -102,7 +111,7 @@ export function ReservationCard({
           </button>
         )}
         <Link className="reservation-detail-link" to={`/offers/${reservation.offer.id}`}>
-          Voir le détail →
+          Voir le détail <Icon name="arrow" />
         </Link>
       </div>
 

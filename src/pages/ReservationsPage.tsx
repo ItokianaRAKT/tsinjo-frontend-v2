@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CoralBurst, LeafMark } from '../components/figma/MakeUI'
 import { ReservationCard } from '../components/features/ReservationCard'
 import { ReviewForm } from '../components/features/ReviewForm'
+import { Icon } from '../components/ui/Icon'
 import type { Reservation } from '../schemas/reservation.schema'
 import {
   cancelByBuyer,
@@ -84,7 +85,7 @@ export function ReservationsPage() {
       <section className="reservations-hero frame">
         <div className="reservations-hero-copy">
           <Link className="back-link" to="/profile">
-            ← Mon compte
+            <Icon name="back" /> Mon compte
           </Link>
           <h1>
             Mes
@@ -123,7 +124,7 @@ export function ReservationsPage() {
               scrollToSection('buyer-reservations')
             }}
           >
-            ▣ Mes réservations (Acheteur)
+            <Icon name="bag" /> Mes réservations (Acheteur)
           </button>
           <button
             type="button"
@@ -133,7 +134,7 @@ export function ReservationsPage() {
               scrollToSection('seller-reservations')
             }}
           >
-            ▤ Réservations reçues (Vendeur)
+            <Icon name="calendar" /> Réservations reçues (Vendeur)
           </button>
         </div>
 
@@ -159,7 +160,9 @@ export function ReservationsPage() {
 
             <div className="reservation-group" id="buyer-reservations">
               <div className="reservation-group-heading">
-                <h2>▣ Mes réservations (Acheteur)</h2>
+                <h2>
+                  <Icon name="bag" /> Mes réservations (Acheteur)
+                </h2>
                 <span>
                   <i className="green" /> {buyer?.length ?? 0} réservations actives
                 </span>
@@ -189,7 +192,9 @@ export function ReservationsPage() {
 
             <div className="reservation-group" id="seller-reservations">
               <div className="reservation-group-heading">
-                <h2>▤ Réservations reçues (Vendeur)</h2>
+                <h2>
+                  <Icon name="calendar" /> Réservations reçues (Vendeur)
+                </h2>
                 <span>
                   <i /> {creator?.length ?? 0} nouvelles réservations
                 </span>

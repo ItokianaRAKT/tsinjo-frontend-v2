@@ -41,7 +41,7 @@
 .figma-page .empty-state > span { font-size: 55px; color: var(--coral); }
 .figma-page .empty-state p { margin-top: 10px; }
 .figma-page .pagination { display: flex; width: max-content; margin: 26px auto 0; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.75); box-shadow: 0 4px 13px rgba(88,17,47,.1); }
-.figma-page .pagination button { width: 38px; height: 38px; border: 0; border-radius: 50%; color: var(--wine); background: transparent; font-weight: 700; cursor: pointer; }
+.figma-page .pagination button { width: 38px; height: 38px; border: 0; border-radius: 50%; color: var(--wine); background: transparent; font-size: 20px; font-weight: 700; cursor: pointer; }
 .figma-page .pagination button.active { color: #fff; background: var(--wine); }
 .figma-page .reservations-page { min-height: 100vh; background: linear-gradient(180deg, #fff9f1, #fff4e8); }
 .figma-page .reservations-hero { min-height: 360px; display: grid; grid-template-columns: 44% 56%; align-items: stretch; }
@@ -114,7 +114,7 @@
 .figma-page .input-shell { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 17px; border: 1px solid #dfc3ba; border-radius: 17px; background: rgba(255,255,255,.16); }
 .figma-page .input-shell input, .figma-page .input-shell select { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--wine); background: transparent; font-size: 15px; }
 .figma-page .input-shell select { appearance: auto; }
-.figma-page .input-shell i { flex: none; font-style: normal; font-weight: 700; }
+.figma-page .input-shell .papicon { flex: none; font-size: 18px; }
 .figma-page .input-shell:has([aria-invalid="true"]) { border-color: var(--coral); }
 .figma-page .price-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .figma-page .quantity-row { display: flex; align-items: center; gap: 20px; }

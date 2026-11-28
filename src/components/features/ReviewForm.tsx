@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Icon } from '../ui/Icon'
 import type { ReviewTargetType } from '../../schemas/review.schema'
 import { createReview } from '../../services/reviews.service'
 
@@ -51,7 +52,7 @@ export function ReviewForm({ reservationId, targetType, onCreated }: ReviewFormP
               onChange={() => setRating(value)}
               className="accent-[var(--wine)]"
             />
-            {value} ★
+            {value} <Icon name="star" />
           </label>
         ))}
       </fieldset>
@@ -65,7 +66,11 @@ export function ReviewForm({ reservationId, targetType, onCreated }: ReviewFormP
       />
       {error !== null && <p role="alert" className="publish-error">{error}</p>}
       <button type="submit" disabled={saving} className="button justify-self-start">
-        {saving ? 'Envoi…' : 'Publier mon avis →'}
+        {saving ? (
+          'Envoi…'
+        ) : (
+          <>Publier mon avis <Icon name="arrow" /></>
+        )}
       </button>
     </form>
   )

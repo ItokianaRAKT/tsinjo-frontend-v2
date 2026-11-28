@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { Icon } from '../ui/Icon'
 import { issueMessage } from '../../lib/zodIssues'
 import {
   CreateReportPayloadSchema,
@@ -115,7 +116,11 @@ export function ReportModal({ targetType, targetId }: ReportModalProps) {
           {done && <p role="status" className="notice">Signalement envoyé. Merci.</p>}
           <div className="meta-list">
             <button type="submit" disabled={saving} className="button">
-              {saving ? 'Envoi…' : 'Envoyer le signalement →'}
+              {saving ? (
+                'Envoi…'
+              ) : (
+                <>Envoyer le signalement <Icon name="arrow" /></>
+              )}
             </button>
             <button type="button" onClick={close} className="button button--outline">
               Fermer
