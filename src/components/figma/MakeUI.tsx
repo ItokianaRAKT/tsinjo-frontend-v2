@@ -76,24 +76,49 @@ export function ProfileAvatar() {
   )
 }
 
+/** Barre d'onglets fixe qui remplace la navigation masquée sur mobile. */
+export function MobileTabBar() {
+  const tabClass = ({ isActive }: { isActive: boolean }) =>
+    `mobile-tab ${isActive ? 'mobile-tab--active' : ''}`
+  return (
+    <nav className="mobile-tabbar" aria-label="Navigation mobile">
+      <NavLink to="/explorer" className={tabClass}>
+        <Icon name="search" /> Explorer
+      </NavLink>
+      <NavLink to="/reservations" className={tabClass}>
+        <Icon name="calendar" /> Réservations
+      </NavLink>
+      <NavLink to="/merchant" className={tabClass}>
+        <Icon name="bag" /> Mes produits
+      </NavLink>
+      <NavLink to="/profile" className={tabClass}>
+        <Icon name="user" /> Profil
+      </NavLink>
+    </nav>
+  )
+}
+
 export function MakeHeader({ className = '' }: { className?: string }) {
   const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-active' : '')
   return (
-    <header className={`header frame ${className}`}>
-      <MakeLogo />
-      <nav aria-label="Navigation principale">
-        <NavLink to="/explorer" className={navClass}>
-          Explorer
-        </NavLink>
-        <NavLink to="/reservations" className={navClass}>
-          Réservation
-        </NavLink>
-        <NavLink to="/merchant" className={navClass}>
-          Mes produits
-        </NavLink>
-      </nav>
-      <ProfileAvatar />
-    </header>
+    <>
+      <header className={`header frame ${className}`}>
+        <MakeLogo />
+        <nav aria-label="Navigation principale">
+          <NavLink to="/explorer" className={navClass}>
+            Explorer
+          </NavLink>
+          <NavLink to="/reservations" className={navClass}>
+            Réservation
+          </NavLink>
+          <NavLink to="/merchant" className={navClass}>
+            Mes produits
+          </NavLink>
+        </nav>
+        <ProfileAvatar />
+      </header>
+      <MobileTabBar />
+    </>
   )
 }
 

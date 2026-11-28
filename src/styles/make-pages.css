@@ -150,6 +150,11 @@
   .figma-page .merchant-form-footer { grid-column: auto; }
 }
 @media (max-width: 760px) {
+  .figma-page { padding-bottom: 66px; }
+  .figma-page .mobile-tabbar { position: fixed; inset: auto 0 0; z-index: 900; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(88,17,47,.12); background: var(--cream); box-shadow: 0 -4px 14px rgba(88,17,47,.08); }
+  .figma-page .mobile-tab { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 3px; min-height: 52px; color: var(--wine); font-size: 10px; font-weight: 700; text-decoration: none; }
+  .figma-page .mobile-tab .papicon { width: 20px; height: 20px; font-size: 20px; }
+  .figma-page .mobile-tab--active { color: var(--coral); }
   .figma-page .frame { width: min(100% - 28px, 560px); }
   .figma-page .header { height: 56px; }
   .figma-page .logo { font-size: 34px; }
