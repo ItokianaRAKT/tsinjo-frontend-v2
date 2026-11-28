@@ -5,7 +5,7 @@ import { TextField } from '../components/ui/FormControls'
 
 /** Interface de récupération : aucun envoi tant que l'endpoint n'existe pas. */
 export function ForgotPasswordPage() {
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [submitted, setSubmitted] = useState(false)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
@@ -17,16 +17,15 @@ export function ForgotPasswordPage() {
     <AuthShell
       eyebrow="Récupération"
       title="Mot de passe oublié ?"
-      description="Saisissez votre e-mail pour recevoir un lien de réinitialisation."
+      description="Saisissez votre e-mail ou votre numéro de téléphone pour réinitialiser votre mot de passe."
     >
       <form noValidate onSubmit={handleSubmit} className="grid">
         <TextField
-          id="recovery-email"
-          label="Adresse e-mail"
-          type="email"
-          value={email}
-          autoComplete="email"
-          onChange={setEmail}
+          id="recovery-identifier"
+          label="E-mail ou numéro de téléphone"
+          placeholder="ex. 03x xx xx xx"
+          value={identifier}
+          onChange={setIdentifier}
         />
         <button type="submit" className="button">
           Envoyer le lien
@@ -35,7 +34,7 @@ export function ForgotPasswordPage() {
 
       {submitted && (
         <p role="status" className="notice mt-4">
-          Si un compte est associé à cette adresse, un lien vous sera envoyé.
+          Si un compte correspond, un lien vous sera envoyé par e-mail ou par SMS.
         </p>
       )}
       <p className="mt-4 text-ink-2">
