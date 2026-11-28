@@ -18,7 +18,7 @@ try {
   await page.locator('.hero-title').waitFor()
   expect(
     (await page.locator('.hero-title').innerText()).replace(/\s+/g, ' ') ===
-      'Le bon goût de ne rien gaspiller.',
+      'moins de gaspillage, plus de partage',
     'hero Make',
   )
   expect((await page.locator('.hero .photo-placeholder.hero-photo').count()) === 1, 'hero Make')

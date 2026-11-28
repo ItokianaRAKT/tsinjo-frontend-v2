@@ -7,15 +7,6 @@ import { variantOf } from '../lib/makeVariants'
 import type { Offer } from '../schemas/offer.schema'
 import { listOffers } from '../services/offers.service'
 
-const FILTERS = [
-  { label: 'Tout', icon: 'filter', to: '/explorer' },
-  { label: 'Boulangerie', icon: 'bread', to: '/explorer?category=BOULANGERIE' },
-  { label: 'Fruits & légumes', icon: 'apple', to: '/explorer?category=FRUITS_ET_LEGUMES' },
-  { label: 'Plats préparés', icon: 'carrot', to: '/explorer?category=PLATS_CUISINES' },
-  { label: 'Épicerie', icon: 'tag', to: '/explorer?category=EPICERIE_SECHE' },
-  { label: 'Produits frais', icon: 'milk', to: '/explorer?category=PRODUITS_LAITIERS' },
-] as const
-
 const STEPS = [
   { number: '1', icon: 'search', title: 'Explorez', text: 'Trouvez des offres\nprès de chez vous' },
   { number: '2', icon: 'calendar', title: 'Réservez', text: 'Réservez vos produits\nen quelques clics' },
@@ -60,20 +51,16 @@ export function HomePage() {
     }
   }, [])
 
-  const showHow = (): void => {
-    document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   return (
     <div className="home-page">
       <section className="hero frame">
         <div className="hero-copy">
           <p className="hero-title">
-            Le bon goût
+            moins de
             <br />
-            de ne <em>rien</em>
+            gaspillage,
             <br />
-            <strong>gaspiller.</strong>
+            plus de partage
           </p>
           <p className="hero-subtitle">
             Des produits encore délicieux, à prix doux.
@@ -82,8 +69,8 @@ export function HomePage() {
           </p>
           <div className="hero-actions">
             <ArrowButton onClick={() => navigate('/explorer')}>Découvrir les offres</ArrowButton>
-            <ArrowButton outline onClick={showHow}>
-              Comment ça marche
+            <ArrowButton outline onClick={() => navigate('/merchant')}>
+              Partagez un produit
             </ArrowButton>
           </div>
         </div>
@@ -92,11 +79,6 @@ export function HomePage() {
             label="Photo hero · produits frais et viennoiseries"
             variant="hero-photo"
           />
-          <span className="hero-note">
-            Consommer
-            <br />
-            autrement
-          </span>
           <CoralBurst />
         </div>
       </section>
@@ -113,13 +95,6 @@ export function HomePage() {
           <h2>
             À sauver aujourd’hui <LeafMark />
           </h2>
-          <div className="filters" aria-label="Filtres de catégories">
-            {FILTERS.map((filter, index) => (
-              <Link key={filter.label} to={filter.to} className={index === 0 ? 'active' : ''}>
-                <Icon name={filter.icon} /> {filter.label}
-              </Link>
-            ))}
-          </div>
           <Link className="all-link" to="/explorer">
             Tout voir <Icon name="arrow" />
           </Link>
@@ -189,7 +164,6 @@ export function HomePage() {
             <br />
             plus responsable, pour une société plus solidaire.
           </p>
-          <ArrowButton>Découvrir notre mission</ArrowButton>
         </div>
         <div className="mission-benefits">
           <div>
