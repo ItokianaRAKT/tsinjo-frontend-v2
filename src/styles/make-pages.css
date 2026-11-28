@@ -227,3 +227,5 @@
   .figma-page .quantity-control, .figma-page .quantity-row .input-shell { width: 100%; }
   .figma-page .merchant-form-footer p { border-radius: 22px; }
 }
+.figma-page .publish-status { margin-top: 14px; color: #4c6512; font-size: 13px; font-weight: 700; }
+.figma-page .publish-error { margin-top: 10px; color: var(--coral); font-size: 13px; font-weight: 700; }
