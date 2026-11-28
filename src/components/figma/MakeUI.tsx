@@ -77,10 +77,10 @@ export function ProfileAvatar() {
   )
 }
 
-export function MakeHeader() {
+export function MakeHeader({ className = '' }: { className?: string }) {
   const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-active' : '')
   return (
-    <header className="header frame">
+    <header className={`header frame ${className}`}>
       <MakeLogo />
       <nav aria-label="Navigation principale">
         <NavLink to="/explorer" className={navClass}>

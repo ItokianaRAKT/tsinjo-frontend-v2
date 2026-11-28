@@ -1,14 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { BasketCard } from '../components/features/BasketCard'
-import { ExplorerFilters } from '../components/features/ExplorerFilters'
-import { OffersMap } from '../components/features/OffersMap'
-import { FoodCategorySchema, type ListOffersParams, type Offer } from '../schemas/offer.schema'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import {
+  LeafMark,
+  MakeFooter,
+  MakeHeader,
+  PhotoPlaceholder,
+} from '../components/figma/MakeUI'
+import { formatAr } from '../lib/format'
+import { variantOf } from '../lib/makeVariants'
+import {
+  FoodCategorySchema,
+  FOOD_CATEGORY_LABELS,
+  FOOD_CATEGORY_VALUES,
+  type FoodCategory,
+  type ListOffersParams,
+  type Offer,
+} from '../schemas/offer.schema'
 import { listOffers } from '../services/offers.service'
-import { useFilterStore, type FilterState } from '../store'
+import { ANTANANARIVO_CENTER, useFilterStore, useUserStore } from '../store'
 
 /** Traduit l'état des filtres en query params de `GET /offers`. */
-function toParams(filters: FilterState): ListOffersParams {
+function toParams(filters: ReturnType<typeof useFilterStore.getState>): ListOffersParams {
   return {
     category: filters.category ?? undefined,
     quartier: filters.quartier || undefined,
@@ -23,15 +35,22 @@ function toParams(filters: FilterState): ListOffersParams {
   }
 }
 
-/** Route `/explorer` : catalogue backend, filtres et bascule liste / carte. */
+const CATEGORY_ICONS = ['◒', '◓', '●', '▣', '◇', '▤', '▥', '▮', '✦', '＋'] as const
+
+function categoryIcon(index: number): string {
+  return CATEGORY_ICONS[index] ?? '＋'
+}
+
+/** Route `/explorer` : catalogue de la maquette, branché sur `GET /offers`. */
 export function ExplorerPage() {
   const filters = useFilterStore()
+  const favorites = useUserStore((state) => state.favorites)
+  const toggleFavorite = useUserStore((state) => state.toggleFavorite)
   const [searchParams] = useSearchParams()
   const [offers, setOffers] = useState<Offer[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [view, setView] = useState<'list' | 'map'>('list')
 
-  // Lien profond depuis l'accueil (`?q=`) ou une catégorie (`?category=`).
+  // Lien profond depuis l'accueil (`?q=` ou `?category=`).
   useEffect(() => {
     const query = searchParams.get('q')
     const category = FoodCategorySchema.safeParse(
@@ -54,115 +73,197 @@ export function ExplorerPage() {
       })
       .catch((cause: unknown) => {
         if (!active) return
-        setError(
-          cause instanceof Error ? cause.message : 'Impossible de charger le catalogue.',
-        )
+        setError(cause instanceof Error ? cause.message : 'Impossible de charger le catalogue.')
       })
     return () => {
       active = false
     }
   }, [filters])
 
-  const params = useMemo(() => toParams(filters), [filters])
   const loading = offers === null && error === null
   const list = offers ?? []
 
+  const applySearch = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault()
+  }
+
+  const locateMe = (): void => {
+    const apply = (coords: { lat: number; lng: number }): void => filters.locate(coords)
+    if (!('geolocation' in navigator)) {
+      apply(ANTANANARIVO_CENTER)
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => apply({ lat: position.coords.latitude, lng: position.coords.longitude }),
+      () => apply(ANTANANARIVO_CENTER),
+      { timeout: 8000 },
+    )
+  }
+
+  const toggleCategory = (category: FoodCategory): void => {
+    filters.setFilters({ category: filters.category === category ? null : category })
+  }
+
   return (
-    <section className="px-pad pb-16 pt-10">
-      <header>
-        <p className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-leaf">
-          Explorer
-        </p>
-        <h1 className="mt-3 max-w-[18ch] text-[clamp(2.4rem,6vw,4.2rem)]">
-          Ce qui se partage près de vous
+    <main id="top" className="catalog-page">
+      <MakeHeader className="catalog-header" />
+
+      <section className="catalog-intro frame" id="catalog">
+        <Link className="back-link" to="/">
+          ← Accueil
+        </Link>
+        <h1>
+          Découvrir <LeafMark />
         </h1>
-      </header>
-
-      <div className="mt-8">
-        <ExplorerFilters />
-      </div>
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-ink-2" aria-live="polite">
-          {loading ? 'Chargement…' : `${list.length} offre${list.length > 1 ? 's' : ''}`}
+        <p>
+          Des produits alimentaires de qualité,
+          <br />
+          à prix réduits, pour une consommation responsable.
         </p>
-        <div role="group" aria-label="Affichage" className="flex gap-2">
-          <ViewButton active={view === 'list'} onClick={() => setView('list')}>
-            Liste
-          </ViewButton>
-          <ViewButton active={view === 'map'} onClick={() => setView('map')}>
-            Carte
-          </ViewButton>
-        </div>
-      </div>
+      </section>
 
-      {error !== null && (
-        <p role="alert" className="mt-6 font-semibold text-warn">
-          {error}
-        </p>
-      )}
-
-      {view === 'map' ? (
-        <div className="mt-6">
-          <OffersMap offers={list} />
+      <section className="catalog-controls frame" aria-label="Recherche et filtres">
+        <form className="search-field" role="search" onSubmit={applySearch}>
+          <span aria-hidden="true">⌕</span>
+          <input
+            value={filters.query}
+            onChange={(event) => filters.setFilters({ query: event.target.value })}
+            placeholder="Rechercher un produit..."
+            aria-label="Rechercher un produit"
+          />
+          <button type="submit" aria-label="Rechercher">
+            ⌕
+          </button>
+        </form>
+        <div className="filter-buttons">
+          <button type="button" onClick={() => filters.setFilters({ category: null })}>
+            Toutes catégories ⌄
+          </button>
+          <button type="button" onClick={locateMe} aria-pressed={filters.lat !== null}>
+            ⌖ Ma position ⌄
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              filters.setFilters({ sortBy: filters.sortBy === 'dlc' ? 'default' : 'dlc' })
+            }
+            aria-pressed={filters.sortBy === 'dlc'}
+          >
+            ◇ Prix ⌄
+          </button>
+          <button
+            type="button"
+            onClick={() => filters.setFilters({ onlyFree: !filters.onlyFree })}
+            aria-pressed={filters.onlyFree}
+          >
+            <i /> Disponibilité ⌄
+          </button>
         </div>
-      ) : (
-        <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((offer) => (
-            <BasketCard key={offer.id} offer={offer} />
+      </section>
+
+      <section className="catalog-content frame">
+        <div className="category-list" aria-label="Catégories">
+          {FOOD_CATEGORY_VALUES.map((category, index) => (
+            <button
+              type="button"
+              key={category}
+              className={filters.category === category ? 'active' : ''}
+              aria-pressed={filters.category === category}
+              onClick={() => toggleCategory(category)}
+            >
+              <span aria-hidden="true">{categoryIcon(index)}</span>
+              {FOOD_CATEGORY_LABELS[category]}
+            </button>
           ))}
         </div>
-      )}
 
-      {!loading && list.length === 0 && error === null && (
-        <p className="mt-6 max-w-[46ch] text-ink-2">
-          Rien ne correspond à cette recherche. Essayez un autre mot, un autre quartier, ou
-          retirez un filtre.
+        <p aria-live="polite">
+          {loading ? 'Chargement…' : `${list.length} offre${list.length > 1 ? 's' : ''}`}
         </p>
-      )}
+        {error !== null && (
+          <p role="alert" className="font-semibold text-warn">
+            {error}
+          </p>
+        )}
 
-      <div className="mt-10 flex gap-3">
-        {(params.page ?? 1) > 1 && (
+        {!loading && list.length === 0 && error === null ? (
+          <div className="empty-state">
+            <span>⌕</span>
+            <h2>Aucun produit trouvé</h2>
+            <p>Essayez une autre recherche ou parcourez une autre catégorie.</p>
+          </div>
+        ) : (
+          <div className="catalog-grid">
+            {list.map((offer) => {
+              const favorite = favorites.includes(offer.id)
+              return (
+                <article className="catalog-card" key={offer.id}>
+                  <div className="catalog-photo">
+                    <PhotoPlaceholder
+                      label={`Photo · ${offer.title}`}
+                      variant={variantOf(offer.category)}
+                    />
+                    <span className="save-tag">♥ À sauver</span>
+                    <button
+                      type="button"
+                      className="favorite"
+                      aria-pressed={favorite}
+                      aria-label={`${favorite ? 'Retirer' : 'Ajouter'} ${offer.title} ${
+                        favorite ? 'des' : 'aux'
+                      } favoris`}
+                      onClick={() => toggleFavorite(offer.id)}
+                    >
+                      {favorite ? '♥' : '♡'}
+                    </button>
+                  </div>
+                  <Link className="catalog-card-info" to={`/offers/${offer.id}`}>
+                    <div>
+                      <h2>{offer.title}</h2>
+                      <p>⌖ {offer.quartier ?? offer.address}</p>
+                    </div>
+                    <div className="price">
+                      <strong>{formatAr(offer.price)}</strong>
+                      {offer.originalPrice !== null && offer.originalPrice > offer.price && (
+                        <del>{formatAr(offer.originalPrice)}</del>
+                      )}
+                    </div>
+                  </Link>
+                </article>
+              )
+            })}
+          </div>
+        )}
+
+        <nav className="pagination" aria-label="Pagination">
           <button
             type="button"
-            onClick={() => filters.setFilters({ page: (params.page ?? 1) - 1 })}
-            className="cursor-pointer rounded-full border-0 bg-transparent px-6 py-3 font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-ink hover:text-paper"
+            aria-label="Page précédente"
+            disabled={filters.page <= 1}
+            onClick={() => filters.setFilters({ page: filters.page - 1 })}
           >
-            Précédent
+            ‹
           </button>
-        )}
-        {list.length === params.limit && (
+          {[1, 2, 3].map((page) => (
+            <button
+              type="button"
+              key={page}
+              className={filters.page === page ? 'active' : ''}
+              onClick={() => filters.setFilters({ page })}
+            >
+              {page}
+            </button>
+          ))}
           <button
             type="button"
-            onClick={() => filters.setFilters({ page: (params.page ?? 1) + 1 })}
-            className="cursor-pointer rounded-full border-0 bg-ink px-6 py-3 font-semibold text-paper"
+            aria-label="Page suivante"
+            onClick={() => filters.setFilters({ page: filters.page + 1 })}
           >
-            Page suivante
+            ›
           </button>
-        )}
-      </div>
-    </section>
-  )
-}
+        </nav>
+      </section>
 
-interface ViewButtonProps {
-  active: boolean
-  onClick: () => void
-  children: string
-}
-
-/** Bascule Liste / Carte, utilisable au pouce comme à la souris. */
-function ViewButton({ active, onClick, children }: ViewButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`cursor-pointer rounded-full border-0 px-4 py-2 text-sm font-medium ${
-        active ? 'bg-ink text-paper' : 'bg-paper-2 text-ink'
-      }`}
-    >
-      {children}
-    </button>
+      <MakeFooter />
+    </main>
   )
 }
