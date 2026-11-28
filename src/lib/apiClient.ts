@@ -25,12 +25,18 @@ async function send(
   accessToken: string | null,
 ): Promise<Response> {
   const headers: Record<string, string> = { ...options.headers }
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  let body: BodyInit | undefined
+  if (options.body instanceof FormData) {
+    body = options.body
+  } else if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(options.body)
+  }
   if (accessToken !== null) headers.Authorization = `Bearer ${accessToken}`
   return fetch(`${API_URL}${path}`, {
     method: options.method ?? 'GET',
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body,
   })
 }
 

@@ -29,7 +29,7 @@ export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
   AUTRES: 'Autres',
 }
 
-const API_ORIGIN = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1')
+const API_ORIGIN = (import.meta.env?.VITE_API_URL ?? 'http://localhost:3000/api/v1')
   .replace(/\/api\/v1\/?$/, '')
 
 /** Les uploads sont servis par le backend : on préfixe leur origine. */

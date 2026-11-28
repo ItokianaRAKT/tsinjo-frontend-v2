@@ -1,3 +1,4 @@
+import { DeleteAccountButton } from '../components/features/DeleteAccountButton'
 import { DemoResetPanel } from '../components/features/DemoResetPanel'
 import { FavoriteOffersList } from '../components/features/FavoriteOffersList'
 import { ProfileForm } from '../components/features/ProfileForm'
@@ -31,6 +32,7 @@ export function ProfilePage() {
         <div className="grid content-start gap-10">
           <ProfileIdentity />
           <ProfileForm />
+          <DeleteAccountButton />
         </div>
         <div className="grid content-start gap-10">
           <ProfileStats />

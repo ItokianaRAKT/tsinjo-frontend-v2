@@ -6,6 +6,11 @@ import {
   type ListOffersParams,
   type Offer,
 } from '../schemas/offer.schema'
+import {
+  CreatedOfferSchema,
+  PublishOfferPayloadSchema,
+  type PublishOfferPayload,
+} from '../schemas/publish.schema'
 
 const OfferListSchema = z.array(OfferSchema)
 
@@ -17,6 +22,18 @@ function queryOf(params: ListOffersParams): string {
   }
   const query = search.toString()
   return query === '' ? '' : `?${query}`
+}
+
+/** `POST /offers` : publication réelle après upload des photos. */
+export function createOffer(payload: PublishOfferPayload): Promise<{
+  id: string
+  title: string
+}> {
+  return apiRequest('/offers', {
+    method: 'POST',
+    body: PublishOfferPayloadSchema.parse(payload),
+    schema: CreatedOfferSchema,
+  })
 }
 
 /** Catalogue public : filtres, recherche, tri et distance Haversine. */

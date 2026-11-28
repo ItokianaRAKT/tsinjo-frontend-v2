@@ -1,133 +1,97 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { z } from 'zod'
-import type { CategoryId, PickupWindow, Place, Unit } from '../schemas'
-import { useOfferStore, useUserStore, type OfferDraft } from '../store'
+import { ApiError } from '../lib/apiError'
+import { mapIssues } from '../lib/zodIssues'
+import type { Shop } from '../schemas/merchant.schema'
+import {
+  PublishOfferFieldsSchema,
+  PublishOfferPayloadSchema,
+  type PublishOfferPayload,
+} from '../schemas/publish.schema'
+import { createOffer } from '../services/offers.service'
+import { uploadOfferImages, validateOfferImages } from '../services/uploads.service'
 
-/** Valeurs brutes du formulaire de publication (chaînes saisies). */
+/** Valeurs brutes du formulaire (toutes les saisies sont des chaînes). */
 export interface PublishFormValues {
-  name: string
+  title: string
   description: string
-  categoryId: string
-  quantity: string
-  unit: string
-  originalPrice: string
+  category: string
   price: string
-  pickupUntil: string
-  place: string
+  originalPrice: string
+  quantityAvailable: string
+  address: string
+  quartier: string
+  latitude: string
+  longitude: string
+  expirationDate: string
+  pickupDeadline: string
 }
-
-/** Erreur par champ, plus la clé `form` pour les issues hors champs. */
-export type PublishFormErrors = Partial<Record<keyof PublishFormValues | 'form', string>>
 
 type PublishField = keyof PublishFormValues
+export type PublishFormErrors = Partial<Record<PublishField | 'images' | 'form', string>>
 
-const EMPTY_VALUES: PublishFormValues = {
-  name: '', description: '', categoryId: '', quantity: '', unit: '',
-  originalPrice: '', price: '', pickupUntil: '', place: '',
+interface PublishOfferFormOptions {
+  shop: Shop | null
+  isMerchant: boolean
 }
 
-type ZodIssue = z.ZodError['issues'][number]
+const EMPTY: PublishFormValues = {
+  title: '', description: '', category: '', price: '', originalPrice: '',
+  quantityAvailable: '', address: '', quartier: '', latitude: '', longitude: '',
+  expirationDate: '', pickupDeadline: '',
+}
 
-/** Traduit une issue Zod en message français lisible (sinon le message brut). */
-function issueMessage(issue: ZodIssue): string {
-  switch (issue.code) {
-    case 'too_small':
-      if (issue.origin === 'string') return `${issue.minimum} caractères minimum.`
-      if (issue.origin === 'number') {
-        return issue.inclusive
-          ? `Au moins ${issue.minimum}.`
-          : `Doit être supérieur à ${issue.minimum}.`
+const fromShop = (shop: Shop | null): PublishFormValues =>
+  shop === null
+    ? EMPTY
+    : {
+        ...EMPTY,
+        address: shop.address,
+        quartier: shop.quartier,
+        latitude: String(shop.latitude),
+        longitude: String(shop.longitude),
       }
-      return issue.message
-    case 'too_big':
-      if (issue.origin === 'string') return `${issue.maximum} caractères maximum.`
-      if (issue.origin === 'number') return `Au plus ${issue.maximum}.`
-      return issue.message
-    case 'invalid_value':
-      return 'Choisissez une option dans la liste.'
-    case 'invalid_type':
-      return issue.expected === 'number' ? 'Saisissez un nombre valide.' : 'Ce champ est requis.'
-    default:
-      return issue.message
-  }
-}
 
-/**
- * Champ déduit → sa source : `tone` vient de la catégorie, donc une
- * catégorie invalide la rend invalide — l’erreur revient à « Catégorie ».
- */
-const DERIVED_FIELD_ALIAS: Partial<Record<string, PublishField>> = { tone: 'categoryId' }
-
-/** Champ ciblé par une issue (les issues hors formulaire partent sur `form`). */
-function fieldKey(path: readonly PropertyKey[]): PublishField | 'form' {
-  const [head] = path
-  const key = typeof head === 'string' ? DERIVED_FIELD_ALIAS[head] ?? head : null
-  return key !== null && key in EMPTY_VALUES ? (key as PublishField) : 'form'
-}
-
-/** Regroupe les issues Zod par champ (la première issue d’un champ gagne). */
-function mapIssues(error: z.ZodError): PublishFormErrors {
-  const errors: PublishFormErrors = {}
-  for (const issue of error.issues) {
-    const key = fieldKey(issue.path)
-    if (errors[key] === undefined) errors[key] = issueMessage(issue)
-  }
-  return errors
-}
-
-/** Saisie numérique → nombre (vide ou illisible : `NaN`, rejeté par Zod). */
-function toInt(value: string): number {
-  return value.trim() === '' ? Number.NaN : Number.parseInt(value, 10)
-}
-
-/**
- * Champ facultatif laissé vide → `undefined` (l’offre sera publiée sans
- * prix initial) ; une saisie illisible reste `NaN`, rejetée par Zod.
- */
-function toOptionalInt(value: string): number | undefined {
-  return value.trim() === '' ? undefined : Number.parseInt(value, 10)
-}
-
-/**
- * Passe les valeurs au store : les sélecteurs encore vides (`''`) partent
- * tels quels, `publishOffer()` les rejette et leurs issues reviennent ici.
- */
-function toDraft(values: PublishFormValues, merchantId: string): OfferDraft {
-  return {
-    merchantId,
-    name: values.name,
-    description: values.description,
-    categoryId: values.categoryId as CategoryId,
-    place: values.place as Place,
-    quantity: toInt(values.quantity),
-    unit: values.unit as Unit,
-    originalPrice: toOptionalInt(values.originalPrice),
-    price: toInt(values.price),
-    pickupUntil: values.pickupUntil as PickupWindow,
-  }
+function fieldOf(issue: z.ZodError['issues'][number]): PublishField | 'images' | 'form' {
+  const [head] = issue.path
+  if (head === 'images' || head === 'urls') return 'images'
+  if (typeof head === 'string' && head in EMPTY) return head as PublishField
+  return 'form'
 }
 
 export interface PublishOfferFormState {
   values: PublishFormValues
   errors: PublishFormErrors
-  /** Nom de l’offre publiée avec succès (message de confirmation), sinon `null`. */
+  files: File[]
+  submitting: boolean
   success: string | null
   setValue: (field: PublishField, value: string) => void
-  handleSubmit: (event: FormEvent<HTMLFormElement>) => void
+  setFiles: (files: File[]) => void
+  handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>
 }
 
-/** État du formulaire « Publier » : valeurs, erreurs Zod et soumission. */
-export function usePublishOfferForm(): PublishOfferFormState {
-  const merchantId = useUserStore((state) => state.profile.name)
-  const publishOffer = useOfferStore((state) => state.publishOffer)
-  const [values, setValues] = useState<PublishFormValues>(EMPTY_VALUES)
+/** Formulaire réel : validation Zod → upload → `POST /offers`. */
+export function usePublishOfferForm({
+  shop,
+  isMerchant,
+}: PublishOfferFormOptions): PublishOfferFormState {
+  const [values, setValues] = useState<PublishFormValues>(() => fromShop(shop))
+  const [files, setFilesState] = useState<File[]>([])
   const [errors, setErrors] = useState<PublishFormErrors>({})
+  const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState<string | null>(null)
+  const prefilled = useRef(false)
+
+  useEffect(() => {
+    if (shop === null || prefilled.current) return
+    prefilled.current = true
+    setValues((previous) => ({ ...previous, ...fromShop(shop) }))
+  }, [shop])
 
   const setValue = (field: PublishField, value: string): void => {
     setValues((previous) => ({ ...previous, [field]: value }))
     setErrors((previous) => {
-      if (!(field in previous)) return previous
+      if (previous[field] === undefined) return previous
       const next = { ...previous }
       delete next[field]
       return next
@@ -135,23 +99,58 @@ export function usePublishOfferForm(): PublishOfferFormState {
     setSuccess(null)
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault()
-    const result = publishOffer(toDraft(values, merchantId))
+  const setFiles = (next: File[]): void => {
+    setFilesState(next)
+    setErrors((previous) => {
+      if (previous.images === undefined) return previous
+      const copy = { ...previous }
+      delete copy.images
+      return copy
+    })
+    setSuccess(null)
+  }
 
-    if (!result.ok) {
-      const nextErrors = mapIssues(result.error)
-      setErrors(nextErrors)
-      setSuccess(null)
-      const firstField = Object.keys(nextErrors).find((key) => key !== 'form')
-      if (firstField !== undefined) document.getElementById(firstField)?.focus()
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault()
+    setErrors({})
+    setSuccess(null)
+
+    const fileError = validateOfferImages(files)
+    if (fileError !== null) {
+      setErrors({ images: fileError })
+      return
+    }
+    const parsed = PublishOfferFieldsSchema.safeParse(values)
+    if (!parsed.success) {
+      setErrors(mapIssues(parsed.error, fieldOf))
       return
     }
 
-    setErrors({})
-    setValues(EMPTY_VALUES)
-    setSuccess(result.offer.name)
+    setSubmitting(true)
+    try {
+      const { urls } = await uploadOfferImages(files)
+      const payload: PublishOfferPayload = {
+        ...parsed.data,
+        description: parsed.data.description || undefined,
+        quartier: parsed.data.quartier || undefined,
+        originalPrice: isMerchant ? parsed.data.originalPrice : undefined,
+        images: urls.map((url, index) => ({ url, isMain: index === 0 })),
+      }
+      PublishOfferPayloadSchema.parse(payload)
+      const offer = await createOffer(payload)
+      setSuccess(offer.title)
+      setFilesState([])
+      setValues(fromShop(shop))
+    } catch (cause) {
+      if (cause instanceof z.ZodError) {
+        setErrors(mapIssues(cause, fieldOf))
+      } else {
+        setErrors({ form: cause instanceof ApiError ? cause.message : 'Publication impossible.' })
+      }
+    } finally {
+      setSubmitting(false)
+    }
   }
 
-  return { values, errors, success, setValue, handleSubmit }
+  return { values, errors, files, submitting, success, setValue, setFiles, handleSubmit }
 }

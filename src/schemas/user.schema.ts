@@ -26,3 +26,13 @@ export const UserSchema = z.strictObject({
   merchant: z.object({ id: z.string() }).nullable().optional(),
 })
 export type User = z.infer<typeof UserSchema>
+
+/** Corps de `PATCH /users/me` : champ e-mail vide = suppression de l'e-mail. */
+export const UpdateProfilePayloadSchema = z.strictObject({
+  fullName: z.string().trim().min(2, '2 caractères minimum.').max(100),
+  email: z
+    .union([z.literal(''), z.email('Adresse e-mail invalide.')])
+    .transform((value) => (value === '' ? undefined : value))
+    .optional(),
+})
+export type UpdateProfilePayload = z.infer<typeof UpdateProfilePayloadSchema>

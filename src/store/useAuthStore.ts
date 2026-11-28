@@ -25,6 +25,7 @@ interface AuthState {
   /** `POST /auth/logout` puis purge locale (toujours effectuée). */
   logout: () => Promise<void>
   setTokens: (tokens: AuthTokensResponse) => void
+  setUser: (user: User) => void
   clearAuth: () => void
 }
 
@@ -91,6 +92,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       setTokens: (tokens) => set(tokens),
+      setUser: (user) => set({ user }),
       clearAuth: () => set({ ...EMPTY_SESSION }),
     }),
     {

@@ -1,21 +1,13 @@
 import { useProfileForm, type ProfileField } from '../../hooks/useProfileForm'
-import { PLACE_VALUES, USER_ROLE_VALUES } from '../../schemas'
 import { Icon } from '../ui/Icon'
-import { SelectField, TextField } from '../ui/FormControls'
-
-const roleOptions = USER_ROLE_VALUES.map((role) => ({ value: role, label: role }))
-const placeOptions = PLACE_VALUES.map((place) => ({ value: place, label: place }))
+import { TextField } from '../ui/FormControls'
 
 const SUBMIT_CLASS =
-  'inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-ink px-6 py-3.5 font-semibold text-paper transition-colors hover:bg-leaf'
+  'inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-ink px-6 py-3.5 font-semibold text-paper transition-colors hover:bg-leaf disabled:cursor-not-allowed disabled:opacity-60'
 
-/**
- * Formulaire d’édition du profil (maquette : `pageProfile`, formulaire `#prf`) :
- * validation Zod déléguée à `useUserStore.updateProfile()` via le hook, avec
- * erreurs par champ et feedback de sauvegarde.
- */
+/** Formulaire « Mon profil » connecté à `PATCH /users/me`. */
 export function ProfileForm() {
-  const { values, errors, saved, setValue, handleSubmit } = useProfileForm()
+  const { values, errors, saved, saving, setValue, handleSubmit } = useProfileForm()
   const pick = (field: ProfileField) => (value: string): void => setValue(field, value)
 
   return (
@@ -24,38 +16,30 @@ export function ProfileForm() {
       <span aria-hidden="true" className="mt-3 mb-6 block h-[3px] w-10 bg-lime" />
 
       <TextField
-        id="profile-name"
-        label="Nom"
-        value={values.name}
-        error={errors.name}
-        maxLength={80}
-        onChange={pick('name')}
-      />
-      <SelectField
-        id="profile-role"
-        label="Profil"
-        value={values.role}
-        error={errors.role}
-        options={roleOptions}
-        onChange={pick('role')}
-      />
-      <SelectField
-        id="profile-zone"
-        label="Quartier"
-        value={values.zone}
-        error={errors.zone}
-        options={placeOptions}
-        onChange={pick('zone')}
+        id="profile-fullName"
+        label="Nom complet"
+        value={values.fullName}
+        error={errors.fullName}
+        maxLength={100}
+        autoComplete="name"
+        onChange={pick('fullName')}
       />
       <TextField
-        id="profile-bio"
-        label="À propos"
-        value={values.bio}
-        error={errors.bio}
-        maxLength={200}
-        multiline
-        onChange={pick('bio')}
+        id="profile-email"
+        label="E-mail"
+        type="email"
+        value={values.email}
+        error={errors.email}
+        autoComplete="email"
+        placeholder="Laissez vide pour retirer votre e-mail"
+        onChange={pick('email')}
       />
+
+      {errors.form !== undefined && (
+        <p role="alert" className="mb-4 font-semibold text-warn">
+          {errors.form}
+        </p>
+      )}
 
       {saved && (
         <p
@@ -67,8 +51,8 @@ export function ProfileForm() {
         </p>
       )}
 
-      <button type="submit" className={SUBMIT_CLASS}>
-        Enregistrer
+      <button type="submit" disabled={saving} className={SUBMIT_CLASS}>
+        {saving ? 'Enregistrement…' : 'Enregistrer'}
       </button>
     </form>
   )

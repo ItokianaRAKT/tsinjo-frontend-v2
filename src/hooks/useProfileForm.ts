@@ -1,90 +1,58 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { z } from 'zod'
-import type { Place, UserProfile, UserRole } from '../schemas'
-import { useUserStore } from '../store'
+import type { z } from 'zod'
+import { ApiError } from '../lib/apiError'
+import { mapIssues } from '../lib/zodIssues'
+import {
+  UpdateProfilePayloadSchema,
+  type UpdateProfilePayload,
+  type User,
+} from '../schemas/user.schema'
+import { updateProfile } from '../services/users.service'
+import { useAuthStore } from '../store/useAuthStore'
 
-/** Valeurs brutes du formulaire « Mon profil » (chaînes saisies). */
+/** Valeurs brutes du formulaire « Mon profil ». */
 export interface ProfileFormValues {
-  name: string
-  role: string
-  zone: string
-  bio: string
+  fullName: string
+  email: string
 }
 
 export type ProfileField = keyof ProfileFormValues
-
-/** Erreur par champ, issue des messages Zod. */
-export type ProfileFormErrors = Partial<Record<ProfileField, string>>
-
-const FIELD_NAMES: readonly ProfileField[] = ['name', 'role', 'zone', 'bio']
-
-const fromProfile = (profile: UserProfile): ProfileFormValues => ({
-  name: profile.name,
-  role: profile.role,
-  zone: profile.zone,
-  bio: profile.bio,
-})
-
-type ZodIssue = z.ZodError['issues'][number]
-
-/** Traduit une issue Zod en message français lisible (sinon le message brut). */
-function issueMessage(issue: ZodIssue): string {
-  switch (issue.code) {
-    case 'too_small':
-      return issue.origin === 'string' ? `${issue.minimum} caractères minimum.` : issue.message
-    case 'too_big':
-      return issue.origin === 'string' ? `${issue.maximum} caractères maximum.` : issue.message
-    case 'invalid_value':
-      return 'Choisissez une option dans la liste.'
-    case 'invalid_type':
-      return 'Ce champ est requis.'
-    default:
-      return issue.message
-  }
-}
-
-/** Regroupe les issues Zod par champ (la première issue d’un champ gagne). */
-function mapIssues(error: z.ZodError): ProfileFormErrors {
-  const errors: ProfileFormErrors = {}
-  for (const issue of error.issues) {
-    const [head] = issue.path
-    const field = FIELD_NAMES.find((name) => name === head)
-    if (field !== undefined && errors[field] === undefined) {
-      errors[field] = issueMessage(issue)
-    }
-  }
-  return errors
-}
+export type ProfileFormErrors = Partial<Record<ProfileField | 'form', string>>
 
 export interface ProfileFormState {
   values: ProfileFormValues
   errors: ProfileFormErrors
-  /** Feedback « Profil enregistré. » après une sauvegarde réussie. */
   saved: boolean
+  saving: boolean
   setValue: (field: ProfileField, value: string) => void
-  handleSubmit: (event: FormEvent<HTMLFormElement>) => void
+  handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>
 }
 
-/**
- * État du formulaire « Mon profil » : valeurs, erreurs Zod et sauvegarde via
- * `useUserStore.updateProfile()`. Le formulaire se resynchronise du store
- * quand le profil change ailleurs (« Réinitialiser la démo »), sans effacer
- * le message de notre propre sauvegarde.
- */
+const fromUser = (user: User | null): ProfileFormValues => ({
+  fullName: user?.fullName ?? '',
+  email: user?.email ?? '',
+})
+
+function fieldOf(issue: z.ZodError['issues'][number]): ProfileField | 'form' {
+  const [head] = issue.path
+  return head === 'fullName' || head === 'email' ? head : 'form'
+}
+
+/** État du formulaire profil, connecté à `PATCH /users/me`. */
 export function useProfileForm(): ProfileFormState {
-  const profile = useUserStore((state) => state.profile)
-  const updateProfile = useUserStore((state) => state.updateProfile)
-  const [values, setValues] = useState<ProfileFormValues>(() => fromProfile(profile))
+  const user = useAuthStore((state) => state.user)
+  const [values, setValues] = useState<ProfileFormValues>(() => fromUser(user))
   const [errors, setErrors] = useState<ProfileFormErrors>({})
   const [saved, setSaved] = useState(false)
-  const lastSaved = useRef<UserProfile | null>(null)
+  const [saving, setSaving] = useState(false)
+  const lastSaved = useRef<User | null>(null)
 
   useEffect(() => {
-    if (lastSaved.current === profile) return
-    setValues(fromProfile(profile))
+    if (lastSaved.current === user) return
+    setValues(fromUser(user))
     setErrors({})
     setSaved(false)
-  }, [profile])
+  }, [user])
 
   const setValue = (field: ProfileField, value: string): void => {
     setValues((previous) => ({ ...previous, [field]: value }))
@@ -97,29 +65,32 @@ export function useProfileForm(): ProfileFormState {
     setSaved(false)
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault()
-    const result = updateProfile({
-      name: values.name.trim(),
-      role: values.role as UserRole,
-      zone: values.zone as Place,
-      bio: values.bio.trim(),
-    })
+    setErrors({})
+    setSaved(false)
 
-    if (!result.ok) {
-      const nextErrors = mapIssues(result.error)
-      setErrors(nextErrors)
-      setSaved(false)
-      const [firstField] = Object.keys(nextErrors)
-      if (firstField !== undefined) document.getElementById(`profile-${firstField}`)?.focus()
+    const parsed = UpdateProfilePayloadSchema.safeParse(values)
+    if (!parsed.success) {
+      setErrors(mapIssues(parsed.error, fieldOf))
       return
     }
 
-    lastSaved.current = result.profile
-    setValues(fromProfile(result.profile))
-    setErrors({})
-    setSaved(true)
+    setSaving(true)
+    try {
+      const payload: UpdateProfilePayload = parsed.data
+      const updated = await updateProfile(payload)
+      lastSaved.current = updated
+      setSaved(true)
+    } catch (error) {
+      setErrors({
+        form: error instanceof Error ? error.message : 'Enregistrement impossible.',
+      })
+      if (error instanceof ApiError && error.status === 401) useAuthStore.getState().clearAuth()
+    } finally {
+      setSaving(false)
+    }
   }
 
-  return { values, errors, saved, setValue, handleSubmit }
+  return { values, errors, saved, saving, setValue, handleSubmit }
 }

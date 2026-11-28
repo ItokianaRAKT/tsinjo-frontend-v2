@@ -14,7 +14,7 @@ interface TextFieldProps extends ControlProps {
   placeholder?: string
   multiline?: boolean
   /** `email`/`password` pour les formulaires d'authentification. */
-  type?: 'email' | 'password'
+  type?: 'email' | 'password' | 'datetime-local'
   autoComplete?: string
 }
 
