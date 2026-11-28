@@ -1,102 +1,128 @@
-import { categories, merchants } from '../../data/mockData'
-import type { CategoryIcon, Offer, Reservation, ReservationStatus } from '../../schemas'
-import { merchantNameOf, useAllOffers, useCartStore } from '../../store'
-import { Icon } from '../ui/Icon'
-import { ReservationStatusBadge } from './ReservationStatusBadge'
-
-/** Libellé du bouton d’avancement pour chaque étape annulable du cycle. */
-const NEXT_LABEL: Partial<Record<ReservationStatus, string>> = {
-  'En attente': 'Marquer confirmée',
-  'Confirmée': 'Marquer récupérée',
-}
-
-/** Statuts depuis lesquels l’annulation libère le stock (règle du store). */
-const CANCELLABLE_STATUSES: readonly ReservationStatus[] = ['En attente', 'Confirmée']
-
-const PRIMARY_BUTTON =
-  'rounded-full bg-ink px-4 py-[0.45rem] text-[0.88rem] font-semibold text-paper transition-colors hover:bg-leaf'
-
-const GHOST_BUTTON =
-  'rounded-full px-4 py-[0.45rem] text-[0.88rem] font-semibold text-ink transition-colors hover:bg-ink hover:text-paper shadow-[inset_0_0_0_1.5px_var(--color-ink)]'
-
-/** Formate un montant en ariary, comme `ar()` de la maquette (« 1 500 Ar »). */
-const formatAr = (amount: number): string =>
-  `${amount.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} Ar`
-
-const categoryIconOf = (offer: Offer): CategoryIcon =>
-  categories.find((category) => category.id === offer.categoryId)?.icon ?? 'dots'
+import { useState, type ReactNode } from 'react'
+import { formatAr, formatDateTime } from '../../lib/format'
+import type { Reservation, ReservationStatus } from '../../schemas/reservation.schema'
 
 interface ReservationCardProps {
   reservation: Reservation
+  role: 'buyer' | 'creator'
+  onConfirm: (id: string) => Promise<void>
+  onCancel: (id: string) => Promise<void>
+  children?: ReactNode
 }
 
-/** Carte d’une réservation : panier réservé, vendeur, collecte, code et actions. */
-export function ReservationCard({ reservation }: ReservationCardProps) {
-  const offer = useAllOffers().find((candidate) => candidate.id === reservation.offerId)
-  const advanceStatus = useCartStore((state) => state.advanceReservationStatus)
-  const cancel = useCartStore((state) => state.cancelReservation)
+const STATUS_LABEL: Record<ReservationStatus, string> = {
+  PENDING: 'En attente de récupération',
+  COMPLETED: 'Récupérée',
+  NO_SHOW: 'Non récupérée',
+  CANCELLED_BY_BUYER: 'Annulée par l’acheteur',
+  CANCELLED_BY_CREATOR: 'Annulée par le vendeur',
+}
 
-  if (!offer) return null
+const BADGE =
+  'rounded-full px-3 py-1 text-xs font-semibold shadow-[inset_0_0_0_1.5px_var(--color-line)]'
+const ACTION =
+  'cursor-pointer rounded-full border-0 px-4 py-2 text-sm font-semibold shadow-[inset_0_0_0_1.5px_var(--color-ink)] disabled:opacity-60'
 
-  const merchant = merchantNameOf(offer, merchants)
-  const total = offer.price * reservation.quantity
-  const nextLabel = NEXT_LABEL[reservation.status]
-  const canCancel = CANCELLABLE_STATUSES.includes(reservation.status)
+function ValidationBadge({ label, confirmed }: { label: string; confirmed: boolean }) {
+  return (
+    <span className={`${BADGE} ${confirmed ? 'bg-mint text-ink' : 'bg-paper-2 text-ink-2'}`}>
+      {label} : {confirmed ? 'validé' : 'en attente'}
+    </span>
+  )
+}
+
+/** Carte de suivi d'une réservation backend, côté acheteur ou vendeur. */
+export function ReservationCard({
+  reservation,
+  role,
+  onConfirm,
+  onCancel,
+  children,
+}: ReservationCardProps) {
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const ownConfirmed = role === 'buyer' ? reservation.buyerConfirmed : reservation.creatorConfirmed
+  const pending = reservation.status === 'PENDING'
+  const showConfirm = pending && !ownConfirmed
+
+  const run = async (action: (id: string) => Promise<void>): Promise<void> => {
+    setBusy(true)
+    setError(null)
+    try {
+      await action(reservation.id)
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : 'Action impossible.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <article className="grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-4 border-b border-line py-[1.3rem] md:grid-cols-[5rem_1fr_auto]">
-      <div
-        aria-hidden="true"
-        className="grid h-[4.5rem] w-[4.5rem] place-items-center text-[1.75rem] text-paper"
-        style={{
-          backgroundColor: offer.tone,
-          borderRadius: '38% 62% 30% 70% / 55% 40% 60% 45%',
-        }}
-      >
-        <Icon name={categoryIconOf(offer)} />
+    <article className="grid gap-4 rounded-[1.6rem_0.6rem_1.6rem_0.6rem] bg-paper-2 p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-h3">{reservation.offer.title}</h2>
+          <p className="mt-1 text-sm text-ink-2">
+            {reservation.quantity} × {formatAr(reservation.offer.price)} ·{' '}
+            {reservation.offer.address}
+          </p>
+        </div>
+        <span className={`${BADGE} bg-lime text-ink`}>{STATUS_LABEL[reservation.status]}</span>
       </div>
 
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h3>{offer.name}</h3>
-          <ReservationStatusBadge status={reservation.status} />
-        </div>
-        <p className="mt-1 text-sm text-ink-2">
-          {merchant} · {offer.place}
+      <p className="text-sm text-ink-2">
+        Passage prévu : {formatDateTime(reservation.estimatedPickupTime)}
+        {role === 'creator' && ` · Acheteur : ${reservation.buyer.fullName}`}
+      </p>
+
+      <div className="flex flex-wrap gap-2">
+        <ValidationBadge label="Acheteur" confirmed={reservation.buyerConfirmed} />
+        <ValidationBadge label="Vendeur" confirmed={reservation.creatorConfirmed} />
+      </div>
+
+      {reservation.buyerConfirmed && reservation.creatorConfirmed && (
+        <p className="text-sm font-semibold text-leaf">
+          Double validation effectuée : réservation complétée.
         </p>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
-          <span className="inline-flex items-center gap-1.5">
-            <Icon name="clock" />
-            À récupérer : {offer.pickupUntil}
-          </span>
-          <span>
-            {reservation.quantity} {offer.unit} · Total{' '}
-            <b className="font-semibold text-ink">{formatAr(total)}</b>
-          </span>
-          <span>
-            Code <b className="font-semibold text-ink">{reservation.code}</b>
-          </span>
-        </div>
-      </div>
+      )}
 
-      {(nextLabel || canCancel) && (
-        <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:justify-end">
-          {nextLabel && (
-            <button
-              type="button"
-              onClick={() => advanceStatus(reservation.id)}
-              className={PRIMARY_BUTTON}
-            >
-              {nextLabel}
-            </button>
-          )}
-          {canCancel && (
-            <button type="button" onClick={() => cancel(reservation.id)} className={GHOST_BUTTON}>
-              Annuler
-            </button>
+      {showConfirm && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void run(onConfirm)}
+          className="cursor-pointer justify-self-start rounded-full border-0 bg-ink px-5 py-2.5 text-sm font-semibold text-paper disabled:opacity-60"
+        >
+          Confirmer la récupération
+        </button>
+      )}
+
+      {pending && (
+        <div className="grid gap-2 border-t border-line pt-3">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void run(onCancel)}
+            className={`${ACTION} justify-self-start`}
+          >
+            Annuler la réservation
+          </button>
+          {role === 'buyer' && (
+            <p className="text-xs text-ink-2">
+              Attention : 3 annulations consécutives entraînent une suspension de 7 jours du
+              compte.
+            </p>
           )}
         </div>
       )}
+
+      {error !== null && (
+        <p role="alert" className="text-sm font-semibold text-warn">
+          {error}
+        </p>
+      )}
+      {children}
     </article>
   )
 }

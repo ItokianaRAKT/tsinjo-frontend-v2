@@ -1,91 +1,108 @@
-import { formatAr, singularUnit } from '../../lib/format'
-import type { Offer } from '../../schemas'
-import { discountPercent } from '../../store'
-import { Icon } from '../ui/Icon'
-import { QuantityStepper } from './QuantityStepper'
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { issueMessage } from '../../lib/zodIssues'
+import type { Offer } from '../../schemas/offer.schema'
+import { reservationDraftSchema } from '../../schemas/reservation.schema'
+import { createReservation } from '../../services/reservations.service'
+import { useAuthStore } from '../../store/useAuthStore'
 
 interface ReservationFormProps {
   offer: Offer
-  seller: string
-  remaining: number
-  quantity: number
-  /** Message d’erreur renvoyé par `useCartStore.reserve()`, le cas échéant. */
-  failureMessage: string | null
-  onQuantityChange: (quantity: number) => void
-  onReserve: () => void
+  onCreated: () => void
 }
 
-const factClass = 'flex items-center gap-2'
-const reserveButtonClass =
-  'inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-lime px-6 py-3.5 font-semibold text-ink hover:brightness-95'
+const FIELD_CLASS =
+  'w-full rounded-xl border-0 bg-paper-2 px-4 py-3 text-ink shadow-[inset_0_0_0_1.5px_var(--color-line)]'
+const BUTTON_CLASS =
+  'w-full cursor-pointer rounded-full border-0 bg-leaf px-6 py-3 font-semibold text-paper disabled:opacity-60 sm:w-auto'
 
-/** Panneau d’achat du détail : prix, faits, stock, quantité et réservation. */
-export function ReservationForm({
-  offer,
-  seller,
-  remaining,
-  quantity,
-  failureMessage,
-  onQuantityChange,
-  onReserve,
-}: ReservationFormProps) {
-  const unit = singularUnit(offer.unit)
-  const stockPercent = Math.round((remaining / offer.quantity) * 100)
-  const discount = discountPercent(offer)
+function localInput(iso: string): string {
+  const date = new Date(Date.parse(iso) - new Date().getTimezoneOffset() * 60_000)
+  return date.toISOString().slice(0, 16)
+}
+
+/** Formulaire réel de `POST /reservations` : quantité + heure de passage. */
+export function ReservationForm({ offer, onCreated }: ReservationFormProps) {
+  const user = useAuthStore((state) => state.user)
+  const [quantity, setQuantity] = useState('1')
+  const [pickup, setPickup] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault()
+    const parsed = reservationDraftSchema(offer).safeParse({
+      quantity,
+      estimatedPickupTime: pickup,
+    })
+    if (!parsed.success) {
+      const first = parsed.error.issues[0]
+      setError(first === undefined ? 'Formulaire invalide.' : issueMessage(first))
+      return
+    }
+    setSaving(true)
+    setError(null)
+    try {
+      await createReservation({ offerId: offer.id, ...parsed.data })
+      setPickup('')
+      onCreated()
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : 'Réservation impossible.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (user === null) {
+    return (
+      <p className="rounded-2xl bg-paper-2 p-5 text-sm text-ink-2">
+        <Link to="/login" className="font-semibold text-leaf underline">
+          Connectez-vous
+        </Link>{' '}
+        pour réserver ce panier.
+      </p>
+    )
+  }
 
   return (
-    <div className="grid gap-1">
-      <div className="flex flex-wrap items-baseline gap-x-3">
-        <span className="font-serif text-[3rem] font-bold leading-none">{formatAr(offer.price)}</span>
-        {offer.originalPrice !== undefined && (
-          <s className="text-ink-2">{formatAr(offer.originalPrice)}</s>
-        )}
-      </div>
-      <p className="text-ink-2">
-        par {unit}
-        {discount !== null && discount > 0 ? ` · −${discount} %` : ''}
+    <form onSubmit={submit} className="grid gap-3 rounded-2xl bg-paper-2 p-5">
+      <h2 className="text-h3">Réserver ce panier</h2>
+      <p className="text-sm text-ink-2">
+        {offer.quantityAvailable} disponible(s). Le stock est décrémenté à la réservation.
       </p>
-
-      <div className="my-4 grid gap-2 border-y border-line py-4 text-sm">
-        <p className={factClass}>
-          <Icon name="pin" />
-          {offer.place}, Antananarivo
-        </p>
-        <p className={factClass}>
-          <Icon name="clock" />
-          À récupérer : {offer.pickupUntil}
-        </p>
-        <p className={factClass}>
-          <Icon name="user" />
-          {seller}
-        </p>
-        <div>
-          <p className="font-semibold">
-            {remaining} {offer.unit} disponibles
-          </p>
-          <div className="mt-1 h-[6px] overflow-hidden rounded-[9px] bg-line">
-            <div className="h-full bg-leaf" style={{ width: `${stockPercent}%` }} />
-          </div>
-        </div>
-      </div>
-
-      <QuantityStepper
-        quantity={quantity}
-        max={remaining}
-        totalLabel={formatAr(offer.price * quantity)}
-        onChange={onQuantityChange}
-      />
-
-      {failureMessage !== null && (
-        <p role="alert" className="mb-3 font-semibold text-warn">
-          {failureMessage}
+      <label className="grid gap-1 text-sm font-semibold">
+        Quantité
+        <input
+          type="number"
+          min={1}
+          max={offer.quantityAvailable}
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+          className={FIELD_CLASS}
+        />
+      </label>
+      <label className="grid gap-1 text-sm font-semibold">
+        Heure approximative de passage
+        <input
+          type="datetime-local"
+          value={pickup}
+          max={localInput(offer.pickupDeadline)}
+          onChange={(event) => setPickup(event.target.value)}
+          className={FIELD_CLASS}
+        />
+      </label>
+      <p className="text-xs text-ink-2">
+        Règle d’expiration : passé l’heure indiquée, la réservation est classée NO_SHOW 1 h
+        après, sans nouvelle validation.
+      </p>
+      {error !== null && (
+        <p role="alert" className="text-sm font-semibold text-warn">
+          {error}
         </p>
       )}
-
-      <button type="button" onClick={onReserve} className={reserveButtonClass}>
-        Réserver
-        <Icon name="arrow" />
+      <button type="submit" disabled={saving} className={BUTTON_CLASS}>
+        {saving ? 'Réservation…' : 'Confirmer la réservation'}
       </button>
-    </div>
+    </form>
   )
 }

@@ -5,6 +5,7 @@ import { ExplorerPage } from './pages/ExplorerPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { MerchantDashboardPage } from './pages/MerchantDashboardPage'
+import { MerchantPage } from './pages/MerchantPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -25,6 +26,7 @@ function App() {
           <Route path="/offers/:id" element={<BasketDetailPage />} />
           <Route path="/reservations" element={<ReservationsPage />} />
           <Route path="/merchant" element={<MerchantDashboardPage />} />
+          <Route path="/merchants/:id" element={<MerchantPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

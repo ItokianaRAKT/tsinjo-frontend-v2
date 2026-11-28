@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ReportModal } from '../components/features/ReportModal'
+import { ReservationForm } from '../components/features/ReservationForm'
+import { ReviewsSection } from '../components/features/ReviewsSection'
 import { formatAr, formatDateTime, formatDistance, haversineKm } from '../lib/format'
 import {
   FOOD_CATEGORY_LABELS,
@@ -7,7 +10,9 @@ import {
   type Offer,
 } from '../schemas/offer.schema'
 import { getOffer } from '../services/offers.service'
+import { getMyReservations } from '../services/reservations.service'
 import { useFilterStore } from '../store'
+import { useAuthStore } from '../store/useAuthStore'
 
 const META_CLASS = 'flex flex-wrap gap-x-5 gap-y-2 text-ink-2'
 
@@ -38,6 +43,24 @@ export function BasketDetailPage() {
   }, [id])
 
   const current = offer !== null && offer.id === id ? offer : null
+  const user = useAuthStore((state) => state.user)
+  const [reviewableId, setReviewableId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (user === null || current === null) return
+    let active = true
+    getMyReservations({ role: 'buyer', status: 'COMPLETED' })
+      .then((list) => {
+        if (active) setReviewableId(list.find((item) => item.offerId === current.id)?.id ?? null)
+      })
+      .catch(() => {
+        if (active) setReviewableId(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [user, current])
+
   if (id !== undefined && current === null && error === null) {
     return <p className="px-pad py-14 text-ink-2">Chargement…</p>
   }
@@ -56,6 +79,7 @@ export function BasketDetailPage() {
 
   const image = mainImageOf(current)
   const merchant = current.merchant
+  const canReply = user !== null && merchant !== null && user.merchant?.id === merchant.id
   const discount = merchant === null ? null : current.discountPercentage
   const distanceKm =
     current.distanceKm ??
@@ -135,8 +159,38 @@ export function BasketDetailPage() {
               <p className="text-sm text-ink-2">Publié par {current.creator.fullName}</p>
             )}
           </div>
+
+          <div className="flex flex-wrap items-center gap-4 pt-2 text-sm">
+            {merchant !== null && (
+              <Link
+                to={`/merchants/${merchant.id}?owner=${current.creatorId}`}
+                className="text-leaf underline"
+              >
+                Voir la boutique
+              </Link>
+            )}
+            <ReportModal targetType="OFFER" targetId={current.id} />
+          </div>
+
+          {current.status === 'ACTIVE' ? (
+            <ReservationForm
+              offer={current}
+              onCreated={() => {
+                if (id !== undefined) void getOffer(id).then(setOffer)
+              }}
+            />
+          ) : (
+            <p className="text-sm text-ink-2">Cette offre n’est plus réservable.</p>
+          )}
         </div>
       </div>
+
+      <ReviewsSection
+        targetType="OFFER"
+        targetId={current.id}
+        canReply={canReply}
+        reviewableReservationId={reviewableId}
+      />
     </section>
   )
 }

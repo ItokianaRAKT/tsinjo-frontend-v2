@@ -1,5 +1,4 @@
 import { DeleteAccountButton } from '../components/features/DeleteAccountButton'
-import { DemoResetPanel } from '../components/features/DemoResetPanel'
 import { FavoriteOffersList } from '../components/features/FavoriteOffersList'
 import { ProfileForm } from '../components/features/ProfileForm'
 import { ProfileIdentity } from '../components/features/ProfileIdentity'
@@ -21,8 +20,7 @@ export function ProfilePage() {
           Votre identité Tsinjo
         </h1>
         <p className="mt-4 max-w-[46ch] text-ink-2">
-          Vos informations, votre impact et vos paniers favoris — avec un bouton pour repartir
-          d’une démo vierge.
+          Vos informations, votre impact réel et vos paniers favoris.
         </p>
       </header>
 
@@ -36,7 +34,6 @@ export function ProfilePage() {
         </div>
         <div className="grid content-start gap-10">
           <ProfileStats />
-          <DemoResetPanel />
         </div>
       </div>
 
