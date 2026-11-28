@@ -67,7 +67,11 @@ export function ProfileAvatar() {
       className="profile-avatar"
       aria-label={loggedIn ? 'Ouvrir mon profil' : 'Se connecter'}
     >
-      <img src="/assets/profile-avatar.jpg" alt="Profil utilisateur" />
+      {loggedIn ? (
+        <img src="/assets/profile-avatar.jpg" alt="Profil utilisateur" />
+      ) : (
+        <Icon name="user" className="profile-icon" />
+      )}
     </Link>
   )
 }

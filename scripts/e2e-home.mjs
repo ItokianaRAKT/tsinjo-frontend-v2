@@ -59,7 +59,7 @@ try {
   )
   expect((await page.locator('footer').count()) === 1, 'pied de page sur /merchant')
   expect(
-    (await page.locator('.header').evaluate((el) => getComputedStyle(el).height)) === '68px',
+    (await page.locator('.header').evaluate((el) => getComputedStyle(el).height)) === '58px',
     'header compact',
   )
   for (const label of ['Liens utiles', 'Suivez-nous', 'Restez informé', 'Votre email']) {

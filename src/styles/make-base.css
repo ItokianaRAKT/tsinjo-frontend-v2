@@ -18,15 +18,20 @@
 .figma-page .frame { width: min(1420px, calc(100% - 96px)); margin-inline: auto; }
 .figma-page .section { padding-block: 34px 48px; }
 .figma-page h2 { font: 700 38px/1.1 'Playfair Display', serif; letter-spacing: -1.2px; }
-.figma-page .header { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 40px; border-bottom: 1px solid rgba(88,17,47,.1); background: var(--cream); }
-.figma-page .header nav { display: flex; align-items: center; gap: 62px; margin-left: auto; margin-right: 76px; font-weight: 600; font-size: 14px; }
+.figma-page .header { width: min(1180px, calc(100% - 48px)); height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid rgba(88,17,47,.1); background: var(--cream); }
+.figma-page .header nav { display: flex; align-items: center; gap: 34px; margin-left: auto; margin-right: 34px; font-weight: 600; font-size: 13px; }
 .figma-page .header nav a:hover, .figma-page .header nav button:hover { color: var(--coral); }
 .figma-page .header .nav-active { position: relative; }
-.figma-page .header .nav-active::after { content: ''; position: absolute; height: 2px; left: 0; right: 0; bottom: -22px; background: var(--wine); }
+.figma-page .header .nav-active::after { content: ''; position: absolute; height: 2px; left: 0; right: 0; bottom: -16px; background: var(--wine); }
 .figma-page .header nav button { border: 0; padding: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; font-weight: inherit; }
-.figma-page .profile-avatar { width: 52px; height: 52px; flex: 0 0 52px; padding: 0; overflow: hidden; border: 3px solid #fff; border-radius: 50%; background: var(--blush); box-shadow: 0 0 0 1px rgba(88,17,47,.18), 0 4px 12px rgba(88,17,47,.14); cursor: pointer; }
+.figma-page .profile-avatar { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; padding: 0; overflow: hidden; border: 3px solid #fff; border-radius: 50%; background: var(--blush); box-shadow: 0 0 0 1px rgba(88,17,47,.18), 0 4px 12px rgba(88,17,47,.14); cursor: pointer; }
 .figma-page .profile-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.figma-page .profile-avatar .profile-icon { width: 21px; height: 21px; color: var(--wine); }
 .figma-page .logo { display: inline-flex; align-items: center; font-size: 45px; line-height: 1; font-weight: 700; letter-spacing: -3px; position: relative; }
+.figma-page .header .logo { font-size: 32px; letter-spacing: -2px; }
+.figma-page .header .logo .leaf-mark { width: 28px; height: 26px; margin-left: 6px; }
+.figma-page .header .logo .leaf-mark i { width: 16px; height: 4px; left: 4px; top: 11px; }
+.figma-page .header .logo > span:first-child::before { font-size: 14px; top: -9px; left: 5px; }
 .figma-page .logo > span:first-child { position: relative; }
 .figma-page .logo > span:first-child::before { content: '♥'; color: var(--coral); position: absolute; font-size: 20px; transform: rotate(12deg); top: -13px; left: 7px; }
 .figma-page .logo--inverse { color: #fff; }
