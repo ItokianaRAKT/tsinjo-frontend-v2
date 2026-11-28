@@ -64,7 +64,7 @@ export function ExplorerPage() {
   }, [filters])
 
   const params = useMemo(() => toParams(filters), [filters])
-  const loading = offers === null
+  const loading = offers === null && error === null
   const list = offers ?? []
 
   return (

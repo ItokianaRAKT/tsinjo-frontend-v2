@@ -38,7 +38,7 @@ export function resolveImageUrl(url: string): string {
 }
 
 export const OfferImageSchema = z
-  .strictObject({
+  .object({
     id: z.string(),
     url: z.string(),
     isMain: z.boolean(),
