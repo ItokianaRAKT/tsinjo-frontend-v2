@@ -15,11 +15,12 @@
 .figma-page .filter-buttons { display: flex; gap: 12px; }
 .figma-page .filter-buttons button { flex: 1; height: 58px; padding: 0 17px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: transparent; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .figma-page .filter-buttons button i { display: inline-block; width: 14px; height: 14px; margin-right: 7px; border-radius: 50%; background: #b8d837; vertical-align: -2px; }
-.figma-page .catalog-content { padding-bottom: 70px; }
-.figma-page .category-list { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 40px; }
-.figma-page .category-list button { min-height: 58px; padding: 10px 14px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: transparent; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
-.figma-page .category-list button span { font-size: 21px; }
-.figma-page .category-list button.active { color: #fff; border-color: var(--wine); background: var(--wine); }
+.figma-page .category-filter { position: relative; flex: 0 0 auto; }
+.figma-page .category-filter .category-toggle { height: 46px; padding: 0 15px; border-radius: 999px; font-size: 12px; }
+.figma-page .category-menu { position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; width: max-content; min-width: 210px; max-height: 280px; overflow: auto; padding: 8px; border: 1px solid #d7b8b7; border-radius: 18px; background: var(--cream-2); box-shadow: 0 12px 26px rgba(88,17,47,.16); }
+.figma-page .category-menu button { width: 100%; height: 38px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; font-size: 12px; text-align: left; }
+.figma-page .category-menu button:hover, .figma-page .category-menu button.active { color: #fff; background: var(--wine); }
+.figma-page .catalog-content { padding-top: 12px; padding-bottom: 70px; }
 .figma-page .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 30px 26px; }
 .figma-page .catalog-card { min-width: 0; overflow: hidden; border-radius: 17px; background: rgba(255,255,255,.48); box-shadow: 0 7px 17px rgba(88,17,47,.08); }
 .figma-page .catalog-photo { height: 270px; overflow: hidden; position: relative; }
@@ -139,7 +140,6 @@
   .figma-page .review-layout { grid-template-columns: 1fr; }
   .figma-page .footer-wave { gap: 30px; }
   .figma-page .catalog-controls { grid-template-columns: 1fr; }
-  .figma-page .category-list { grid-template-columns: repeat(3,1fr); }
   .figma-page .catalog-grid { grid-template-columns: repeat(2,1fr); }
   .figma-page .reservations-hero { grid-template-columns: 1fr 1fr; }
   .figma-page .reservation-card { grid-template-columns: 34% 1fr; }
@@ -181,7 +181,6 @@
   .figma-page .catalog-intro h1 { font-size: 58px; }
   .figma-page .catalog-intro p { font-size: 16px; }
   .figma-page .filter-buttons { display: grid; grid-template-columns: 1fr 1fr; }
-  .figma-page .category-list { grid-template-columns: repeat(2,1fr); }
   .figma-page .catalog-grid { grid-template-columns: 1fr; }
   .figma-page .catalog-photo { height: 260px; }
   .figma-page .reservations-hero { grid-template-columns: 1fr; }

@@ -26,14 +26,9 @@ function toParams(filters: ReturnType<typeof useFilterStore.getState>): ListOffe
     maxDistanceKm: filters.maxDistanceKm ?? undefined,
     sortBy: filters.sortBy,
     page: filters.page,
-    limit: filters.limit,
+    // Un élément supplémentaire permet de détecter la page suivante sans compter côté API.
+    limit: filters.limit + 1,
   }
-}
-
-const CATEGORY_ICONS = ['◒', '◓', '●', '▣', '◇', '▤', '▥', '▮', '✦', '＋'] as const
-
-function categoryIcon(index: number): string {
-  return CATEGORY_ICONS[index] ?? '＋'
 }
 
 /** Route `/explorer` : catalogue de la maquette, branché sur `GET /offers`. */
@@ -45,6 +40,7 @@ export function ExplorerPage() {
   const [offers, setOffers] = useState<Offer[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState(filters.query)
+  const [categoryOpen, setCategoryOpen] = useState(false)
 
   // Lien profond depuis l'accueil (`?q=` ou `?category=`).
   useEffect(() => {
@@ -97,8 +93,9 @@ export function ExplorerPage() {
     )
   }
 
-  const toggleCategory = (category: FoodCategory): void => {
-    filters.setFilters({ category: filters.category === category ? null : category })
+  const toggleCategory = (category: FoodCategory | null): void => {
+    filters.setFilters({ category })
+    setCategoryOpen(false)
   }
 
   return (
@@ -131,9 +128,40 @@ export function ExplorerPage() {
           </button>
         </form>
         <div className="filter-buttons">
-          <button type="button" onClick={() => filters.setFilters({ category: null })}>
-            Toutes catégories ⌄
-          </button>
+          <div className="category-filter">
+            <button
+              type="button"
+              className="category-toggle"
+              aria-expanded={categoryOpen}
+              aria-haspopup="menu"
+              onClick={() => setCategoryOpen((open) => !open)}
+            >
+              {filters.category === null ? 'Toutes catégories' : FOOD_CATEGORY_LABELS[filters.category]} ⌄
+            </button>
+            {categoryOpen && (
+              <div className="category-menu" role="menu" aria-label="Catégories">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={filters.category === null ? 'active' : ''}
+                  onClick={() => toggleCategory(null)}
+                >
+                  Toutes catégories
+                </button>
+                {FOOD_CATEGORY_VALUES.map((category) => (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    key={category}
+                    className={filters.category === category ? 'active' : ''}
+                    onClick={() => toggleCategory(category)}
+                  >
+                    {FOOD_CATEGORY_LABELS[category]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button type="button" onClick={locateMe} aria-pressed={filters.lat !== null}>
             ⌖ Ma position ⌄
           </button>
@@ -157,21 +185,6 @@ export function ExplorerPage() {
       </section>
 
       <section className="catalog-content frame">
-        <div className="category-list" aria-label="Catégories">
-          {FOOD_CATEGORY_VALUES.map((category, index) => (
-            <button
-              type="button"
-              key={category}
-              className={filters.category === category ? 'active' : ''}
-              aria-pressed={filters.category === category}
-              onClick={() => toggleCategory(category)}
-            >
-              <span aria-hidden="true">{categoryIcon(index)}</span>
-              {FOOD_CATEGORY_LABELS[category]}
-            </button>
-          ))}
-        </div>
-
         <p aria-live="polite">
           {loading ? 'Chargement…' : `${list.length} offre${list.length > 1 ? 's' : ''}`}
         </p>

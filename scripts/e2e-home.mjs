@@ -29,7 +29,9 @@ try {
   await page.getByRole('button', { name: /Découvrir les offres/ }).click()
   await page.getByRole('heading', { name: /Découvrir/ }).waitFor()
   expect(new URL(page.url()).pathname === '/explorer', 'bouton hero -> catalogue')
-  expect((await page.locator('.category-list button').count()) === 10, 'catégories Make')
+  expect((await page.locator('.category-list').count()) === 0, 'catégories hors grille')
+  await page.getByRole('button', { name: /Toutes catégories/ }).click()
+  expect((await page.locator('.category-menu [role="menuitem"]').count()) === 11, 'catégories dans le filtre')
   expect((await page.locator('.search-field').count()) === 1, 'champ de recherche Make')
   expect(
     (await page.locator('.catalog-grid, .empty-state').count()) > 0,
