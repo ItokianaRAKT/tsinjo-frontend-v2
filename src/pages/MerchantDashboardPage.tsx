@@ -255,11 +255,8 @@ export function MerchantDashboardPage() {
     <div className="merchant-page">
       <section className="merchant-hero frame">
         <div className="merchant-hero-copy">
-          <Link className="back-link" to="/">
-            <Icon name="back" /> Retour
-          </Link>
           <h1>
-            Publier un <span>produit</span> <LeafMark />
+            Mes <span>produits</span> <LeafMark />
           </h1>
           <p>Donnez une seconde vie à vos invendus !</p>
         </div>

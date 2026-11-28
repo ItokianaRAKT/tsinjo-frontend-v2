@@ -85,7 +85,7 @@ export function MakeHeader({ className = '' }: { className?: string }) {
           Réservation
         </NavLink>
         <NavLink to="/merchant" className={navClass}>
-          Espace commerçant
+          Mes produits
         </NavLink>
       </nav>
       <ProfileAvatar />

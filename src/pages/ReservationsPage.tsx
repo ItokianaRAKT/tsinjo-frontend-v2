@@ -84,9 +84,6 @@ export function ReservationsPage() {
     <div className="reservations-page">
       <section className="reservations-hero frame">
         <div className="reservations-hero-copy">
-          <Link className="back-link" to="/profile">
-            <Icon name="back" /> Mon compte
-          </Link>
           <h1>
             Mes
             <br />
@@ -103,13 +100,6 @@ export function ReservationsPage() {
             src="/assets/reservations-hero.jpg"
             alt="Produits locaux sur un étal de marché"
           />
-          <span>
-            Ensemble,
-            <br />
-            luttons contre
-            <br />
-            le gaspillage !
-          </span>
           <CoralBurst />
         </div>
       </section>
@@ -124,7 +114,7 @@ export function ReservationsPage() {
               scrollToSection('buyer-reservations')
             }}
           >
-            <Icon name="bag" /> Mes réservations (Acheteur)
+            <Icon name="bag" /> Mes réservations
           </button>
           <button
             type="button"
@@ -134,7 +124,7 @@ export function ReservationsPage() {
               scrollToSection('seller-reservations')
             }}
           >
-            <Icon name="calendar" /> Réservations reçues (Vendeur)
+            <Icon name="calendar" /> Réservations reçues
           </button>
         </div>
 
@@ -161,7 +151,7 @@ export function ReservationsPage() {
             <div className="reservation-group" id="buyer-reservations">
               <div className="reservation-group-heading">
                 <h2>
-                  <Icon name="bag" /> Mes réservations (Acheteur)
+                  <Icon name="bag" /> Mes réservations
                 </h2>
                 <span>
                   <i className="green" /> {buyer?.length ?? 0} réservations actives
@@ -193,7 +183,7 @@ export function ReservationsPage() {
             <div className="reservation-group" id="seller-reservations">
               <div className="reservation-group-heading">
                 <h2>
-                  <Icon name="calendar" /> Réservations reçues (Vendeur)
+                  <Icon name="calendar" /> Réservations reçues
                 </h2>
                 <span>
                   <i /> {creator?.length ?? 0} nouvelles réservations

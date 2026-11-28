@@ -106,9 +106,6 @@ export function ExplorerPage() {
   return (
     <div className="catalog-page">
       <section className="catalog-intro frame" id="catalog">
-        <Link className="back-link" to="/">
-          <Icon name="back" /> Accueil
-        </Link>
         <h1>
           Découvrir <LeafMark />
         </h1>

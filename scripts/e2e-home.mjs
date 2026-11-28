@@ -51,8 +51,8 @@ try {
   expect((await page.locator('.reservation-tabs button').count()) === 2, 'onglets Make')
   expect((await page.locator('.reservations-hero img').count()) === 1, 'visuel réservations')
 
-  await page.getByRole('link', { name: 'Espace commerçant' }).click()
-  await page.getByRole('heading', { name: /Publier un produit/ }).waitFor()
+  await page.getByRole('link', { name: 'Mes produits' }).click()
+  await page.getByRole('heading', { name: /Mes produits/ }).waitFor()
   expect(
     (await page.locator('.merchant-page section.frame a[href="/login"]').count()) === 1,
     'accès protégé',

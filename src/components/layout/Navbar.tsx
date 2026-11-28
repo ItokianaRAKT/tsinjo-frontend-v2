@@ -14,7 +14,7 @@ interface NavItem {
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/explorer', label: 'Explorer' },
   { to: '/reservations', label: 'Réservations' },
-  { to: '/merchant', label: 'Espace commerçant' },
+  { to: '/merchant', label: 'Mes produits' },
   { to: '/profile', label: 'Mon profil', mobileOnly: true },
 ]
 
