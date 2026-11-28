@@ -34,7 +34,9 @@ export function ExplorerPage() {
   // Lien profond depuis l'accueil (`?q=`) ou une catégorie (`?category=`).
   useEffect(() => {
     const query = searchParams.get('q')
-    const category = FoodCategorySchema.safeParse(searchParams.get('category'))
+    const category = FoodCategorySchema.safeParse(
+      searchParams.get('category') ?? searchParams.get('cat'),
+    )
     if (query === null && !category.success) return
     useFilterStore.getState().setFilters({
       ...(query !== null ? { query } : {}),

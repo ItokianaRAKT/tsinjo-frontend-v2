@@ -1,16 +1,14 @@
-import { useMemo, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { OfferCard } from '../components/features/OfferCard'
-import { OfferPhoto } from '../components/features/OfferPhoto'
+import { BasketCard } from '../components/features/BasketCard'
 import { Icon } from '../components/ui/Icon'
-import { categories, impactStats } from '../data/mockData'
 import {
-  compareByDiscount,
-  remainingQuantity,
-  useAllOffers,
-  useCartStore,
-  useUserStore,
-} from '../store'
+  FOOD_CATEGORY_LABELS,
+  FOOD_CATEGORY_VALUES,
+  mainImageOf,
+  type Offer,
+} from '../schemas/offer.schema'
+import { listOffers } from '../services/offers.service'
 
 const EYEBROW_CLASS = 'text-[0.82rem] font-semibold uppercase tracking-[0.08em]'
 
@@ -21,46 +19,36 @@ const STEPS: readonly { title: string; text: string }[] = [
   },
   {
     title: 'Réservez',
-    text: 'Choisissez la quantité : le produit est mis de côté à votre nom, avec un code de retrait.',
+    text: 'Choisissez la quantité et votre heure de passage : le produit est mis de côté à votre nom.',
   },
   {
     title: 'Récupérez',
-    text: 'Passez au point de vente, donnez votre code et repartez avec de bons produits.',
+    text: 'Passez au point de vente et validez la récupération des deux côtés.',
   },
 ]
 
-/** Chiffre d’impact : grand nombre en vert, légende en dessous. */
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <p>
-      <b className="block font-serif text-[clamp(2.4rem,7vw,4.4rem)] leading-none text-leaf">
-        {value.toLocaleString('fr-FR')}
-      </b>
-      {label}
-    </p>
-  )
-}
-
-/**
- * Route `/` : la page d’accueil de la maquette (`pageHome()`) — hero avec
- * recherche et catégories, trois coups de cœur, méthode en trois gestes et
- * chiffres d’impact. Les liens renvoient vers `/explorer` (catalogue).
- */
+/** Route `/` : accueil alimenté par `GET /offers`, sans donnée simulée. */
 export function HomePage() {
   const navigate = useNavigate()
-  const offers = useAllOffers()
-  const reservedQuantities = useCartStore((state) => state.reservedQuantities)
-  const favorites = useUserStore((state) => state.favorites)
-  const toggleFavorite = useUserStore((state) => state.toggleFavorite)
+  const [offers, setOffers] = useState<Offer[]>([])
+  const [error, setError] = useState<string | null>(null)
 
-  const picks = useMemo(
-    () =>
-      offers
-        .filter((offer) => offer.status === 'Active')
-        .sort(compareByDiscount)
-        .slice(0, 3),
-    [offers],
-  )
+  useEffect(() => {
+    let active = true
+    listOffers({ limit: 3 })
+      .then((data) => {
+        if (active) {
+          setOffers(data)
+          setError(null)
+        }
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : 'Offres indisponibles.')
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleSearch = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
@@ -68,6 +56,8 @@ export function HomePage() {
     const query = typeof raw === 'string' ? raw.trim() : ''
     navigate(query === '' ? '/explorer' : `/explorer?q=${encodeURIComponent(query)}`)
   }
+
+  const heroImage = offers[0] === undefined ? null : mainImageOf(offers[0])
 
   return (
     <>
@@ -103,30 +93,31 @@ export function HomePage() {
 
           <div>
             <p className="text-[0.85rem] font-semibold uppercase tracking-[0.06em]">Catégories</p>
-            <div className="mt-3 flex flex-wrap gap-x-8 gap-y-4">
-              {categories.map((category) => (
+            <div className="mt-3 flex flex-wrap gap-3">
+              {FOOD_CATEGORY_VALUES.map((category) => (
                 <Link
-                  key={category.id}
-                  to={`/explorer?cat=${category.id}`}
-                  className="grid justify-items-center gap-1 text-sm no-underline"
+                  key={category}
+                  to={`/explorer?cat=${category}`}
+                  className="rounded-full bg-paper-2 px-3 py-1 text-sm no-underline"
                 >
-                  <Icon
-                    name={category.icon}
-                    className="h-8 w-8 transition-transform hover:-translate-y-1 hover:text-leaf"
-                  />
-                  <span>{category.label}</span>
+                  {FOOD_CATEGORY_LABELS[category]}
                 </Link>
               ))}
             </div>
           </div>
         </div>
 
-        <OfferPhoto
-          tone="#5d8a3a"
-          imageSlug="hero"
-          alt="Une vendeuse souriante tient une botte de brèdes"
-          className="aspect-[4/3.2] lg:aspect-auto lg:min-h-[30rem]"
-        />
+        {heroImage === null ? (
+          <div className="grid aspect-[4/3.2] place-items-center rounded-[2rem_0.6rem_2rem_0.6rem] bg-paper-2 text-ink-2 lg:min-h-[30rem]">
+            Les offres arrivent…
+          </div>
+        ) : (
+          <img
+            src={heroImage.url}
+            alt={offers[0]?.title ?? ''}
+            className="aspect-[4/3.2] w-full rounded-[2rem_0.6rem_2rem_0.6rem] object-cover lg:min-h-[30rem]"
+          />
+        )}
       </section>
 
       <section className="px-pad py-14">
@@ -142,17 +133,14 @@ export function HomePage() {
             <Icon name="arrow" />
           </Link>
         </div>
+        {error !== null && (
+          <p role="alert" className="mt-4 font-semibold text-warn">
+            {error}
+          </p>
+        )}
         <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {picks.map((offer, index) => (
-            <OfferCard
-              key={offer.id}
-              offer={offer}
-              index={index}
-              remaining={remainingQuantity(offer, reservedQuantities[offer.id] ?? 0)}
-              favorite={favorites.includes(offer.id)}
-              onToggleFavorite={toggleFavorite}
-              onSelect={(selected) => navigate(`/explorer?offer=${selected.id}`)}
-            />
+          {offers.map((offer) => (
+            <BasketCard key={offer.id} offer={offer} />
           ))}
         </div>
       </section>
@@ -177,14 +165,10 @@ export function HomePage() {
 
       <section className="px-pad py-16">
         <h2 className="max-w-[14ch]">Ce que nous avons déjà sauvé</h2>
-        <div className="mt-10 grid gap-8 md:grid-cols-[2fr_1fr_1fr_1fr] md:items-end">
-          <p className="max-w-[26ch] text-[1.2rem]">
-            Chaque réservation évite qu’un produit encore bon finisse à la poubelle.
-          </p>
-          <Stat value={impactStats.kgSaved} label="kg sauvés" />
-          <Stat value={impactStats.partnerMerchants} label="commerces partenaires" />
-          <Stat value={impactStats.mealsShared} label="repas partagés" />
-        </div>
+        <p className="mt-6 max-w-[52ch] text-[1.1rem]">
+          Chaque réservation confirmée des deux côtés compte. Retrouvez votre impact dans votre
+          profil.
+        </p>
       </section>
     </>
   )

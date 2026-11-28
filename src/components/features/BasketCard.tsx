@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { formatAr, formatDateTime, formatDistance } from '../../lib/format'
+import { useUserStore } from '../../store'
+import { Icon } from '../ui/Icon'
 import {
   FOOD_CATEGORY_LABELS,
   mainImageOf,
@@ -10,6 +12,8 @@ const META_CLASS = 'flex flex-wrap gap-x-4 gap-y-1 text-[0.88rem] text-ink-2'
 
 /** Carte catalogue d'une offre backend : photo, prix, DLC et distance. */
 export function BasketCard({ offer }: { offer: Offer }) {
+  const favorite = useUserStore((state) => state.favorites.includes(offer.id))
+  const toggleFavorite = useUserStore((state) => state.toggleFavorite)
   const image = mainImageOf(offer)
   const merchant = offer.merchant
   const discount = merchant === null ? null : offer.discountPercentage
@@ -20,6 +24,19 @@ export function BasketCard({ offer }: { offer: Offer }) {
 
   return (
     <article className="group relative grid gap-[0.9rem]">
+      <button
+        type="button"
+        aria-pressed={favorite}
+        aria-label={`${favorite ? 'Retirer' : 'Ajouter'} ${offer.title} ${
+          favorite ? 'des' : 'aux'
+        } favoris`}
+        onClick={() => toggleFavorite(offer.id)}
+        className={`absolute right-2 top-2 z-20 grid h-[2.6rem] w-[2.6rem] cursor-pointer place-items-center rounded-full border-0 ${
+          favorite ? 'bg-ink text-lime' : 'bg-paper text-ink'
+        }`}
+      >
+        <Icon name="heart" style={favorite ? { fill: 'currentColor' } : undefined} />
+      </button>
       {discount !== null && (
         <span className="absolute left-3 top-3 z-10 rounded-full bg-lime px-3 py-1 text-[0.82rem] font-semibold text-ink">
           -{discount}%

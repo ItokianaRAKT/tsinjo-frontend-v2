@@ -1,11 +1,8 @@
-import { useUserStore } from '../../store'
+import { useAuthStore } from '../../store/useAuthStore'
 
-/**
- * Bloc identité de la maquette (`.prof-id`) : avatar à l’initiale, rôle,
- * quartier, nom et bio — repris à chaque changement du store.
- */
+/** Identité du compte connecté, servie par `GET /users/me`. */
 export function ProfileIdentity() {
-  const profile = useUserStore((state) => state.profile)
+  const user = useAuthStore((state) => state.user)
 
   return (
     <div className="grid justify-items-start gap-4">
@@ -13,13 +10,14 @@ export function ProfileIdentity() {
         aria-hidden="true"
         className="grid h-36 w-36 place-items-center rounded-[38%_62%_30%_70%_/_55%_40%_60%_45%] bg-leaf font-serif text-[3.5rem] font-bold text-paper"
       >
-        {(profile.name.charAt(0) || 'T').toUpperCase()}
+        {(user?.fullName.charAt(0) ?? 'T').toUpperCase()}
       </div>
       <p className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-leaf">
-        {profile.role} · {profile.zone}
+        {user?.role ?? 'VISITEUR'} ·{' '}
+        {user?.isPhoneVerified === true ? 'téléphone vérifié' : 'téléphone non vérifié'}
       </p>
-      <h2 className="text-[clamp(2.4rem,6vw,4rem)]">{profile.name}</h2>
-      <p className="max-w-[32ch] text-ink-2">{profile.bio}</p>
+      <h2 className="text-[clamp(2.4rem,6vw,4rem)]">{user?.fullName ?? 'Invité'}</h2>
+      <p className="max-w-[32ch] text-ink-2">{user?.email ?? user?.phone ?? ''}</p>
     </div>
   )
 }

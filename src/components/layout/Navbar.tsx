@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { selectActiveReservationCount, useAuthStore, useCartStore, useUserStore } from '../../store'
+import { useAuthStore } from '../../store'
 import logoDark from '../../assets/logo/logo-dark-transparent.png'
 import { Icon } from '../ui/Icon'
 
 interface NavItem {
   to: string
   label: string
-  /** Affiche la pastille du nombre de réservations actives. */
-  withBadge?: boolean
   /** Masqué sur desktop : l’avatar prend le relais. */
   mobileOnly?: boolean
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/explorer', label: 'Explorer' },
-  { to: '/reservations', label: 'Réservations', withBadge: true },
+  { to: '/reservations', label: 'Réservations' },
   { to: '/merchant', label: 'Espace commerçant' },
   { to: '/profile', label: 'Mon profil', mobileOnly: true },
 ]
@@ -33,10 +31,8 @@ const linkClass = (isActive: boolean, mobileOnly = false): string =>
  */
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const activeReservations = useCartStore(selectActiveReservationCount)
-  const profile = useUserStore((state) => state.profile)
   const user = useAuthStore((state) => state.user)
-  const initial = (user?.fullName ?? profile.name).charAt(0).toUpperCase() || 'T'
+  const initial = user?.fullName.charAt(0).toUpperCase() || 'T'
   const navItems: readonly NavItem[] =
     user === null ? [...NAV_ITEMS, { to: '/login', label: 'Connexion' }] : NAV_ITEMS
 
@@ -68,11 +64,6 @@ export function Navbar() {
             className={({ isActive }) => linkClass(isActive, item.mobileOnly)}
           >
             {item.label}
-            {item.withBadge && activeReservations > 0 && (
-              <span className="ml-3 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-lime px-1.5 font-sans text-sm font-semibold text-ink">
-                {activeReservations}
-              </span>
-            )}
           </NavLink>
         ))}
       </nav>
