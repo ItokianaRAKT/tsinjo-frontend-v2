@@ -99,6 +99,10 @@ try {
   const mobile = await browser.newPage({ viewport: { width: 375, height: 800 } })
   await mobile.goto(`${BASE_URL}/`)
   expect(await mobile.locator('.mobile-tabbar').isVisible(), 'barre de navigation mobile')
+  expect(
+    (await mobile.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('link').count()) === 3,
+    'onglets mobiles sans profil',
+  )
   await mobile
     .getByRole('navigation', { name: 'Navigation mobile' })
     .getByRole('link', { name: /Explorer/ })

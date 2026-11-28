@@ -91,9 +91,6 @@ export function MobileTabBar() {
       <NavLink to="/merchant" className={tabClass}>
         <Icon name="bag" /> Mes produits
       </NavLink>
-      <NavLink to="/profile" className={tabClass}>
-        <Icon name="user" /> Profil
-      </NavLink>
     </nav>
   )
 }
