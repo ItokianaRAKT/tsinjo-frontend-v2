@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import homeHero from '../assets/images/home_hero.jpg'
 import { ArrowButton, CoralBurst, LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { Icon } from '../components/ui/Icon'
 import { formatAr, offerBadge } from '../lib/format'
@@ -78,6 +79,7 @@ export function HomePage() {
           <PhotoPlaceholder
             label="Photo hero · produits frais et viennoiseries"
             variant="hero-photo"
+            image={homeHero}
           />
           <CoralBurst />
         </div>

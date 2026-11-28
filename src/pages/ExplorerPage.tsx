@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import explorationPage from '../assets/images/exploration_page.jpg'
 import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
 import { OffersMapModal } from '../components/features/OffersMapModal'
 import { Icon } from '../components/ui/Icon'
@@ -108,14 +109,21 @@ export function ExplorerPage() {
   return (
     <div className="catalog-page">
       <section className="catalog-intro frame" id="catalog">
-        <h1>
-          Découvrir <LeafMark />
-        </h1>
-        <p>
-          Des produits alimentaires de qualité,
-          <br />
-          à prix réduits, pour une consommation responsable.
-        </p>
+        <div>
+          <h1>
+            Découvrir <LeafMark />
+          </h1>
+          <p>
+            Des produits alimentaires de qualité,
+            <br />
+            à prix réduits, pour une consommation responsable.
+          </p>
+        </div>
+        <img
+          className="catalog-intro-photo"
+          src={explorationPage}
+          alt="Produits alimentaires à découvrir près de chez vous"
+        />
       </section>
 
       <section className="catalog-controls frame" aria-label="Recherche et filtres">

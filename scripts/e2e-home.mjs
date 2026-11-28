@@ -25,7 +25,7 @@ try {
   const heroImage = await page
     .locator('.hero-photo')
     .evaluate((el) => getComputedStyle(el).backgroundImage)
-  expect(heroImage.includes('images.unsplash.com/photo-'), 'photo réelle dans le hero')
+  expect(heroImage.includes('home_hero-'), 'photo locale dans le hero')
   expect((await page.getByRole('heading', { name: /À sauver aujourd’hui/ }).count()) === 1, 'offres')
   expect((await page.locator('.mission-benefits > div').count()) === 3, 'bénéfices mission')
   expect((await page.locator('.step').count()) === 4, 'quatre étapes')
@@ -40,6 +40,10 @@ try {
   expect((await page.locator('.category-menu [role="menuitem"]').count()) === 11, 'catégories dans le filtre')
   expect((await page.locator('.search-field').count()) === 1, 'champ de recherche Make')
   expect(
+    (await page.locator('.catalog-intro-photo').getAttribute('src')).includes('exploration_page-'),
+    'photo locale découverte',
+  )
+  expect(
     (await page.locator('.catalog-grid, .empty-state').count()) > 0,
     'grille ou état vide du catalogue',
   )
@@ -50,9 +54,17 @@ try {
   await page.getByRole('heading', { name: /Mes réservations/ }).waitFor()
   expect((await page.locator('.reservation-tabs button').count()) === 2, 'onglets Make')
   expect((await page.locator('.reservations-hero img').count()) === 1, 'visuel réservations')
+  expect(
+    (await page.locator('.reservations-hero img').getAttribute('src')).includes('reservation_page-'),
+    'photo locale réservations',
+  )
 
   await page.getByRole('link', { name: 'Mes produits' }).click()
   await page.getByRole('heading', { name: /Mes produits/ }).waitFor()
+  expect(
+    (await page.locator('.merchant-hero-image img').getAttribute('src')).includes('mes_produits-'),
+    'photo locale mes produits',
+  )
   expect(
     (await page.locator('.merchant-page section.frame a[href="/login"]').count()) === 1,
     'accès protégé',

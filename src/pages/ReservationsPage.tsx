@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import reservationPage from '../assets/images/reservation_page.jpg'
 import { CoralBurst, LeafMark } from '../components/figma/MakeUI'
 import { ReservationCard } from '../components/features/ReservationCard'
 import { ReviewForm } from '../components/features/ReviewForm'
@@ -97,7 +98,7 @@ export function ReservationsPage() {
         </div>
         <div className="reservations-hero-image">
           <img
-            src="/assets/reservations-hero.jpg"
+            src={reservationPage}
             alt="Produits locaux sur un étal de marché"
           />
           <CoralBurst />

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import mesProduits from '../assets/images/mes_produits.jpg'
 import { CoralBurst, LeafMark } from '../components/figma/MakeUI'
 import { MerchantShopForm } from '../components/features/MerchantShopForm'
 import { Icon } from '../components/ui/Icon'
@@ -262,7 +263,7 @@ export function MerchantDashboardPage() {
         </div>
         <div className="merchant-hero-image">
           <img
-            src="/assets/reservations-hero.jpg"
+            src={mesProduits}
             alt="Produits frais proposés par un commerçant"
           />
           <CoralBurst />
