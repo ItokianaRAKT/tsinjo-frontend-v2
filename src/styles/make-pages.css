@@ -26,10 +26,19 @@
 .figma-page .catalog-photo { height: 270px; overflow: hidden; position: relative; }
 .figma-page .catalog-photo .photo-placeholder { border-radius: 0; }
 .figma-page .favorite { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; color: var(--wine); background: #fff; font-size: 27px; line-height: 1; cursor: pointer; }
-.figma-page .catalog-card-info { min-height: 92px; display: flex; justify-content: space-between; gap: 14px; padding: 15px 18px; }
+.figma-page .catalog-card-info { min-height: 92px; display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 15px 18px; }
+.figma-page .catalog-card-detail { flex: 1 1 130px; min-width: 0; color: inherit; text-decoration: none; }
 .figma-page .catalog-card-info h2 { font-size: 18px; letter-spacing: -.3px; }
 .figma-page .catalog-card-info p { margin-top: 9px; font-size: 11px; font-weight: 600; }
 .figma-page .catalog-card-info .price strong { font-size: 18px; }
+.figma-page .map-link { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 7px 11px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.figma-page .map-link:hover { border-color: var(--wine); color: #fff; background: var(--wine); }
+.map-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(88,17,47,.48); }
+.map-dialog { width: min(1000px, 100%); max-height: min(86vh, 800px); display: grid; grid-template-rows: auto 1fr; gap: 14px; padding: 18px; border-radius: 28px 8px 28px 8px; background: var(--cream-2); box-shadow: 0 22px 60px rgba(0,0,0,.28); }
+.map-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.map-dialog h2 { font: 700 26px/1.1 'Playfair Display', serif; }
+.map-close { width: 40px; height: 40px; flex: none; border: 1px solid #d7b8b7; border-radius: 50%; color: var(--wine); background: #fff; font-size: 22px; cursor: pointer; }
+.map-dialog .leaflet-container { height: min(66vh, 640px); min-height: 0; border-radius: 18px 6px 18px 6px; }
 .figma-page .empty-state { min-height: 420px; border: 1px dashed #d7b8b7; border-radius: 22px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
 .figma-page .empty-state > span { font-size: 55px; color: var(--coral); }
 .figma-page .empty-state p { margin-top: 10px; }

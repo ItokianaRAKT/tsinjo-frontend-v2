@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
+import { OffersMapModal } from '../components/features/OffersMapModal'
 import { Icon } from '../components/ui/Icon'
 import { formatAr, offerBadge } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
@@ -41,6 +42,7 @@ export function ExplorerPage() {
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState(filters.query)
   const [categoryOpen, setCategoryOpen] = useState(false)
+  const [mapOpen, setMapOpen] = useState(false)
 
   // Lien profond depuis l'accueil (`?q=` ou `?category=`).
   useEffect(() => {
@@ -233,20 +235,28 @@ export function ExplorerPage() {
                       <Icon name="heart" style={{ opacity: favorite ? 1 : 0.4 }} />
                     </button>
                   </div>
-                  <Link className="catalog-card-info" to={`/offers/${offer.id}`}>
-                    <div>
+                  <div className="catalog-card-info">
+                    <Link className="catalog-card-detail" to={`/offers/${offer.id}`}>
                       <h2>{offer.title}</h2>
                       <p>
                         <Icon name="pin" /> {offer.quartier ?? offer.address}
                       </p>
-                    </div>
+                    </Link>
                     <div className="price">
                       <strong>{formatAr(offer.price)}</strong>
                       {offer.originalPrice !== null && offer.originalPrice > offer.price && (
                         <del>{formatAr(offer.originalPrice)}</del>
                       )}
                     </div>
-                  </Link>
+                    <button
+                      type="button"
+                      className="map-link"
+                      onClick={() => setMapOpen(true)}
+                      aria-label={`Voir ${offer.title} sur la carte`}
+                    >
+                      <Icon name="pin" /> Voir la carte
+                    </button>
+                  </div>
                 </article>
               )
             })}
@@ -285,6 +295,8 @@ export function ExplorerPage() {
           </nav>
         )}
       </section>
+
+      {mapOpen && <OffersMapModal offers={list} onClose={() => setMapOpen(false)} />}
     </div>
   )
 }
