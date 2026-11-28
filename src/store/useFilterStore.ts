@@ -1,80 +1,57 @@
 import { create } from 'zustand'
-import type { CategoryId, Merchant, Offer, Place, SortOption } from '../schemas'
-import { compareByDiscount, merchantNameOf } from './selectors'
+import type { FoodCategory, OfferSort } from '../schemas/offer.schema'
 
-/** État des filtres de la page « Explorer » (recherche, catégorie, quartier, tri). */
+/** Centre d'Antananarivo : repli quand la géolocalisation est refusée. */
+export const ANTANANARIVO_CENTER = { lat: -18.8792, lng: 47.5079 } as const
+
+/** Filtres du catalogue, alignés sur les query params de `GET /offers`. */
 export interface FilterState {
-  /** Texte libre de la barre de recherche. */
   query: string
-  /** `null` = « Tout » (aucun filtre catégorie). */
-  categoryId: CategoryId | null
-  /** `null` = « Tous les quartiers ». */
-  place: Place | null
-  sort: SortOption
+  category: FoodCategory | null
+  quartier: string
+  onlyFree: boolean
+  lat: number | null
+  lng: number | null
+  maxDistanceKm: number | null
+  sortBy: OfferSort
+  page: number
+  limit: number
 }
 
 export const DEFAULT_FILTERS: FilterState = {
   query: '',
-  categoryId: null,
-  place: null,
-  sort: 'off',
+  category: null,
+  quartier: '',
+  onlyFree: false,
+  lat: null,
+  lng: null,
+  maxDistanceKm: null,
+  sortBy: 'default',
+  page: 1,
+  limit: 20,
 }
 
 interface FilterActions {
-  setQuery: (query: string) => void
-  setCategory: (categoryId: CategoryId | null) => void
-  setPlace: (place: Place | null) => void
-  setSort: (sort: SortOption) => void
-  /** Applique un sous-ensemble de filtres (synchro avec l’URL de la page). */
+  /** Applique un sous-ensemble de filtres et revient à la première page. */
   setFilters: (filters: Partial<FilterState>) => void
+  /** Active la position GPS et le tri par distance. */
+  locate: (coords: { lat: number; lng: number }) => void
   resetFilters: () => void
 }
 
 export type FilterStore = FilterState & FilterActions
 
-/** Tri de la page « Explorer » (options du `<select id="sort">`). */
-const SORTERS: Record<SortOption, (a: Offer, b: Offer) => number> = {
-  off: compareByDiscount,
-  pa: (a, b) => a.price - b.price,
-  pd: (a, b) => b.price - a.price,
-  end: (a, b) => a.pickupUntil.localeCompare(b.pickupUntil, 'fr'),
-}
-
 export const useFilterStore = create<FilterStore>((set) => ({
   ...DEFAULT_FILTERS,
-  setQuery: (query) => set({ query }),
-  setCategory: (categoryId) => set({ categoryId }),
-  setPlace: (place) => set({ place }),
-  setSort: (sort) => set({ sort }),
-  setFilters: (filters) => set(filters),
+  setFilters: (filters) =>
+    set((state) => ({ ...state, ...filters, page: filters.page ?? 1 })),
+  locate: (coords) =>
+    set((state) => ({
+      ...state,
+      lat: coords.lat,
+      lng: coords.lng,
+      sortBy: 'distance',
+      page: 1,
+    })),
   resetFilters: () => set(DEFAULT_FILTERS),
 }))
-
-/**
- * Filtre puis trie les offres selon l’état courant des filtres.
- * La recherche matche le nom du produit, le nom du vendeur et le quartier,
- * comme dans la maquette (`renderList`).
- */
-export function filterOffers(
-  offers: readonly Offer[],
-  merchants: readonly Merchant[],
-  filters: FilterState,
-): Offer[] {
-  const query = filters.query.trim().toLowerCase()
-
-  const filtered = offers.filter((offer) => {
-    if (filters.categoryId !== null && offer.categoryId !== filters.categoryId) {
-      return false
-    }
-    if (filters.place !== null && offer.place !== filters.place) {
-      return false
-    }
-    if (query === '') {
-      return true
-    }
-    const haystack = `${offer.name} ${merchantNameOf(offer, merchants)} ${offer.place}`
-    return haystack.toLowerCase().includes(query)
-  })
-
-  return filtered.sort(SORTERS[filters.sort])
-}

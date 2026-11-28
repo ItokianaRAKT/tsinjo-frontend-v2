@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { MainLayout } from './components/layout/MainLayout'
+import { BasketDetailPage } from './pages/BasketDetailPage'
 import { ExplorerPage } from './pages/ExplorerPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -21,6 +22,7 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/explorer" element={<ExplorerPage />} />
+          <Route path="/offers/:id" element={<BasketDetailPage />} />
           <Route path="/reservations" element={<ReservationsPage />} />
           <Route path="/merchant" element={<MerchantDashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />

@@ -1,69 +1,69 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { BasketCard } from '../components/features/BasketCard'
 import { ExplorerFilters } from '../components/features/ExplorerFilters'
-import { OfferDetailModal } from '../components/features/OfferDetailModal'
-import { OfferGrid } from '../components/features/OfferGrid'
-import { merchants } from '../data/mockData'
-import { useFilterUrlSync } from '../hooks/useFilterUrlSync'
-import { OfferIdSchema, type Offer } from '../schemas'
-import {
-  filterOffers,
-  useAllOffers,
-  useCartStore,
-  useFilterStore,
-  useUserStore,
-  type FilterState,
-} from '../store'
+import { OffersMap } from '../components/features/OffersMap'
+import { FoodCategorySchema, type ListOffersParams, type Offer } from '../schemas/offer.schema'
+import { listOffers } from '../services/offers.service'
+import { useFilterStore, type FilterState } from '../store'
 
-/**
- * Route `/explorer` : la page Explorer — en-tête, recherche et filtres synchronisés
- * avec l’URL, grille des paniers et modale de détail / réservation.
- */
+/** Traduit l'état des filtres en query params de `GET /offers`. */
+function toParams(filters: FilterState): ListOffersParams {
+  return {
+    category: filters.category ?? undefined,
+    quartier: filters.quartier || undefined,
+    q: filters.query || undefined,
+    onlyFree: filters.onlyFree || undefined,
+    lat: filters.lat ?? undefined,
+    lng: filters.lng ?? undefined,
+    maxDistanceKm: filters.maxDistanceKm ?? undefined,
+    sortBy: filters.sortBy,
+    page: filters.page,
+    limit: filters.limit,
+  }
+}
+
+/** Route `/explorer` : catalogue backend, filtres et bascule liste / carte. */
 export function ExplorerPage() {
-  const offers = useAllOffers()
-  const query = useFilterStore((state) => state.query)
-  const categoryId = useFilterStore((state) => state.categoryId)
-  const place = useFilterStore((state) => state.place)
-  const sort = useFilterStore((state) => state.sort)
-  const resetFilters = useFilterStore((state) => state.resetFilters)
-  const reservedQuantities = useCartStore((state) => state.reservedQuantities)
-  const favorites = useUserStore((state) => state.favorites)
-  const toggleFavorite = useUserStore((state) => state.toggleFavorite)
-  const [searchParams, setSearchParams] = useSearchParams()
+  const filters = useFilterStore()
+  const [searchParams] = useSearchParams()
+  const [offers, setOffers] = useState<Offer[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [view, setView] = useState<'list' | 'map'>('list')
 
-  useFilterUrlSync()
-
-  const filters = useMemo<FilterState>(
-    () => ({ query, categoryId, place, sort }),
-    [query, categoryId, place, sort],
-  )
-  const availableOffers = useMemo(
-    () => offers.filter((offer) => offer.status === 'Active'),
-    [offers],
-  )
-  const visibleOffers = useMemo(
-    () => filterOffers(availableOffers, merchants, filters),
-    [availableOffers, filters],
-  )
-  // La modale suit l’URL (`?offer=<id>`) : lien profond depuis les favoris,
-  // historique du navigateur et partage d’adresse restent cohérents.
-  const selectedOffer = useMemo(() => offerFromParams(searchParams, offers), [offers, searchParams])
-
-  const openOffer = (offer: Offer): void =>
-    setSearchParams((previous) => {
-      const next = new URLSearchParams(previous)
-      next.set('offer', String(offer.id))
-      return next
+  // Lien profond depuis l'accueil (`?q=`) ou une catégorie (`?category=`).
+  useEffect(() => {
+    const query = searchParams.get('q')
+    const category = FoodCategorySchema.safeParse(searchParams.get('category'))
+    if (query === null && !category.success) return
+    useFilterStore.getState().setFilters({
+      ...(query !== null ? { query } : {}),
+      ...(category.success ? { category: category.data } : {}),
     })
-  const closeOffer = (): void =>
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        next.delete('offer')
-        return next
-      },
-      { replace: true },
-    )
+  }, [searchParams])
+
+  useEffect(() => {
+    let active = true
+    listOffers(toParams(filters))
+      .then((data) => {
+        if (!active) return
+        setError(null)
+        setOffers(data)
+      })
+      .catch((cause: unknown) => {
+        if (!active) return
+        setError(
+          cause instanceof Error ? cause.message : 'Impossible de charger le catalogue.',
+        )
+      })
+    return () => {
+      active = false
+    }
+  }, [filters])
+
+  const params = useMemo(() => toParams(filters), [filters])
+  const loading = offers === null
+  const list = offers ?? []
 
   return (
     <section className="px-pad pb-16 pt-10">
@@ -80,32 +80,87 @@ export function ExplorerPage() {
         <ExplorerFilters />
       </div>
 
-      <div className="mt-8">
-        <OfferGrid
-          offers={visibleOffers}
-          reservedQuantities={reservedQuantities}
-          favorites={favorites}
-          onToggleFavorite={toggleFavorite}
-          onSelect={openOffer}
-          onResetFilters={resetFilters}
-        />
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-ink-2" aria-live="polite">
+          {loading ? 'Chargement…' : `${list.length} offre${list.length > 1 ? 's' : ''}`}
+        </p>
+        <div role="group" aria-label="Affichage" className="flex gap-2">
+          <ViewButton active={view === 'list'} onClick={() => setView('list')}>
+            Liste
+          </ViewButton>
+          <ViewButton active={view === 'map'} onClick={() => setView('map')}>
+            Carte
+          </ViewButton>
+        </div>
       </div>
 
-      {selectedOffer !== null && (
-        <OfferDetailModal
-          key={selectedOffer.id}
-          offer={selectedOffer}
-          onClose={closeOffer}
-        />
+      {error !== null && (
+        <p role="alert" className="mt-6 font-semibold text-warn">
+          {error}
+        </p>
       )}
+
+      {view === 'map' ? (
+        <div className="mt-6">
+          <OffersMap offers={list} />
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((offer) => (
+            <BasketCard key={offer.id} offer={offer} />
+          ))}
+        </div>
+      )}
+
+      {!loading && list.length === 0 && error === null && (
+        <p className="mt-6 max-w-[46ch] text-ink-2">
+          Rien ne correspond à cette recherche. Essayez un autre mot, un autre quartier, ou
+          retirez un filtre.
+        </p>
+      )}
+
+      <div className="mt-10 flex gap-3">
+        {(params.page ?? 1) > 1 && (
+          <button
+            type="button"
+            onClick={() => filters.setFilters({ page: (params.page ?? 1) - 1 })}
+            className="cursor-pointer rounded-full border-0 bg-transparent px-6 py-3 font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--color-ink)] hover:bg-ink hover:text-paper"
+          >
+            Précédent
+          </button>
+        )}
+        {list.length === params.limit && (
+          <button
+            type="button"
+            onClick={() => filters.setFilters({ page: (params.page ?? 1) + 1 })}
+            className="cursor-pointer rounded-full border-0 bg-ink px-6 py-3 font-semibold text-paper"
+          >
+            Page suivante
+          </button>
+        )}
+      </div>
     </section>
   )
 }
 
-/** Offre ciblée par le lien profond `?offer=<id>` (inconnu ou absent → `null`). */
-function offerFromParams(params: URLSearchParams, offers: readonly Offer[]): Offer | null {
-  const raw = params.get('offer')
-  if (raw === null) return null
-  const parsed = OfferIdSchema.safeParse(Number(raw))
-  return parsed.success ? (offers.find((offer) => offer.id === parsed.data) ?? null) : null
+interface ViewButtonProps {
+  active: boolean
+  onClick: () => void
+  children: string
+}
+
+/** Bascule Liste / Carte, utilisable au pouce comme à la souris. */
+function ViewButton({ active, onClick, children }: ViewButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`cursor-pointer rounded-full border-0 px-4 py-2 text-sm font-medium ${
+        active ? 'bg-ink text-paper' : 'bg-paper-2 text-ink'
+      }`}
+    >
+      {children}
+    </button>
+  )
 }
