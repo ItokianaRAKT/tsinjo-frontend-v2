@@ -149,7 +149,7 @@
   .figma-page .profile-avatar { width: 44px; height: 44px; flex-basis: 44px; }
   .figma-page .hero { grid-template-columns: 1fr; padding-bottom: 22px; }
   .figma-page .hero-copy { padding: 35px 0 24px; }
-  .figma-page .hero-title { font-size: clamp(48px, 16vw, 66px); }
+  .figma-page .hero-title { font-size: clamp(2rem, 9vw, 4rem); line-height: 1.05; }
   .figma-page .hero-visual { height: 345px; padding: 0; }
   .figma-page .section-heading { align-items: flex-start; flex-direction: column; }
   .figma-page .all-link { margin-left: 0; }
@@ -162,8 +162,10 @@
   .figma-page .steps { grid-template-columns: 1fr 1fr; padding-inline: 0; }
   .figma-page .step-arrow { display: none; }
   .figma-page .reviews { grid-template-columns: 1fr; }
-  .figma-page .review-card { min-height: 120px; }
+  .figma-page .review-card { min-height: 160px; }
   .figma-page .download-card { min-height: 220px; }
+  .figma-page .download-card > div:first-child { padding-right: 70px; }
+  .figma-page .phone { width: 84px; height: 140px; right: 6px; bottom: -14px; }
   .figma-page .footer-wave { grid-template-columns: 1fr 1fr; }
   .figma-page .legal { flex-direction: column; gap: 12px; padding-bottom: 20px; }
   .figma-page .catalog-intro { padding-block: 38px; }
@@ -199,6 +201,7 @@
   .figma-page .mission-benefits { grid-template-columns: 1fr; }
   .figma-page .mission-benefits > div { border-left: 0; border-top: 1px solid #bb8e9d; }
   .figma-page .download-card { padding-left: 20px; }
+  .figma-page .download-card > div:first-child { padding-right: 0; }
   .figma-page .phone { right: -20px; opacity: .65; }
   .figma-page .catalog-controls { gap: 15px; }
   .figma-page .search-field { min-width: 0; }

@@ -244,16 +244,18 @@ export function HomePage() {
           </div>
           <aside className="download-card">
             <div>
-              <h3>
-                Rejoignez la communauté
-                <br />
-                Tsinjo !
-              </h3>
-              <p>
-                Ensemble, réduisons le gaspillage
-                <br />
-                alimentaire en Inde.
-              </p>
+              <div className="download-copy">
+                <h3>
+                  Rejoignez la communauté
+                  <br />
+                  Tsinjo !
+                </h3>
+                <p>
+                  Ensemble, réduisons le gaspillage
+                  <br />
+                  alimentaire en Inde.
+                </p>
+              </div>
               <ArrowButton>Télécharger l’app</ArrowButton>
             </div>
             <div className="phone">
