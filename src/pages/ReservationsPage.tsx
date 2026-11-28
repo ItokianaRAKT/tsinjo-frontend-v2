@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import {
+  CoralBurst,
+  LeafMark,
+  MakeFooter,
+  MakeHeader,
+} from '../components/figma/MakeUI'
 import { ReservationCard } from '../components/features/ReservationCard'
 import { ReviewForm } from '../components/features/ReviewForm'
 import type { Reservation } from '../schemas/reservation.schema'
@@ -13,138 +19,205 @@ import { useAuthStore } from '../store/useAuthStore'
 
 type Tab = 'buyer' | 'creator'
 
-const TAB_LABEL: Record<Tab, string> = {
-  buyer: 'Mes réservations (Acheteur)',
-  creator: 'Réservations reçues (Vendeur)',
+function messageOf(cause: unknown, fallback: string): string {
+  return cause instanceof Error ? cause.message : fallback
 }
-const TAB_CLASS =
-  'cursor-pointer rounded-full border-0 px-4 py-2 text-sm font-semibold shadow-[inset_0_0_0_1.5px_var(--color-line)]'
 
-/** Route `/reservations` : suivi API des deux côtés de la double validation. */
+/** Route `/reservations` : les deux listes du Make, alimentées par `GET /reservations/me`. */
 export function ReservationsPage() {
   const user = useAuthStore((state) => state.user)
   const [tab, setTab] = useState<Tab>('buyer')
-  const [reservations, setReservations] = useState<Reservation[] | null>(null)
+  const [buyer, setBuyer] = useState<Reservation[] | null>(null)
+  const [creator, setCreator] = useState<Reservation[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [reviewed, setReviewed] = useState<ReadonlySet<string>>(new Set())
 
-  const fetchReservations = useCallback(() => getMyReservations({ role: tab }), [tab])
-
-  const load = async (): Promise<void> => {
-    try {
-      setReservations(await fetchReservations())
-      setError(null)
-    } catch (cause: unknown) {
-      setError(cause instanceof Error ? cause.message : 'Réservations indisponibles.')
+  const fetchAll = useCallback(async (): Promise<{
+    buyer: Reservation[] | null
+    creator: Reservation[] | null
+    error: string | null
+  }> => {
+    const [buyerResult, creatorResult] = await Promise.allSettled([
+      getMyReservations({ role: 'buyer' }),
+      getMyReservations({ role: 'creator' }),
+    ])
+    const failure = [buyerResult, creatorResult].find((result) => result.status === 'rejected')
+    return {
+      buyer: buyerResult.status === 'fulfilled' ? buyerResult.value : null,
+      creator: creatorResult.status === 'fulfilled' ? creatorResult.value : null,
+      error:
+        failure?.status === 'rejected'
+          ? messageOf(failure.reason, 'Réservations indisponibles.')
+          : null,
     }
-  }
+  }, [])
 
   useEffect(() => {
     if (user === null) return
     let active = true
-    fetchReservations()
-      .then((list) => {
-        if (active) {
-          setReservations(list)
-          setError(null)
-        }
-      })
-      .catch((cause: unknown) => {
-        if (active) setError(cause instanceof Error ? cause.message : 'Réservations indisponibles.')
-      })
+    fetchAll().then((result) => {
+      if (!active) return
+      setBuyer(result.buyer)
+      setCreator(result.creator)
+      setError(result.error)
+    })
     return () => {
       active = false
     }
-  }, [fetchReservations, user])
+  }, [fetchAll, user])
 
-  const act = async (
-    id: string,
-    action: (id: string) => Promise<unknown>,
-  ): Promise<void> => {
+  const act = async (id: string, action: (id: string) => Promise<unknown>): Promise<void> => {
     setActionError(null)
     try {
       await action(id)
-      await load()
+      const result = await fetchAll()
+      setBuyer(result.buyer)
+      setCreator(result.creator)
+      setError(result.error)
     } catch (cause: unknown) {
-      setActionError(cause instanceof Error ? cause.message : 'Action impossible.')
+      setActionError(messageOf(cause, 'Action impossible.'))
     }
   }
 
+  const scrollToSection = (id: string): void => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <section className="px-pad py-14">
-      <p className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-leaf">
-        Mon espace
-      </p>
-      <h1 className="mt-3 max-w-[18ch] text-[clamp(2.4rem,6vw,4.2rem)]">Mes réservations</h1>
-      <p className="mt-4 max-w-[52ch] text-ink-2">
-        Double validation de la récupération : chaque côté confirme indépendamment la remise du
-        panier.
-      </p>
+    <main id="top" className="reservations-page">
+      <MakeHeader className="catalog-header" />
 
-      {user === null ? (
-        <p className="mt-8">
-          <Link to="/login" className="font-semibold text-leaf underline">
-            Connectez-vous
-          </Link>{' '}
-          pour suivre vos réservations.
-        </p>
-      ) : (
-        <>
-          <div role="tablist" aria-label="Type de réservations" className="mt-8 flex flex-wrap gap-2">
-            {(['buyer', 'creator'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={tab === value}
-                onClick={() => setTab(value)}
-                className={`${TAB_CLASS} ${tab === value ? 'bg-ink text-paper' : 'bg-paper-2 text-ink'}`}
-              >
-                {TAB_LABEL[value]}
-              </button>
-            ))}
-          </div>
-
-          <p className="mt-6 text-ink-2" aria-live="polite">
-            {reservations === null ? 'Chargement…' : `${reservations.length} réservation(s)`}
+      <section className="reservations-hero frame">
+        <div className="reservations-hero-copy">
+          <Link className="back-link" to="/profile">
+            ← Mon compte
+          </Link>
+          <h1>
+            Mes
+            <br />
+            <span>réservations</span> <LeafMark />
+          </h1>
+          <p>
+            Retrouvez ici toutes vos réservations,
+            <br />
+            qu’elles soient en cours ou passées.
           </p>
-          {error !== null && (
-            <p role="alert" className="mt-3 font-semibold text-warn">
-              {error}
-            </p>
-          )}
-          {actionError !== null && (
-            <p role="alert" className="mt-3 font-semibold text-warn">
-              {actionError}
-            </p>
-          )}
+        </div>
+        <div className="reservations-hero-image">
+          <img
+            src="/assets/reservations-hero.jpg"
+            alt="Produits locaux sur un étal de marché"
+          />
+          <span>
+            Ensemble,
+            <br />
+            luttons contre
+            <br />
+            le gaspillage !
+          </span>
+          <CoralBurst />
+        </div>
+      </section>
 
-          <div className="mt-4 grid gap-4">
-            {(reservations ?? []).map((reservation) => (
-              <ReservationCard
-                key={reservation.id}
-                reservation={reservation}
-                role={tab}
-                onConfirm={(id) => act(id, confirmPickup)}
-                onCancel={(id) => act(id, tab === 'buyer' ? cancelByBuyer : cancelByCreator)}
-              >
-                {tab === 'buyer' &&
-                  reservation.status === 'COMPLETED' &&
-                  !reviewed.has(reservation.id) && (
-                    <ReviewForm
-                      reservationId={reservation.id}
-                      targetType="OFFER"
-                      onCreated={() =>
-                        setReviewed((current) => new Set(current).add(reservation.id))
-                      }
-                    />
-                  )}
-              </ReservationCard>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
+      <section className="reservations-content frame">
+        <div className="reservation-tabs">
+          <button
+            type="button"
+            className={tab === 'buyer' ? 'active' : ''}
+            onClick={() => {
+              setTab('buyer')
+              scrollToSection('buyer-reservations')
+            }}
+          >
+            ▣ Mes réservations (Acheteur)
+          </button>
+          <button
+            type="button"
+            className={tab === 'creator' ? 'active' : ''}
+            onClick={() => {
+              setTab('creator')
+              scrollToSection('seller-reservations')
+            }}
+          >
+            ▤ Réservations reçues (Vendeur)
+          </button>
+        </div>
+
+        {user === null ? (
+          <p>
+            <Link to="/login" className="font-semibold underline">
+              Connectez-vous
+            </Link>{' '}
+            pour suivre vos réservations.
+          </p>
+        ) : (
+          <>
+            {error !== null && (
+              <p role="alert" className="font-semibold text-warn">
+                {error}
+              </p>
+            )}
+            {actionError !== null && (
+              <p role="alert" className="font-semibold text-warn">
+                {actionError}
+              </p>
+            )}
+
+            <div className="reservation-group" id="buyer-reservations">
+              <div className="reservation-group-heading">
+                <h2>▣ Mes réservations (Acheteur)</h2>
+                <span>
+                  <i className="green" /> {buyer?.length ?? 0} réservations actives
+                </span>
+              </div>
+              <div className="reservation-list">
+                {(buyer ?? []).map((reservation) => (
+                  <ReservationCard
+                    key={reservation.id}
+                    reservation={reservation}
+                    role="buyer"
+                    onConfirm={(id) => act(id, confirmPickup)}
+                    onCancel={(id) => act(id, cancelByBuyer)}
+                  >
+                    {reservation.status === 'COMPLETED' && !reviewed.has(reservation.id) && (
+                      <ReviewForm
+                        reservationId={reservation.id}
+                        targetType="OFFER"
+                        onCreated={() =>
+                          setReviewed((current) => new Set(current).add(reservation.id))
+                        }
+                      />
+                    )}
+                  </ReservationCard>
+                ))}
+              </div>
+            </div>
+
+            <div className="reservation-group" id="seller-reservations">
+              <div className="reservation-group-heading">
+                <h2>▤ Réservations reçues (Vendeur)</h2>
+                <span>
+                  <i /> {creator?.length ?? 0} nouvelles réservations
+                </span>
+              </div>
+              <div className="reservation-list">
+                {(creator ?? []).map((reservation) => (
+                  <ReservationCard
+                    key={reservation.id}
+                    reservation={reservation}
+                    role="creator"
+                    onConfirm={(id) => act(id, confirmPickup)}
+                    onCancel={(id) => act(id, cancelByCreator)}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+
+      <MakeFooter />
+    </main>
   )
 }
