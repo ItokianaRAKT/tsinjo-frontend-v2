@@ -37,6 +37,7 @@ try {
     (await page.locator('.catalog-grid, .empty-state').count()) > 0,
     'grille ou état vide du catalogue',
   )
+  expect((await page.locator('.pagination').count()) === 0, 'pagination masquée sans page suivante')
 
   await page.getByRole('link', { name: 'Réservation' }).click()
   await page.getByRole('heading', { name: /Mes réservations/ }).waitFor()

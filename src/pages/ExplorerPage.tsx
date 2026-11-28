@@ -73,7 +73,10 @@ export function ExplorerPage() {
   }, [filters])
 
   const loading = offers === null && error === null
-  const list = offers ?? []
+  const all = offers ?? []
+  const hasNext = all.length > filters.limit
+  const list = all.slice(0, filters.limit)
+  const lastPage = filters.page + (hasNext ? 1 : 0)
 
   const applySearch = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
@@ -242,33 +245,37 @@ export function ExplorerPage() {
           </div>
         )}
 
-        <nav className="pagination" aria-label="Pagination">
-          <button
-            type="button"
-            aria-label="Page précédente"
-            disabled={filters.page <= 1}
-            onClick={() => filters.setFilters({ page: filters.page - 1 })}
-          >
-            ‹
-          </button>
-          {[1, 2, 3].map((page) => (
+        {(hasNext || filters.page > 1) && (
+          <nav className="pagination" aria-label="Pagination">
             <button
               type="button"
-              key={page}
-              className={filters.page === page ? 'active' : ''}
-              onClick={() => filters.setFilters({ page })}
+              aria-label="Page précédente"
+              disabled={filters.page <= 1}
+              onClick={() => filters.setFilters({ page: filters.page - 1 })}
             >
-              {page}
+              ‹
             </button>
-          ))}
-          <button
-            type="button"
-            aria-label="Page suivante"
-            onClick={() => filters.setFilters({ page: filters.page + 1 })}
-          >
-            ›
-          </button>
-        </nav>
+            {Array.from({ length: lastPage }, (_, index) => index + 1).map((page) => (
+              <button
+                type="button"
+                key={page}
+                className={filters.page === page ? 'active' : ''}
+                aria-current={filters.page === page ? 'page' : undefined}
+                onClick={() => filters.setFilters({ page })}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-label="Page suivante"
+              disabled={!hasNext}
+              onClick={() => filters.setFilters({ page: filters.page + 1 })}
+            >
+              ›
+            </button>
+          </nav>
+        )}
       </section>
     </div>
   )
