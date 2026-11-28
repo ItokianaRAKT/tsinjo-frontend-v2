@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { MainLayout } from './components/layout/MainLayout'
 import { BasketDetailPage } from './pages/BasketDetailPage'
 import { ExplorerPage } from './pages/ExplorerPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { MerchantDashboardPage } from './pages/MerchantDashboardPage'
@@ -29,6 +30,7 @@ function App() {
           <Route path="/merchants/:id" element={<MerchantPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/verify-phone" element={<VerifyPhonePage />} />
           <Route path="*" element={<NotFoundPage />} />

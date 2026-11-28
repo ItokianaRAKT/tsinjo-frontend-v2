@@ -69,6 +69,7 @@ try {
   // Écrans secondaires : même canvas, même en-tête, mêmes tokens.
   const secondary = [
     ['/login', '.auth-card'],
+    ['/forgot-password', '.auth-card'],
     ['/register', '.auth-card'],
     ['/verify-phone', '.auth-card'],
     ['/profile', '.page-head'],

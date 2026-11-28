@@ -84,6 +84,9 @@ export function LoginPage() {
           onChange={setPassword}
         />
 
+        <Link to="/forgot-password" className="justify-self-start text-[13px] font-semibold text-leaf">
+          Mot de passe oublié ?
+        </Link>
         <button type="submit" className="button" disabled={pending}>
           {pending ? 'Connexion…' : 'Se connecter'}
         </button>
