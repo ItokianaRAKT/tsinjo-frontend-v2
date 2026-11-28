@@ -124,7 +124,8 @@
 .figma-page .mission-benefits > div { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 130px; padding: 0 10px; border-left: 1px solid #bb8e9d; }
 .figma-page .mission-benefits b { color: var(--coral); font-size: 49px; line-height: 1; font-weight: 400; }
 .figma-page .mission-benefits div:first-child b { color: var(--lime); }
-.figma-page .mission-benefits span { font-size: 11px; font-weight: 700; margin-top: 14px; }
+.figma-page .mission-benefits > div > span { font-size: 11px; font-weight: 700; margin-top: 14px; }
+.figma-page .mission-benefits b .papicon { width: 44px; height: 44px; font-size: 44px; }
 .figma-page .how { padding-top: 48px; min-height: 325px; }
 .figma-page .how-heading p { font-size: 14px; margin-top: 5px; }
 .figma-page .steps { display: grid; grid-template-columns: repeat(4,1fr); margin-top: 8px; padding-inline: 130px; }

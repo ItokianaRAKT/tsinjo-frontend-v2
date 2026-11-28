@@ -60,7 +60,7 @@ export function HomePage() {
             <br />
             gaspillage,
             <br />
-            plus de partage
+            <strong>plus de partage</strong>
           </p>
           <p className="hero-subtitle">
             Des produits encore délicieux, à prix doux.
