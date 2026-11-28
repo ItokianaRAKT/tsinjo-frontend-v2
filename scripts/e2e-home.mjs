@@ -22,6 +22,10 @@ try {
     'hero Make',
   )
   expect((await page.locator('.hero .photo-placeholder.hero-photo').count()) === 1, 'hero Make')
+  const heroImage = await page
+    .locator('.hero-photo')
+    .evaluate((el) => getComputedStyle(el).backgroundImage)
+  expect(heroImage.includes('images.unsplash.com/photo-'), 'photo réelle dans le hero')
   expect((await page.getByRole('heading', { name: /À sauver aujourd’hui/ }).count()) === 1, 'offres')
   expect((await page.locator('.mission-benefits > div').count()) === 3, 'bénéfices mission')
   expect((await page.locator('.step').count()) === 4, 'quatre étapes')

@@ -25,13 +25,6 @@
 .figma-page .catalog-card { min-width: 0; overflow: hidden; border-radius: 17px; background: rgba(255,255,255,.48); box-shadow: 0 7px 17px rgba(88,17,47,.08); }
 .figma-page .catalog-photo { height: 270px; overflow: hidden; position: relative; }
 .figma-page .catalog-photo .photo-placeholder { border-radius: 0; }
-.figma-page .catalog-photo .bread, .figma-page .catalog-photo .croissants { background-image: linear-gradient(145deg, #8b4d22, #e7a04b 42%, #f1cc80 68%, #5e3019); }
-.figma-page .catalog-photo .apples, .figma-page .catalog-photo .tomatoes { background-image: radial-gradient(circle at 31% 52%, #c5262e 0 12%, transparent 13%), radial-gradient(circle at 66% 43%, #e04337 0 14%, transparent 15%), linear-gradient(145deg, #8d9e37, #6e2c25); }
-.figma-page .catalog-photo .meal, .figma-page .catalog-photo .basket { background-image: radial-gradient(ellipse at center, #e8c68f 0 30%, #a2522d 31% 37%, transparent 38%), linear-gradient(145deg, #a8783f, #647c34); }
-.figma-page .catalog-photo .granola, .figma-page .catalog-photo .canned { background-image: linear-gradient(90deg, transparent 34%, rgba(255,244,213,.8) 35% 65%, transparent 66%), linear-gradient(145deg, #84612d, #d1a75c); }
-.figma-page .catalog-photo .yogurt, .figma-page .catalog-photo .cheese { background-image: radial-gradient(ellipse at 50% 65%, #fff8d6 0 30%, transparent 31%), linear-gradient(145deg, #cfae7a, #6a4b2d); }
-.figma-page .catalog-photo .juice { background-image: linear-gradient(90deg, #df9a26 15%, #f3cf4e 48%, #ed6d3c 76%); }
-.figma-page .catalog-photo .fish { background-image: linear-gradient(145deg, #487d8b, #d4c3a2 53%, #637b62); }
 .figma-page .favorite { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; color: var(--wine); background: #fff; font-size: 27px; line-height: 1; cursor: pointer; }
 .figma-page .catalog-card-info { min-height: 92px; display: flex; justify-content: space-between; gap: 14px; padding: 15px 18px; }
 .figma-page .catalog-card-info h2 { font-size: 18px; letter-spacing: -.3px; }
@@ -43,7 +36,7 @@
 .figma-page .pagination { display: flex; width: max-content; margin: 26px auto 0; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.75); box-shadow: 0 4px 13px rgba(88,17,47,.1); }
 .figma-page .pagination button { width: 38px; height: 38px; border: 0; border-radius: 50%; color: var(--wine); background: transparent; font-size: 20px; font-weight: 700; cursor: pointer; }
 .figma-page .pagination button.active { color: #fff; background: var(--wine); }
-.figma-page .reservations-page { min-height: 100vh; background: linear-gradient(180deg, #fff9f1, #fff4e8); }
+.figma-page .reservations-page { min-height: 100vh; background: var(--cream); }
 .figma-page .reservations-hero { min-height: 360px; display: grid; grid-template-columns: 44% 56%; align-items: stretch; }
 .figma-page .reservations-hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 35px 0 36px 10px; position: relative; z-index: 2; }
 .figma-page .reservations-hero-copy h1 { margin: 23px 0 17px; font: 700 62px/.82 'Playfair Display', serif; letter-spacing: -3px; }
@@ -68,10 +61,6 @@
 .figma-page .reservation-card { min-height: 214px; display: grid; grid-template-columns: 31% 1fr 25%; align-items: stretch; overflow: hidden; border: 1px solid #efd8c9; border-radius: 28px; background: rgba(255,255,255,.35); }
 .figma-page .reservation-photo { position: relative; min-height: 214px; overflow: hidden; border-radius: 25px; }
 .figma-page .reservation-photo .photo-placeholder { border-radius: 0; }
-.figma-page .reservation-photo .bread { background-image: linear-gradient(145deg, #8b4d22, #e7a04b 42%, #f1cc80 68%, #5e3019); }
-.figma-page .reservation-photo .meal { background-image: radial-gradient(ellipse at center, #e8c68f 0 30%, #a2522d 31% 37%, transparent 38%), linear-gradient(145deg, #a8783f, #647c34); }
-.figma-page .reservation-photo .tomatoes, .figma-page .reservation-photo .apples { background-image: radial-gradient(circle at 31% 52%, #c5262e 0 12%, transparent 13%), radial-gradient(circle at 66% 43%, #e04337 0 14%, transparent 15%), linear-gradient(145deg, #8d9e37, #6e2c25); }
-.figma-page .reservation-photo .yogurt { background-image: radial-gradient(ellipse at 50% 65%, #fff8d6 0 30%, transparent 31%), linear-gradient(145deg, #cfae7a, #6a4b2d); }
 .figma-page .reservation-status { position: absolute; left: 17px; top: 15px; z-index: 3; padding: 10px 17px; border-radius: 999px; background: #dbe85a; font-size: 11px; font-weight: 700; }
 .figma-page .reservation-status.new { color: #fff; background: var(--coral); }
 .figma-page .reservation-status.delivery { background: #e9efff; }
@@ -85,7 +74,7 @@
 .figma-page .reservation-action > span { color: #9c7180; font-size: 17px; text-decoration: line-through; margin: 2px 0 20px; }
 .figma-page .reservation-action button { width: 100%; min-height: 52px; border: 1.5px solid var(--wine); border-radius: 999px; color: var(--wine); background: transparent; font-weight: 700; cursor: pointer; }
 .figma-page .reservation-action button.filled { color: #fff; background: var(--wine); }
-.figma-page .merchant-page { min-height: 100vh; padding-bottom: 55px; background: linear-gradient(180deg, #fffaf3, #fff6eb); }
+.figma-page .merchant-page { min-height: 100vh; padding-bottom: 55px; background: var(--cream); }
 .figma-page .notification-button, .figma-page .profile-chevron { position: relative; border: 0; color: var(--wine); background: transparent; font-size: 31px; cursor: pointer; }
 .figma-page .notification-button i { position: absolute; width: 10px; height: 10px; right: 1px; top: 0; border-radius: 50%; background: var(--coral); }
 .figma-page .profile-chevron { font-size: 25px; }
@@ -124,7 +113,7 @@
 .figma-page textarea { width: 100%; min-height: 112px; resize: vertical; padding: 15px 17px; border: 1px solid #dfc3ba; border-radius: 17px; outline: 0; color: var(--wine); background: rgba(255,255,255,.16); font: 15px 'DM Sans', sans-serif; }
 .figma-page textarea:focus { border-color: var(--wine); }
 .figma-page .merchant-form-footer { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; margin-top: 4px; }
-.figma-page .merchant-form-footer p { min-height: 58px; display: flex; align-items: center; padding: 10px 23px; border-radius: 999px; background: linear-gradient(90deg, #e9ed83, #f2ed8b); font-size: 14px; font-weight: 600; }
+.figma-page .merchant-form-footer p { min-height: 58px; display: flex; align-items: center; padding: 10px 23px; border-radius: 999px; background: var(--lime); font-size: 14px; font-weight: 600; }
 .figma-page .publish-button { min-width: 280px; height: 60px; border: 0; border-radius: 999px; color: #fff; background: var(--wine); font-weight: 700; cursor: pointer; box-shadow: 0 8px 17px rgba(88,17,47,.15); }
 .figma-page .publish-button.published { color: var(--wine); background: var(--lime); }
 @media (max-width: 1050px) {

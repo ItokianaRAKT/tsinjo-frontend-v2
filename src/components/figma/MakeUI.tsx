@@ -55,13 +55,7 @@ export function CoralBurst() {
 
 export function PhotoPlaceholder({ label, variant = '' }: { label: string; variant?: string }) {
   return (
-    <div
-      className={`photo-placeholder ${variant}`}
-      role="img"
-      aria-label={`Emplacement photo : ${label}`}
-    >
-      <span className="placeholder-label">{label}</span>
-    </div>
+    <div className={`photo-placeholder ${variant}`} role="img" aria-label={label} />
   )
 }
 
