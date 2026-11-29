@@ -97,20 +97,22 @@ export function MakeHeader({ className = '' }: { className?: string }) {
   const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-active' : '')
   return (
     <>
-      <header className={`header frame ${className}`}>
-        <MakeLogo />
-        <nav aria-label="Navigation principale">
-          <NavLink to="/explorer" className={navClass}>
-            Explorer
-          </NavLink>
-          <NavLink to="/reservations" className={navClass}>
-            Réservation
-          </NavLink>
-          <NavLink to="/merchant" className={navClass}>
-            Mes produits
-          </NavLink>
-        </nav>
-        <ProfileAvatar />
+      <header className={`header ${className}`}>
+        <div className="header-inner">
+          <MakeLogo />
+          <nav aria-label="Navigation principale">
+            <NavLink to="/explorer" className={navClass}>
+              Explorer
+            </NavLink>
+            <NavLink to="/reservations" className={navClass}>
+              Réservation
+            </NavLink>
+            <NavLink to="/merchant" className={navClass}>
+              Mes produits
+            </NavLink>
+          </nav>
+          <ProfileAvatar />
+        </div>
       </header>
       <MobileTabBar />
     </>
