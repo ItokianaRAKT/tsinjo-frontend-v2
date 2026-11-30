@@ -1,0 +1,236 @@
+/* Catalog, reservations, merchant and responsive rules from Figma Make. */
+.figma-page .catalog-page { min-height: 100vh; background: var(--cream); }
+.figma-page .catalog-intro { display: grid; grid-template-columns: 1fr .7fr; align-items: center; gap: 36px; padding: 54px 14px 58px; }
+.figma-page .catalog-intro-photo { width: min(100%, 440px); height: auto; aspect-ratio: 1393 / 752; display: block; justify-self: end; object-fit: contain; }
+.figma-page .back-link { border: 0; background: transparent; color: var(--wine); font-weight: 600; padding: 0; cursor: pointer; }
+.figma-page .back-link:hover { color: var(--coral); }
+.figma-page .catalog-intro h1 { margin: 22px 0 14px; font: 700 72px/.95 'Playfair Display', serif; letter-spacing: -3.5px; }
+.figma-page .catalog-intro h1 .leaf-mark { transform: translateY(-8px); }
+.figma-page .catalog-intro p { font-size: 20px; line-height: 1.35; font-weight: 600; }
+.figma-page .catalog-controls { display: grid; grid-template-columns: minmax(340px, .9fr) 1.3fr; align-items: center; gap: 26px; padding-bottom: 28px; }
+.figma-page .search-field { height: 56px; display: flex; align-items: center; gap: 14px; padding-left: 20px; border: 1px solid #ebd2c4; border-radius: 999px; background: rgba(255,255,255,.55); box-shadow: 0 5px 14px rgba(88,17,47,.06); }
+.figma-page .search-field > span { font-size: 26px; line-height: 0; transform: rotate(-16deg); }
+.figma-page .search-field input { flex: 1; min-width: 0; border: 0; outline: 0; color: var(--wine); background: transparent; font-size: 14px; }
+.figma-page .search-field input::placeholder { color: #956a79; }
+.figma-page .search-field button { width: 48px; height: 48px; margin-right: 3px; border: 0; border-radius: 50%; color: #fff; background: var(--wine); font-size: 24px; cursor: pointer; }
+.figma-page .filter-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.figma-page .filter-buttons button, .figma-page .category-toggle { width: 100%; min-width: 0; height: 56px; padding: 0 15px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.figma-page .filter-buttons button:hover, .figma-page .category-toggle:hover { border-color: var(--wine); }
+.figma-page .filter-buttons button[aria-pressed='true'], .figma-page .category-toggle[aria-pressed='true'] { border-color: var(--wine); color: #fff; background: var(--wine); }
+.figma-page .category-filter { position: relative; min-width: 0; }
+.figma-page .category-menu { position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; width: max-content; min-width: 210px; max-height: 280px; overflow: auto; padding: 8px; border: 1px solid #d7b8b7; border-radius: 18px; background: var(--cream-2); box-shadow: 0 12px 26px rgba(88,17,47,.16); }
+.figma-page .category-menu button { width: 100%; height: 38px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; font-size: 12px; text-align: left; }
+.figma-page .category-menu button:hover, .figma-page .category-menu button.active { color: #fff; background: var(--wine); }
+.figma-page .catalog-content { padding-top: 12px; padding-bottom: 70px; }
+.figma-page .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 30px 26px; }
+.figma-page .catalog-card { min-width: 0; overflow: hidden; border-radius: 17px; background: rgba(255,255,255,.48); box-shadow: 0 7px 17px rgba(88,17,47,.08); }
+.figma-page .catalog-photo { height: 270px; overflow: hidden; position: relative; }
+.figma-page .catalog-photo .photo-placeholder { border-radius: 0; }
+.figma-page .favorite { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; color: var(--wine); background: #fff; font-size: 27px; line-height: 1; cursor: pointer; }
+.figma-page .catalog-card-info { min-height: 92px; display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 15px 18px; }
+.figma-page .catalog-card-detail { flex: 1 1 130px; min-width: 0; color: inherit; text-decoration: none; }
+.figma-page .catalog-card-info h2 { font-size: 18px; letter-spacing: -.3px; }
+.figma-page .catalog-card-info p { margin-top: 9px; font-size: 11px; font-weight: 600; }
+.figma-page .catalog-card-info .price strong { font-size: 18px; }
+.figma-page .map-link { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 7px 11px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.figma-page .map-link:hover { border-color: var(--wine); color: #fff; background: var(--wine); }
+.map-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(88,17,47,.48); }
+.map-dialog { width: min(1000px, 100%); max-height: min(86vh, 800px); display: grid; grid-template-rows: auto 1fr; gap: 14px; padding: 18px; border-radius: 28px 8px 28px 8px; background: var(--cream-2); box-shadow: 0 22px 60px rgba(0,0,0,.28); }
+.map-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.map-dialog h2 { font: 700 26px/1.1 'Playfair Display', serif; }
+.map-close { width: 40px; height: 40px; flex: none; border: 1px solid #d7b8b7; border-radius: 50%; color: var(--wine); background: #fff; font-size: 22px; cursor: pointer; }
+.map-dialog .leaflet-container { height: min(66vh, 640px); min-height: 0; border-radius: 18px 6px 18px 6px; }
+.figma-page .empty-state { min-height: 420px; border: 1px dashed #d7b8b7; border-radius: 22px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+.figma-page .empty-state > span { font-size: 55px; color: var(--coral); }
+.figma-page .empty-state p { margin-top: 10px; }
+.figma-page .pagination { display: flex; width: max-content; margin: 26px auto 0; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.75); box-shadow: 0 4px 13px rgba(88,17,47,.1); }
+.figma-page .pagination button { width: 38px; height: 38px; border: 0; border-radius: 50%; color: var(--wine); background: transparent; font-size: 20px; font-weight: 700; cursor: pointer; }
+.figma-page .pagination button.active { color: #fff; background: var(--wine); }
+.figma-page .reservations-page { min-height: 100vh; background: var(--cream); }
+.figma-page .reservations-hero { min-height: 360px; display: grid; grid-template-columns: 44% 56%; align-items: stretch; }
+.figma-page .reservations-hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 35px 0 36px 10px; position: relative; z-index: 2; }
+.figma-page .reservations-hero-copy h1 { margin: 23px 0 17px; font: 700 62px/.82 'Playfair Display', serif; letter-spacing: -3px; }
+.figma-page .reservations-hero-copy h1 span { color: var(--coral); }
+.figma-page .reservations-hero-copy h1 .leaf-mark { transform: translate(8px,-12px); }
+.figma-page .reservations-hero-copy p { font-size: 17px; line-height: 1.35; font-weight: 600; }
+.figma-page .reservations-hero-image { display: flex; align-items: center; justify-content: flex-end; margin-left: 16px; min-width: 0; }
+.figma-page .reservations-hero-image img { width: min(100%, 560px); height: auto; aspect-ratio: 1474 / 720; display: block; object-fit: contain; }
+.figma-page .reservations-content { padding-top: 28px; padding-bottom: 75px; }
+.figma-page .reservation-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 790px; margin-bottom: 34px; }
+.figma-page .reservation-tabs button { min-height: 58px; padding: 10px 24px; border: 1px solid #d7b8b7; border-radius: 999px; color: var(--wine); background: transparent; font-weight: 700; cursor: pointer; }
+.figma-page .reservation-tabs button.active { color: #fff; border-color: var(--wine); background: var(--wine); box-shadow: 0 5px 12px rgba(88,17,47,.15); }
+.figma-page .reservation-group { scroll-margin-top: 20px; margin-top: 34px; }
+.figma-page .reservation-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+.figma-page .reservation-group-heading h2 { font-size: 31px; }
+.figma-page .reservation-group-heading > span { padding: 13px 20px; border-radius: 999px; background: #ffe4db; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.figma-page .reservation-group-heading i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: #e52e35; vertical-align: -1px; }
+.figma-page .reservation-group-heading i.green { background: #a9cd2e; }
+.figma-page .reservation-list { display: flex; flex-direction: column; gap: 16px; }
+.figma-page .reservation-card { min-height: 214px; display: grid; grid-template-columns: 31% 1fr 25%; align-items: stretch; overflow: hidden; border: 1px solid #efd8c9; border-radius: 28px; background: rgba(255,255,255,.35); }
+.figma-page .reservation-photo { position: relative; min-height: 214px; overflow: hidden; border-radius: 25px; }
+.figma-page .reservation-photo .photo-placeholder { border-radius: 0; }
+.figma-page .reservation-status { position: absolute; left: 17px; top: 15px; z-index: 3; padding: 10px 17px; border-radius: 999px; background: #dbe85a; font-size: 11px; font-weight: 700; }
+.figma-page .reservation-status.new { color: #fff; background: var(--coral); }
+.figma-page .reservation-status.delivery { background: #e9efff; }
+.figma-page .reservation-details { display: flex; flex-direction: column; justify-content: center; gap: 9px; padding: 23px 32px; }
+.figma-page .reservation-details h3 { font: 700 22px 'Playfair Display', serif; }
+.figma-page .reservation-details .shop-name { color: #8b586c; font-size: 15px; margin-top: -5px; }
+.figma-page .reservation-details p:not(.shop-name) { font-size: 12px; font-weight: 600; }
+.figma-page .reservation-details p span { color: var(--coral); }
+.figma-page .reservation-action { margin-block: 27px; padding: 0 27px 0 44px; border-left: 1px solid #debdb9; display: flex; align-items: flex-start; justify-content: center; flex-direction: column; }
+.figma-page .reservation-action strong { font: 700 32px 'Playfair Display', serif; }
+.figma-page .reservation-action > span { color: #9c7180; font-size: 17px; text-decoration: line-through; margin: 2px 0 20px; }
+.figma-page .reservation-action button { width: 100%; min-height: 52px; border: 1.5px solid var(--wine); border-radius: 999px; color: var(--wine); background: transparent; font-weight: 700; cursor: pointer; }
+.figma-page .reservation-action button.filled { color: #fff; background: var(--wine); }
+.figma-page .merchant-page { min-height: 100vh; padding-bottom: 55px; background: var(--cream); }
+.figma-page .notification-button, .figma-page .profile-chevron { position: relative; border: 0; color: var(--wine); background: transparent; font-size: 31px; cursor: pointer; }
+.figma-page .notification-button i { position: absolute; width: 10px; height: 10px; right: 1px; top: 0; border-radius: 50%; background: var(--coral); }
+.figma-page .profile-chevron { font-size: 25px; }
+.figma-page .merchant-hero { min-height: 245px; display: grid; grid-template-columns: 52% 48%; align-items: stretch; }
+.figma-page .merchant-hero-copy { display: flex; justify-content: center; flex-direction: column; padding-left: 12px; position: relative; z-index: 2; }
+.figma-page .merchant-hero-copy h1 { margin: 26px 0 10px; font: 700 62px/.92 'Playfair Display', serif; letter-spacing: -2.5px; white-space: nowrap; }
+.figma-page .merchant-hero-copy h1 span { color: var(--coral); font-style: italic; }
+.figma-page .merchant-hero-copy h1 .leaf-mark { transform: translate(6px,-7px); }
+.figma-page .merchant-hero-copy p { font-size: 20px; font-weight: 600; }
+.figma-page .merchant-hero-image { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.figma-page .merchant-hero-image img { width: min(100%, 520px); height: auto; aspect-ratio: 1393 / 752; display: block; object-fit: contain; }
+.figma-page .merchant-form { display: grid; grid-template-columns: 40% 60%; gap: 28px 40px; padding: 32px 28px 28px; border-radius: 30px; background: rgba(255,255,255,.32); box-shadow: 0 6px 28px rgba(88,17,47,.06); }
+.figma-page .merchant-left, .figma-page .merchant-fields { display: flex; flex-direction: column; gap: 22px; }
+.figma-page .photo-dropzone { min-height: 270px; display: flex; align-items: center; justify-content: center; flex-direction: column; overflow: hidden; border: 1.5px dashed #d7b8b7; border-radius: 17px; cursor: pointer; }
+.figma-page .photo-dropzone input { display: none; }
+.figma-page .photo-dropzone .upload-icon { position: relative; color: var(--wine); font-size: 66px; line-height: 1; }
+.figma-page .photo-dropzone .upload-icon b { position: absolute; right: -15px; bottom: -5px; font-size: 31px; }
+.figma-page .photo-dropzone strong { margin-top: 15px; font-size: 17px; }
+.figma-page .photo-dropzone small { margin-top: 7px; font-size: 12px; }
+.figma-page .photo-dropzone.has-photo img { width: 100%; height: 270px; object-fit: cover; }
+.figma-page .file-hint { margin: -9px 0 30px; text-align: center; font-size: 12px; font-weight: 600; }
+.figma-page .form-field { display: flex; flex-direction: column; gap: 7px; color: var(--wine); }
+.figma-page .form-field > span { font-size: 15px; font-weight: 700; }
+.figma-page .form-field > span b { color: var(--coral); }
+.figma-page .input-shell { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 17px; border: 1px solid #dfc3ba; border-radius: 17px; background: rgba(255,255,255,.16); }
+.figma-page .input-shell input, .figma-page .input-shell select { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--wine); background: transparent; font-size: 15px; }
+.figma-page .input-shell select { appearance: auto; }
+.figma-page .input-shell .papicon { flex: none; font-size: 18px; }
+.figma-page .input-shell:has([aria-invalid="true"]) { border-color: var(--coral); }
+.figma-page .price-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.figma-page .quantity-row { display: flex; align-items: center; gap: 20px; }
+.figma-page .quantity-control { min-width: 210px; height: 52px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #dfc3ba; border-radius: 17px; overflow: hidden; }
+.figma-page .quantity-control button { width: 52px; height: 52px; border: 0; color: var(--wine); background: transparent; font-size: 22px; cursor: pointer; }
+.figma-page .quantity-row .input-shell { width: 170px; }
+.figma-page textarea { width: 100%; min-height: 112px; resize: vertical; padding: 15px 17px; border: 1px solid #dfc3ba; border-radius: 17px; outline: 0; color: var(--wine); background: rgba(255,255,255,.16); font: 15px 'DM Sans', sans-serif; }
+.figma-page textarea:focus { border-color: var(--wine); }
+.figma-page .merchant-form-footer { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; margin-top: 4px; }
+.figma-page .merchant-form-footer p { min-height: 58px; display: flex; align-items: center; padding: 10px 23px; border-radius: 999px; background: var(--lime); font-size: 14px; font-weight: 600; }
+.figma-page .publish-button { min-width: 280px; height: 60px; border: 0; border-radius: 999px; color: #fff; background: var(--wine); font-weight: 700; cursor: pointer; box-shadow: 0 8px 17px rgba(88,17,47,.15); }
+.figma-page .publish-button.published { color: var(--wine); background: var(--lime); }
+@media (max-width: 1050px) {
+  .figma-page .frame { width: min(100% - 40px, 900px); }
+  .figma-page .header nav { gap: 25px; margin-right: 10px; }
+  .figma-page .hero { grid-template-columns: 1fr 1fr; }
+  .figma-page .hero-title { font-size: 56px; }
+  .figma-page .offer-grid { grid-template-columns: repeat(2,1fr); }
+  .figma-page .impact-card { min-height: 255px; }
+  .figma-page .mission { grid-template-columns: 1fr 1fr; }
+  .figma-page .mission-benefits { grid-column: 1 / -1; padding: 20px; }
+  .figma-page .steps { padding-inline: 10px; }
+  .figma-page .review-layout { grid-template-columns: 1fr; }
+  .figma-page .footer-wave { gap: 30px; }
+  .figma-page .catalog-controls { grid-template-columns: 1fr; }
+  .figma-page .catalog-grid { grid-template-columns: repeat(2,1fr); }
+  .figma-page .reservations-hero { grid-template-columns: 1fr 1fr; }
+  .figma-page .reservation-card { grid-template-columns: 34% 1fr; }
+  .figma-page .reservation-action { grid-column: 2; margin: 0 25px 25px; padding: 20px 0 0; border-left: 0; border-top: 1px solid #debdb9; flex-direction: row; align-items: center; gap: 18px; }
+  .figma-page .reservation-action > span { margin: 0 auto 0 -10px; }
+  .figma-page .reservation-action button { width: 190px; }
+  .figma-page .merchant-hero { grid-template-columns: 1fr 1fr; }
+  .figma-page .merchant-hero-copy h1 { font-size: 48px; }
+  .figma-page .merchant-form { grid-template-columns: 1fr; }
+  .figma-page .merchant-form-footer { grid-column: auto; }
+}
+@media (max-width: 760px) {
+  .figma-page { padding-bottom: 66px; }
+  .figma-page .mobile-tabbar { position: fixed; inset: auto 0 0; z-index: 900; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(88,17,47,.12); background: var(--cream); box-shadow: 0 -4px 14px rgba(88,17,47,.08); }
+  .figma-page .mobile-tab { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 3px; min-height: 52px; color: var(--wine); font-size: 10px; font-weight: 700; text-decoration: none; }
+  .figma-page .mobile-tab .papicon { width: 20px; height: 20px; font-size: 20px; }
+  .figma-page .mobile-tab--active { color: var(--coral); }
+  .figma-page .frame { width: min(100% - 28px, 560px); }
+  .figma-page .header { height: 56px; }
+  .figma-page .logo { font-size: 34px; }
+  .figma-page .header .logo { font-size: 28px; }
+  .figma-page .header .logo .leaf-mark { width: 24px; height: 22px; }
+  .figma-page .header .logo .leaf-mark i { width: 14px; top: 9px; }
+  .figma-page .header nav { display: none; }
+  .figma-page .header .button { padding-inline: 14px; min-height: 40px; font-size: 11px; }
+  .figma-page .profile-avatar { width: 38px; height: 38px; flex-basis: 38px; }
+  .figma-page .hero { grid-template-columns: 1fr; padding-bottom: 22px; }
+  .figma-page .hero-copy { padding: 35px 0 24px; }
+  .figma-page .hero-title { font-size: clamp(2rem, 9vw, 4rem); line-height: 1.05; }
+  .figma-page .hero-visual { height: auto; justify-content: center; padding: 0; }
+  .figma-page .hero-photo { width: 100%; margin: 0; }
+  .figma-page .section-heading { align-items: flex-start; flex-direction: column; }
+  .figma-page .all-link { margin-left: 0; }
+  .figma-page .offer-grid { grid-template-columns: 1fr; }
+  .figma-page .offer-photo { height: 240px; }
+  .figma-page .mission { grid-template-columns: 1fr; }
+  .figma-page .mission-photo { border-radius: 0 0 40% 0; }
+  .figma-page .mission-copy { padding: 34px 24px; }
+  .figma-page .mission-benefits { grid-column: auto; padding: 0 12px 30px; }
+  .figma-page .steps { grid-template-columns: 1fr 1fr; padding-inline: 0; }
+  .figma-page .step-arrow { display: none; }
+  .figma-page .reviews { grid-template-columns: 1fr; }
+  .figma-page .review-card { min-height: 160px; }
+  .figma-page .download-card { min-height: 220px; }
+  .figma-page .download-card > div:first-child { padding-right: 70px; }
+  .figma-page .phone { width: 84px; height: 140px; right: 6px; bottom: -14px; }
+  .figma-page .footer-wave { grid-template-columns: 1fr 1fr; }
+  .figma-page .legal { flex-direction: column; gap: 12px; padding-bottom: 20px; }
+  .figma-page .catalog-intro { grid-template-columns: 1fr; gap: 22px; padding-block: 38px; }
+  .figma-page .catalog-intro-photo { width: min(100%, 520px); height: auto; justify-self: center; }
+  .figma-page .catalog-intro h1 { font-size: 58px; }
+  .figma-page .catalog-intro p { font-size: 16px; }
+  .figma-page .filter-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+  .figma-page .catalog-grid { grid-template-columns: 1fr; }
+  .figma-page .catalog-photo { height: 260px; }
+  .figma-page .reservations-hero { grid-template-columns: 1fr; }
+  .figma-page .reservations-hero-copy { padding-bottom: 25px; }
+  .figma-page .reservations-hero-copy h1 { font-size: 54px; }
+  .figma-page .reservations-hero-image { height: auto; justify-content: center; margin: 0; }
+  .figma-page .reservation-tabs { grid-template-columns: 1fr; }
+  .figma-page .reservation-group-heading { align-items: flex-start; flex-direction: column; }
+  .figma-page .reservation-group-heading h2 { font-size: 26px; }
+  .figma-page .reservation-card { grid-template-columns: 1fr; }
+  .figma-page .reservation-photo { min-height: 250px; border-radius: 25px 25px 0 0; }
+  .figma-page .reservation-details { padding: 22px; }
+  .figma-page .reservation-action { grid-column: auto; margin: 0 22px 22px; padding-top: 18px; }
+  .figma-page .merchant-hero { grid-template-columns: 1fr; }
+  .figma-page .merchant-hero-copy { padding: 35px 0; }
+  .figma-page .merchant-hero-copy h1 { font-size: 47px; white-space: normal; }
+  .figma-page .merchant-hero-image { height: auto; justify-content: center; }
+  .figma-page .merchant-form { width: min(100% - 20px, 560px); padding: 22px 16px; gap: 25px; }
+  .figma-page .merchant-form-footer { grid-template-columns: 1fr; }
+  .figma-page .publish-button { width: 100%; min-width: 0; }
+}
+@media (max-width: 440px) {
+  .figma-page h2 { font-size: 31px; }
+  .figma-page .hero-actions { align-items: stretch; flex-direction: column; width: 100%; }
+  .figma-page .steps, .figma-page .footer-wave { grid-template-columns: 1fr; }
+  .figma-page .mission-benefits { grid-template-columns: 1fr; }
+  .figma-page .mission-benefits > div { border-left: 0; border-top: 1px solid #bb8e9d; }
+  .figma-page .download-card { padding-left: 20px; }
+  .figma-page .download-card > div:first-child { padding-right: 0; }
+  .figma-page .phone { right: -20px; opacity: .65; }
+  .figma-page .catalog-controls { gap: 15px; }
+  .figma-page .search-field { min-width: 0; }
+  .figma-page .filter-buttons { grid-template-columns: 1fr; }
+  .figma-page .category-list { grid-template-columns: 1fr; }
+  .figma-page .reservations-hero-copy h1 { font-size: 46px; }
+  .figma-page .reservation-action { flex-wrap: wrap; }
+  .figma-page .reservation-action > span { margin-right: auto; }
+  .figma-page .reservation-action button { width: 100%; }
+  .figma-page .price-fields { grid-template-columns: 1fr; }
+  .figma-page .quantity-row { align-items: stretch; flex-direction: column; }
+  .figma-page .quantity-control, .figma-page .quantity-row .input-shell { width: 100%; }
+  .figma-page .merchant-form-footer p { border-radius: 22px; }
+}
+.figma-page .publish-status { margin-top: 14px; color: #4c6512; font-size: 13px; font-weight: 700; }
+.figma-page .publish-error { margin-top: 10px; color: var(--coral); font-size: 13px; font-weight: 700; }

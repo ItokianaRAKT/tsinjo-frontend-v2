@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './styles/make-base.css'
+import './styles/make-pages.css'
 import App from './App.tsx'
 import { ApiError } from './lib/apiError'
 import { useAuthStore } from './store/useAuthStore'

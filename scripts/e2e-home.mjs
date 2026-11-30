@@ -1,11 +1,6 @@
 /**
- * E2E routage accueil / catalogue dans Chrome headless :
- *  1. `/` affiche la page d’accueil (hero, catégories, impact) et non le catalogue ;
- *  2. la recherche du hero et « Voir toutes les offres » ouvrent `/explorer` ;
- *  3. `/explorer` affiche le catalogue (en-tête Explorer + offres) et le
- *     lien « Explorer » de la Navbar pointe bien vers `/explorer`.
- *
- * Usage : npm run build && npm run preview, puis `node scripts/e2e-home.mjs`.
+ * E2E des quatre écrans Figma Make (Chrome headless) :
+ *  npm run build && npm run preview, puis node scripts/e2e-home.mjs
  */
 import { chromium } from 'playwright-core'
 
@@ -15,86 +10,117 @@ function expect(condition, message) {
   if (!condition) throw new Error(`Échec : ${message}`)
 }
 
-async function readText(locator) {
-  return (await locator.textContent()) ?? ''
-}
-
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 
 try {
-  // 1. `/` = accueil, pas le catalogue.
   await page.goto(`${BASE_URL}/`)
-  await page.getByRole('heading', { name: 'Moins de gaspillage. Plus de partage.' }).waitFor()
+  await page.locator('.hero-title').waitFor()
   expect(
-    (await page.getByRole('heading', { name: 'Ce qui se partage près de vous' }).count()) === 0,
-    'le hero Explorer ne s’affiche pas sur `/`',
+    (await page.locator('.hero-title').innerText()).replace(/\s+/g, ' ') ===
+      'moins de gaspillage, plus de partage',
+    'hero Make',
+  )
+  expect((await page.locator('.hero .photo-placeholder.hero-photo').count()) === 1, 'hero Make')
+  const heroImage = await page.locator('.hero-photo').getAttribute('src')
+  expect(heroImage.includes('home_hero-'), 'photo locale dans le hero')
+  expect((await page.getByRole('heading', { name: /À sauver aujourd’hui/ }).count()) === 1, 'offres')
+  expect((await page.locator('.mission-benefits > div').count()) === 3, 'bénéfices mission')
+  expect((await page.locator('.step').count()) === 4, 'quatre étapes')
+  const mask = await page.locator('.papicon').first().evaluate((el) => getComputedStyle(el).maskImage)
+  expect(mask.includes('cdn.jsdelivr.net/gh/PapillonApp/Papicons'), 'icônes Papicons via CDN')
+
+  await page.getByRole('button', { name: /Découvrir les offres/ }).click()
+  await page.getByRole('heading', { name: /Découvrir/ }).waitFor()
+  expect(new URL(page.url()).pathname === '/explorer', 'bouton hero -> catalogue')
+  expect((await page.locator('.category-list').count()) === 0, 'catégories hors grille')
+  await page.getByRole('button', { name: /Toutes catégories/ }).click()
+  expect((await page.locator('.category-menu [role="menuitem"]').count()) === 11, 'catégories dans le filtre')
+  expect((await page.locator('.search-field').count()) === 1, 'champ de recherche Make')
+  expect(
+    (await page.locator('.catalog-intro-photo').getAttribute('src')).includes('exploration_page-'),
+    'photo locale découverte',
   )
   expect(
-    (await page.getByRole('heading', { name: 'Trois gestes, un panier sauvé.' }).count()) === 1,
-    'section « Comment ça marche » présente sur `/`',
+    (await page.locator('.catalog-grid, .empty-state').count()) > 0,
+    'grille ou état vide du catalogue',
   )
+  expect((await page.locator('.pagination').count()) === 0, 'pagination masquée sans page suivante')
+  expect((await page.getByText('À sauver', { exact: false }).count()) === 0, 'badge sans réduction retiré')
+
+  await page.getByRole('link', { name: 'Réservation' }).click()
+  await page.getByRole('heading', { name: /Mes réservations/ }).waitFor()
+  expect((await page.locator('.reservation-tabs button').count()) === 2, 'onglets Make')
+  expect((await page.locator('.reservations-hero img').count()) === 1, 'visuel réservations')
   expect(
-    (await page.getByRole('heading', { name: 'Ce que nous avons déjà sauvé' }).count()) === 1,
-    'section d’impact présente sur `/`',
-  )
-  expect(
-    (await page.locator('a[href^="/explorer?cat="]').count()) > 0,
-    'liens de catégories vers /explorer rendus',
+    (await page.locator('.reservations-hero img').getAttribute('src')).includes('reservation_page-'),
+    'photo locale réservations',
   )
 
-  // 2. Recherche du hero -> `/explorer?q=`.
-  await page.getByLabel('Rechercher un produit').fill('pain')
-  await page.getByRole('button', { name: 'Lancer la recherche' }).click()
-  await page.getByRole('heading', { name: 'Ce qui se partage près de vous' }).waitFor()
-  expect(new URL(page.url()).pathname === '/explorer', 'la recherche ouvre /explorer')
-  expect(new URL(page.url()).searchParams.get('q') === 'pain', 'paramètre q conservé')
-
-  // 3. `/explorer` = catalogue : en-tête, filtres et offres.
-  await page.goto(`${BASE_URL}/explorer`)
-  await page.getByRole('heading', { name: 'Ce qui se partage près de vous' }).waitFor()
+  await page.getByRole('link', { name: 'Mes produits' }).click()
+  await page.getByRole('heading', { name: /Mes produits/ }).waitFor()
   expect(
-    (await page.getByRole('heading', { name: 'Moins de gaspillage. Plus de partage.' }).count()) === 0,
-    'le hero d’accueil ne s’affiche pas sur `/explorer`',
+    (await page.locator('.merchant-hero-image img').getAttribute('src')).includes('mes_produits-'),
+    'photo locale mes produits',
   )
-  expect((await page.locator('article').count()) > 0, 'des cartes d’offres sur /explorer')
   expect(
-    (await page.getByRole('button', { name: 'Tout' }).count()) === 1,
-    'chips de catégories affichés',
+    (await page.locator('.merchant-page section.frame a[href="/login"]').count()) === 1,
+    'accès protégé',
   )
-
-  // Prix initial facultatif : ni badge « −% » ni prix barré sans prix initial.
-  const plain = page.locator('article').filter({ hasText: 'Brèdes mafana' })
-  expect((await plain.locator('s').count()) === 0, 'Brèdes mafana : aucun prix barré')
+  expect((await page.locator('footer').count()) === 1, 'pied de page sur /merchant')
   expect(
-    !(await readText(plain)).includes('%'),
-    'Brèdes mafana : aucun badge de réduction',
+    (await page.locator('.header').evaluate((el) => getComputedStyle(el).height)) === '58px',
+    'header compact',
   )
-  const discounted = page.locator('article').filter({ hasText: 'Mangues mûres' })
-  expect((await discounted.locator('s').count()) === 1, 'Mangues mûres : prix barré affiché')
+  for (const label of ['Liens utiles', 'Suivez-nous', 'Restez informé', 'Votre email']) {
+    expect((await page.getByText(label, { exact: false }).count()) === 0, `footer sans ${label}`)
+  }
+
+  // Écrans secondaires : même canvas, même en-tête, mêmes tokens.
+  const secondary = [
+    ['/login', '.auth-card'],
+    ['/forgot-password', '.auth-card'],
+    ['/register', '.auth-card'],
+    ['/verify-phone', '.auth-card'],
+    ['/profile', '.page-head'],
+    ['/offers/00000000-0000-0000-0000-000000000000', '.notice'],
+    ['/merchants/inconnu', '.page-head'],
+    ['/adresse-inconnue', '.page-head'],
+  ]
+  for (const [path, selector] of secondary) {
+    await page.goto(`${BASE_URL}${path}`)
+    await page.locator(selector).first().waitFor()
+    expect((await page.locator('.figma-page .header nav a').count()) === 3, `nav sur ${path}`)
+    expect((await page.locator('footer').count()) === 1, `pied sur ${path}`)
+    const style = await page.locator('.figma-page').evaluate((el) => {
+      const computed = getComputedStyle(el)
+      return { background: computed.backgroundColor, color: computed.color }
+    })
+    expect(style.background === 'rgb(255, 245, 233)', `fond Make sur ${path}`)
+    expect(style.color === 'rgb(88, 17, 47)', `texte vin sur ${path}`)
+    const fonts = await page.evaluate(() => ({
+      heading: getComputedStyle(document.querySelector('.figma-page h1')).fontFamily,
+      body: getComputedStyle(document.querySelector('.figma-page')).fontFamily,
+    }))
+    expect(fonts.heading.includes('Playfair Display'), `titre Playfair sur ${path}`)
+    expect(fonts.body.includes('DM Sans'), `corps DM Sans sur ${path}`)
+  }
+
+  const mobile = await browser.newPage({ viewport: { width: 375, height: 800 } })
+  await mobile.goto(`${BASE_URL}/`)
+  expect(await mobile.locator('.mobile-tabbar').isVisible(), 'barre de navigation mobile')
   expect(
-    (await readText(discounted)).includes('%'),
-    'Mangues mûres : badge de réduction affiché',
+    (await mobile.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('link').count()) === 3,
+    'onglets mobiles sans profil',
   )
+  await mobile
+    .getByRole('navigation', { name: 'Navigation mobile' })
+    .getByRole('link', { name: /Explorer/ })
+    .click()
+  expect(new URL(mobile.url()).pathname === '/explorer', 'navigation mobile')
+  await mobile.close()
 
-  // Tri par réduction par défaut : les offres sans prix initial ferment la liste.
-  const byDiscount = await page
-    .locator('article')
-    .evaluateAll((elements) => elements.map((el) => (el.textContent ?? '').includes('%')))
-  const firstPlain = byDiscount.indexOf(false)
-  expect(firstPlain > 0, 'au moins une offre sans réduction, après les offres en réduction')
-  expect(
-    byDiscount.slice(firstPlain).every((hasDiscount) => !hasDiscount),
-    'toutes les offres sans réduction sont en bas de liste',
-  )
-
-  // 4. Navigation : logo -> accueil, « Explorer » -> catalogue.
-  await page.getByRole('link', { name: 'Tsinjo, accueil' }).click()
-  await page.getByRole('heading', { name: 'Moins de gaspillage. Plus de partage.' }).waitFor()
-  await page.getByRole('link', { name: 'Explorer', exact: true }).click()
-  await page.getByRole('heading', { name: 'Ce qui se partage près de vous' }).waitFor()
-
-  console.log('✅ Routage : `/` = accueil, `/explorer` = catalogue, liens Navbar OK')
+  console.log('✅ Figma Make : 4 écrans principaux et écrans secondaires alignés')
 } finally {
   await browser.close()
 }

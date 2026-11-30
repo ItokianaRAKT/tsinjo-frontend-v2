@@ -1,102 +1,126 @@
-import { categories, merchants } from '../../data/mockData'
-import type { CategoryIcon, Offer, Reservation, ReservationStatus } from '../../schemas'
-import { merchantNameOf, useAllOffers, useCartStore } from '../../store'
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { formatAr, formatDateTime } from '../../lib/format'
+import { variantOf } from '../../lib/makeVariants'
+import type { Reservation, ReservationStatus } from '../../schemas/reservation.schema'
+import { PhotoPlaceholder } from '../figma/MakeUI'
 import { Icon } from '../ui/Icon'
-import { ReservationStatusBadge } from './ReservationStatusBadge'
-
-/** Libellé du bouton d’avancement pour chaque étape annulable du cycle. */
-const NEXT_LABEL: Partial<Record<ReservationStatus, string>> = {
-  'En attente': 'Marquer confirmée',
-  'Confirmée': 'Marquer récupérée',
-}
-
-/** Statuts depuis lesquels l’annulation libère le stock (règle du store). */
-const CANCELLABLE_STATUSES: readonly ReservationStatus[] = ['En attente', 'Confirmée']
-
-const PRIMARY_BUTTON =
-  'rounded-full bg-ink px-4 py-[0.45rem] text-[0.88rem] font-semibold text-paper transition-colors hover:bg-leaf'
-
-const GHOST_BUTTON =
-  'rounded-full px-4 py-[0.45rem] text-[0.88rem] font-semibold text-ink transition-colors hover:bg-ink hover:text-paper shadow-[inset_0_0_0_1.5px_var(--color-ink)]'
-
-/** Formate un montant en ariary, comme `ar()` de la maquette (« 1 500 Ar »). */
-const formatAr = (amount: number): string =>
-  `${amount.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} Ar`
-
-const categoryIconOf = (offer: Offer): CategoryIcon =>
-  categories.find((category) => category.id === offer.categoryId)?.icon ?? 'dots'
 
 interface ReservationCardProps {
   reservation: Reservation
+  role: 'buyer' | 'creator'
+  onConfirm: (id: string) => Promise<void>
+  onCancel: (id: string) => Promise<void>
+  children?: ReactNode
 }
 
-/** Carte d’une réservation : panier réservé, vendeur, collecte, code et actions. */
-export function ReservationCard({ reservation }: ReservationCardProps) {
-  const offer = useAllOffers().find((candidate) => candidate.id === reservation.offerId)
-  const advanceStatus = useCartStore((state) => state.advanceReservationStatus)
-  const cancel = useCartStore((state) => state.cancelReservation)
+const STATUS_LABEL: Record<ReservationStatus, string> = {
+  PENDING: 'À récupérer',
+  COMPLETED: 'Récupérée',
+  NO_SHOW: 'Non récupérée',
+  CANCELLED_BY_BUYER: 'Annulée par l’acheteur',
+  CANCELLED_BY_CREATOR: 'Annulée par le vendeur',
+}
 
-  if (!offer) return null
+function statusOf(reservation: Reservation, role: 'buyer' | 'creator'): { label: string; className: string } {
+  if (role === 'creator' && reservation.status === 'PENDING' && !reservation.creatorConfirmed) {
+    return { label: 'Nouvelle', className: 'new' }
+  }
+  if (reservation.status === 'COMPLETED') return { label: 'Récupérée', className: 'delivery' }
+  return { label: STATUS_LABEL[reservation.status], className: '' }
+}
 
-  const merchant = merchantNameOf(offer, merchants)
-  const total = offer.price * reservation.quantity
-  const nextLabel = NEXT_LABEL[reservation.status]
-  const canCancel = CANCELLABLE_STATUSES.includes(reservation.status)
+/** Carte de réservation du Make, branchée sur les actions de validation API. */
+export function ReservationCard({
+  reservation,
+  role,
+  onConfirm,
+  onCancel,
+  children,
+}: ReservationCardProps) {
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const ownConfirmed = role === 'buyer' ? reservation.buyerConfirmed : reservation.creatorConfirmed
+  const pending = reservation.status === 'PENDING'
+  const status = statusOf(reservation, role)
+  const originalPrice = reservation.offer.originalPrice
+
+  const run = async (action: (id: string) => Promise<void>): Promise<void> => {
+    setBusy(true)
+    setError(null)
+    try {
+      await action(reservation.id)
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : 'Action impossible.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <article className="grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-4 border-b border-line py-[1.3rem] md:grid-cols-[5rem_1fr_auto]">
-      <div
-        aria-hidden="true"
-        className="grid h-[4.5rem] w-[4.5rem] place-items-center text-[1.75rem] text-paper"
-        style={{
-          backgroundColor: offer.tone,
-          borderRadius: '38% 62% 30% 70% / 55% 40% 60% 45%',
-        }}
-      >
-        <Icon name={categoryIconOf(offer)} />
+    <article className="reservation-card">
+      <div className="reservation-photo">
+        <PhotoPlaceholder
+          label={`Photo · ${reservation.offer.title}`}
+          variant={variantOf(reservation.offer.category)}
+        />
+        <span className={`reservation-status ${status.className}`}>
+          <Icon name="check" /> {status.label}
+        </span>
       </div>
 
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h3>{offer.name}</h3>
-          <ReservationStatusBadge status={reservation.status} />
-        </div>
-        <p className="mt-1 text-sm text-ink-2">
-          {merchant} · {offer.place}
+      <div className="reservation-details">
+        <h3>{reservation.offer.title}</h3>
+        <p className="shop-name">
+          {role === 'creator' ? reservation.buyer.fullName : 'Votre réservation'}
         </p>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
-          <span className="inline-flex items-center gap-1.5">
-            <Icon name="clock" />
-            À récupérer : {offer.pickupUntil}
-          </span>
-          <span>
-            {reservation.quantity} {offer.unit} · Total{' '}
-            <b className="font-semibold text-ink">{formatAr(total)}</b>
-          </span>
-          <span>
-            Code <b className="font-semibold text-ink">{reservation.code}</b>
-          </span>
-        </div>
+        <p>
+          <Icon name="pin" /> {reservation.offer.quartier ?? reservation.offer.address}
+        </p>
+        <p>
+          <Icon name="calendar" /> {formatDateTime(reservation.estimatedPickupTime)}
+        </p>
+        <p>
+          <Icon name="bag" /> {role === 'creator' ? 'Réservation reçue' : 'Réservation effectuée'}
+        </p>
+        <p>
+          <Icon name={reservation.buyerConfirmed ? 'check' : 'x'} /> Acheteur ·{' '}
+          <Icon name={reservation.creatorConfirmed ? 'check' : 'x'} /> Vendeur
+        </p>
       </div>
 
-      {(nextLabel || canCancel) && (
-        <div className="col-span-2 flex flex-wrap gap-2.5 md:col-span-1 md:justify-end">
-          {nextLabel && (
-            <button
-              type="button"
-              onClick={() => advanceStatus(reservation.id)}
-              className={PRIMARY_BUTTON}
-            >
-              {nextLabel}
-            </button>
-          )}
-          {canCancel && (
-            <button type="button" onClick={() => cancel(reservation.id)} className={GHOST_BUTTON}>
-              Annuler
-            </button>
-          )}
-        </div>
+      <div className="reservation-action">
+        <strong>{formatAr(reservation.offer.price * reservation.quantity)}</strong>
+        {originalPrice !== null && originalPrice > reservation.offer.price && (
+          <span>{formatAr(originalPrice * reservation.quantity)}</span>
+        )}
+        {pending && !ownConfirmed && (
+          <button
+            type="button"
+            className="filled"
+            disabled={busy}
+            onClick={() => void run(onConfirm)}
+          >
+            Confirmer la récupération <Icon name="arrow" />
+          </button>
+        )}
+        {pending && (
+          <button type="button" disabled={busy} onClick={() => void run(onCancel)}>
+            Annuler la réservation
+          </button>
+        )}
+        <Link className="reservation-detail-link" to={`/offers/${reservation.offer.id}`}>
+          Voir le détail <Icon name="arrow" />
+        </Link>
+      </div>
+
+      {error !== null && (
+        <p role="alert" className="font-semibold text-warn">
+          {error}
+        </p>
       )}
+      {children}
     </article>
   )
 }

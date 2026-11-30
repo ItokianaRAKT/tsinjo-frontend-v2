@@ -1,12 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Footer } from './Footer'
-import { Navbar } from './Navbar'
+import { MakeFooter, MakeHeader } from '../figma/MakeUI'
 
-/**
- * Structure globale : en-tête, contenu de la route (`Outlet`), pied de page.
- * Le menu mobile se referme à chaque navigation (remontage par `key`).
- */
+/** Structure commune : un seul header et un seul footer pour toutes les routes. */
 export function MainLayout() {
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
@@ -17,12 +13,12 @@ export function MainLayout() {
   }, [pathname])
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <Navbar key={pathname} />
-      <main id="app" ref={mainRef} tabIndex={-1} className="grow outline-none">
+    <div className="figma-page">
+      <MakeHeader />
+      <main id="app" ref={mainRef} tabIndex={-1} className="main-content outline-none">
         <Outlet />
       </main>
-      <Footer />
+      <MakeFooter />
     </div>
   )
 }

@@ -5,6 +5,24 @@
  * `static` force l'émission de toutes les variables, y compris celles
  * référencées uniquement dans les règles `@layer base` ci-dessous.
  */
+/* Papicons chargés par URL : masque SVG teinté par `currentColor`. */
+.papicon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
 @theme static {
   /* Polices */
   --font-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;

@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test:schema": "node --experimental-strip-types scripts/check-publish-schema.mjs",
+    "test:schemas": "node --experimental-strip-types scripts/check-flow-schemas.mjs",
     "preview": "vite preview",
     "test:e2e:home": "node scripts/e2e-home.mjs"
   },

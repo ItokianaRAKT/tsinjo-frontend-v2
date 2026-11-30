@@ -7,19 +7,17 @@ interface AuthShellProps {
   children: ReactNode
 }
 
-/** Gabarit commun des écrans d'authentification (largeur de lecture mobile-first). */
+/** Gabarit commun des écrans d'authentification, dans le style Make. */
 export function AuthShell({ eyebrow, title, description, children }: AuthShellProps) {
   return (
-    <section className="px-pad py-14">
-      <div className="mx-auto grid w-full max-w-md gap-8">
-        <header>
-          <p className="text-[0.82rem] font-semibold uppercase tracking-[0.08em] text-leaf">
-            {eyebrow}
-          </p>
-          <h1 className="mt-3 text-[clamp(2.2rem,6vw,3.2rem)]">{title}</h1>
-          <p className="mt-4 text-ink-2">{description}</p>
+    <section className="section frame">
+      <div className="auth-card">
+        <header className="grid gap-3">
+          <p className="badge badge--blush">{eyebrow}</p>
+          <h1>{title}</h1>
+          <p className="text-[15px] font-medium text-ink-2">{description}</p>
         </header>
-        {children}
+        <div className="panel">{children}</div>
       </div>
     </section>
   )

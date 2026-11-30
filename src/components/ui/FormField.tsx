@@ -15,29 +15,24 @@ interface FormFieldProps {
   children: (control: FieldControl) => ReactNode
 }
 
-/**
- * Champ de formulaire : label, contrôle rendu par le parent et message
- * d’erreur relié via `aria-describedby` (reprend `.field` de la maquette).
- */
+/** Champ de formulaire Make : libellé, contrôle et erreur reliée par `aria-describedby`. */
 export function FormField({ id, label, error, children }: FormFieldProps) {
   const invalid = error !== undefined
   const errorId = `${id}-error`
 
   return (
-    <div className="mb-[1.4rem] grid gap-[0.35rem]">
-      <label htmlFor={id} className="text-[0.92rem] font-semibold">
-        {label}
-      </label>
+    <label className="form-field" htmlFor={id}>
+      <span>{label}</span>
       {children({
         id,
         'aria-invalid': invalid,
         'aria-describedby': invalid ? errorId : undefined,
       })}
       {invalid && (
-        <p id={errorId} role="alert" className="text-[0.85rem] text-warn">
+        <p id={errorId} role="alert" className="publish-error">
           {error}
         </p>
       )}
-    </div>
+    </label>
   )
 }

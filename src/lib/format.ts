@@ -1,13 +1,6 @@
-import type { Unit } from '../schemas'
-
 /** Prix malgache formaté comme la maquette : « 2 500 Ar ». */
 export function formatAr(amount: number): string {
   return `${amount.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} Ar`
-}
-
-/** Singulier de l’unité (« pièces » → « pièce ») pour les libellés courts. */
-export function singularUnit(unit: Unit): string {
-  return unit.endsWith('s') ? unit.slice(0, -1) : unit
 }
 
 /** Date ISO du backend → « 28/11/2026 18:00 ». */
@@ -16,6 +9,22 @@ export function formatDateTime(iso: string): string {
     dateStyle: 'short',
     timeStyle: 'short',
   })
+}
+
+/** Badge de réduction : uniquement si le backend fournit une remise positive. */
+export function discountLabel(percentage: number | null): string | null {
+  if (percentage === null || percentage <= 0) return null
+  return `-${percentage.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} %`
+}
+
+/** Badge de l'offre : une offre gratuite affiche « gratuit » plutôt qu'une remise. */
+export function offerBadge(price: number, percentage: number | null): string | null {
+  return price === 0 ? 'gratuit' : discountLabel(percentage)
+}
+
+/** Date seule : « 28/11/2026 » (la DLC n'a pas d'heure utile). */
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('fr-FR')
 }
 
 /** Distance lisible : « 850 m » sous le kilomètre, « 2,4 km » au-delà. */

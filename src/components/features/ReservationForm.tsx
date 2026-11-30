@@ -1,91 +1,110 @@
-import { formatAr, singularUnit } from '../../lib/format'
-import type { Offer } from '../../schemas'
-import { discountPercent } from '../../store'
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { Icon } from '../ui/Icon'
-import { QuantityStepper } from './QuantityStepper'
+import { issueMessage } from '../../lib/zodIssues'
+import type { Offer } from '../../schemas/offer.schema'
+import { reservationDraftSchema } from '../../schemas/reservation.schema'
+import { createReservation } from '../../services/reservations.service'
+import { useAuthStore } from '../../store/useAuthStore'
 
 interface ReservationFormProps {
   offer: Offer
-  seller: string
-  remaining: number
-  quantity: number
-  /** Message d’erreur renvoyé par `useCartStore.reserve()`, le cas échéant. */
-  failureMessage: string | null
-  onQuantityChange: (quantity: number) => void
-  onReserve: () => void
+  onCreated: () => void
 }
 
-const factClass = 'flex items-center gap-2'
-const reserveButtonClass =
-  'inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-lime px-6 py-3.5 font-semibold text-ink hover:brightness-95'
+function localInput(iso: string): string {
+  const date = new Date(Date.parse(iso) - new Date().getTimezoneOffset() * 60_000)
+  return date.toISOString().slice(0, 16)
+}
 
-/** Panneau d’achat du détail : prix, faits, stock, quantité et réservation. */
-export function ReservationForm({
-  offer,
-  seller,
-  remaining,
-  quantity,
-  failureMessage,
-  onQuantityChange,
-  onReserve,
-}: ReservationFormProps) {
-  const unit = singularUnit(offer.unit)
-  const stockPercent = Math.round((remaining / offer.quantity) * 100)
-  const discount = discountPercent(offer)
+/** Formulaire réel de `POST /reservations` : quantité + heure de passage. */
+export function ReservationForm({ offer, onCreated }: ReservationFormProps) {
+  const user = useAuthStore((state) => state.user)
+  const [quantity, setQuantity] = useState('1')
+  const [pickup, setPickup] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault()
+    const parsed = reservationDraftSchema(offer).safeParse({
+      quantity,
+      estimatedPickupTime: pickup,
+    })
+    if (!parsed.success) {
+      const first = parsed.error.issues[0]
+      setError(first === undefined ? 'Formulaire invalide.' : issueMessage(first))
+      return
+    }
+    setSaving(true)
+    setError(null)
+    try {
+      await createReservation({ offerId: offer.id, ...parsed.data })
+      setPickup('')
+      onCreated()
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : 'Réservation impossible.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (user === null) {
+    return (
+      <p className="notice">
+        <Link to="/login" className="all-link">
+          Connectez-vous
+        </Link>{' '}
+        pour réserver ce panier.
+      </p>
+    )
+  }
 
   return (
-    <div className="grid gap-1">
-      <div className="flex flex-wrap items-baseline gap-x-3">
-        <span className="font-serif text-[3rem] font-bold leading-none">{formatAr(offer.price)}</span>
-        {offer.originalPrice !== undefined && (
-          <s className="text-ink-2">{formatAr(offer.originalPrice)}</s>
-        )}
-      </div>
-      <p className="text-ink-2">
-        par {unit}
-        {discount !== null && discount > 0 ? ` · −${discount} %` : ''}
+    <form onSubmit={submit} className="stack panel">
+      <h2>Réserver ce panier</h2>
+      <p className="meta-list">
+        {offer.quantityAvailable} disponible(s). Le stock est décrémenté à la réservation.
       </p>
-
-      <div className="my-4 grid gap-2 border-y border-line py-4 text-sm">
-        <p className={factClass}>
-          <Icon name="pin" />
-          {offer.place}, Antananarivo
-        </p>
-        <p className={factClass}>
-          <Icon name="clock" />
-          À récupérer : {offer.pickupUntil}
-        </p>
-        <p className={factClass}>
-          <Icon name="user" />
-          {seller}
-        </p>
-        <div>
-          <p className="font-semibold">
-            {remaining} {offer.unit} disponibles
-          </p>
-          <div className="mt-1 h-[6px] overflow-hidden rounded-[9px] bg-line">
-            <div className="h-full bg-leaf" style={{ width: `${stockPercent}%` }} />
-          </div>
+      <label className="form-field">
+        <span>Quantité</span>
+        <div className="input-shell">
+          <input
+            type="number"
+            min={1}
+            max={offer.quantityAvailable}
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
+          />
         </div>
-      </div>
-
-      <QuantityStepper
-        quantity={quantity}
-        max={remaining}
-        totalLabel={formatAr(offer.price * quantity)}
-        onChange={onQuantityChange}
-      />
-
-      {failureMessage !== null && (
-        <p role="alert" className="mb-3 font-semibold text-warn">
-          {failureMessage}
+      </label>
+      <label className="form-field">
+        <span>Heure approximative de passage</span>
+        <div className="input-shell">
+          <input
+            type="datetime-local"
+            value={pickup}
+            max={localInput(offer.pickupDeadline)}
+            onChange={(event) => setPickup(event.target.value)}
+          />
+        </div>
+      </label>
+      <p className="meta-list">
+        Règle d’expiration : passé l’heure indiquée, la réservation est classée NO_SHOW 1 h après,
+        sans nouvelle validation.
+      </p>
+      {error !== null && (
+        <p role="alert" className="publish-error">
+          {error}
         </p>
       )}
-
-      <button type="button" onClick={onReserve} className={reserveButtonClass}>
-        Réserver
-        <Icon name="arrow" />
+      <button type="submit" disabled={saving} className="button">
+        {saving ? (
+          'Réservation…'
+        ) : (
+          <>Confirmer la réservation <Icon name="arrow" /></>
+        )}
       </button>
-    </div>
+    </form>
   )
 }
