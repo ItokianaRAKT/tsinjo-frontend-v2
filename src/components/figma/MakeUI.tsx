@@ -101,6 +101,9 @@ export function MakeHeader({ className = '' }: { className?: string }) {
         <div className="header-inner">
           <MakeLogo />
           <nav aria-label="Navigation principale">
+            <NavLink to="/" end className={navClass}>
+              Accueil
+            </NavLink>
             <NavLink to="/explorer" className={navClass}>
               Explorer
             </NavLink>
