@@ -12,6 +12,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
+  { to: '/', label: 'Accueil' },
   { to: '/explorer', label: 'Explorer' },
   { to: '/reservations', label: 'Réservations' },
   { to: '/merchant', label: 'Mes produits' },
