@@ -31,12 +31,14 @@
   /* Palette */
   --color-paper: #f6efe1;
   --color-paper-2: #efe6d3;
+  --color-surface: #fdfaf2;
   --color-ink: #0e2e1c;
   --color-ink-2: #3d5646;
   --color-leaf: #1d7a3a;
   --color-lime: #a9cc3b;
   --color-line: #d9ceb6;
   --color-warn: #a8431f;
+  --color-success: #4c6512;
   --color-search: #fbf7ee;
   --color-mint: #cfdccf;
   --color-tint: #6f9a4b;
@@ -51,6 +53,20 @@
   --text-h3: 1.35rem;
   --text-h3--line-height: 1.15;
   --text-h3--letter-spacing: -0.02em;
+
+  /* Échelle typographique du corps */
+  --text-detail: 0.875rem;
+  --text-detail--line-height: 1.5;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  /* Formes & élévations : deux rayons et deux ombres, pas davantage. */
+  --radius-card: 16px;
+  --radius-field: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(14, 46, 28, 0.06), 0 14px 30px -22px rgba(14, 46, 28, 0.45);
+  --shadow-pop: 0 24px 60px -30px rgba(14, 46, 28, 0.55);
 
   /* Gouttière responsive (équivalent de `--pad` dans la maquette) */
   --spacing-pad: clamp(1.25rem, 5vw, 4.5rem);
