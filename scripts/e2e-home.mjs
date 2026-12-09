@@ -1,5 +1,5 @@
 /**
- * E2E des quatre écrans Figma Make (Chrome headless) :
+ * E2E des écrans principaux (Chrome headless) :
  *  npm run build && npm run preview, puis node scripts/e2e-home.mjs
  */
 import { chromium } from 'playwright-core'
@@ -30,6 +30,21 @@ try {
   const mask = await page.locator('.papicon').first().evaluate((el) => getComputedStyle(el).maskImage)
   expect(mask.includes('cdn.jsdelivr.net/gh/PapillonApp/Papicons'), 'icônes Papicons via CDN')
 
+  // Navigation canonique : 5 entrées + actions d'authentification.
+  const headerNav = page.locator('.header nav')
+  expect((await headerNav.getByRole('link').count()) === 5, 'nav canonique à 5 entrées')
+  for (const label of ['Accueil', 'Explorer', 'Mes réservations', 'Mes offres', 'Profile']) {
+    expect((await headerNav.getByRole('link', { name: label, exact: true }).count()) === 1, `entrée ${label}`)
+  }
+  expect(
+    (await page.locator('.header-auth').getByRole('link', { name: 'Se connecter' }).count()) === 1,
+    'pilule Se connecter',
+  )
+  expect(
+    (await page.locator('.header-auth').getByRole('link', { name: 'S’inscrire' }).count()) === 1,
+    'pilule S’inscrire',
+  )
+
   await page.getByRole('button', { name: /Découvrir les offres/ }).click()
   await page.getByRole('heading', { name: /Découvrir/ }).waitFor()
   expect(new URL(page.url()).pathname === '/explorer', 'bouton hero -> catalogue')
@@ -48,7 +63,7 @@ try {
   expect((await page.locator('.pagination').count()) === 0, 'pagination masquée sans page suivante')
   expect((await page.getByText('À sauver', { exact: false }).count()) === 0, 'badge sans réduction retiré')
 
-  await page.getByRole('link', { name: 'Réservation' }).click()
+  await page.locator('.header').getByRole('link', { name: 'Mes réservations', exact: true }).click()
   await page.getByRole('heading', { name: /Mes réservations/ }).waitFor()
   expect((await page.locator('.reservation-tabs button').count()) === 2, 'onglets Make')
   expect((await page.locator('.reservations-hero img').count()) === 1, 'visuel réservations')
@@ -57,7 +72,7 @@ try {
     'photo locale réservations',
   )
 
-  await page.getByRole('link', { name: 'Mes produits' }).click()
+  await page.locator('.header').getByRole('link', { name: 'Mes offres', exact: true }).click()
   await page.getByRole('heading', { name: /Mes produits/ }).waitFor()
   expect(
     (await page.locator('.merchant-hero-image img').getAttribute('src')).includes('mes_produits-'),
@@ -69,9 +84,10 @@ try {
   )
   expect((await page.locator('footer').count()) === 1, 'pied de page sur /merchant')
   expect(
-    (await page.locator('.header').evaluate((el) => getComputedStyle(el).height)) === '58px',
-    'header compact',
+    (await page.locator('.header').evaluate((el) => getComputedStyle(el).height)) === '72px',
+    'header 72px',
   )
+  expect((await page.locator('footer .footer-nav a').count()) === 5, 'pied avec nav canonique')
   for (const label of ['Liens utiles', 'Suivez-nous', 'Restez informé', 'Votre email']) {
     expect((await page.getByText(label, { exact: false }).count()) === 0, `footer sans ${label}`)
   }
@@ -90,37 +106,44 @@ try {
   for (const [path, selector] of secondary) {
     await page.goto(`${BASE_URL}${path}`)
     await page.locator(selector).first().waitFor()
-    expect((await page.locator('.figma-page .header nav a').count()) === 3, `nav sur ${path}`)
+    expect((await page.locator('.figma-page .header nav a').count()) === 5, `nav sur ${path}`)
     expect((await page.locator('footer').count()) === 1, `pied sur ${path}`)
     const style = await page.locator('.figma-page').evaluate((el) => {
       const computed = getComputedStyle(el)
       return { background: computed.backgroundColor, color: computed.color }
     })
-    expect(style.background === 'rgb(255, 245, 233)', `fond Make sur ${path}`)
-    expect(style.color === 'rgb(88, 17, 47)', `texte vin sur ${path}`)
+    expect(style.background === 'rgb(246, 239, 225)', `fond papier sur ${path}`)
+    expect(style.color === 'rgb(14, 46, 28)', `encre forêt sur ${path}`)
     const fonts = await page.evaluate(() => ({
       heading: getComputedStyle(document.querySelector('.figma-page h1')).fontFamily,
       body: getComputedStyle(document.querySelector('.figma-page')).fontFamily,
     }))
-    expect(fonts.heading.includes('Playfair Display'), `titre Playfair sur ${path}`)
-    expect(fonts.body.includes('DM Sans'), `corps DM Sans sur ${path}`)
+    expect(fonts.heading.includes('Fraunces'), `titre Fraunces sur ${path}`)
+    expect(fonts.body.includes('Figtree'), `corps Figtree sur ${path}`)
   }
 
-  const mobile = await browser.newPage({ viewport: { width: 375, height: 800 } })
+  // Mobile : barre d'onglets + panneau burger.
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await mobile.goto(`${BASE_URL}/`)
   expect(await mobile.locator('.mobile-tabbar').isVisible(), 'barre de navigation mobile')
   expect(
     (await mobile.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('link').count()) === 3,
-    'onglets mobiles sans profil',
+    'trois onglets mobiles',
   )
   await mobile
     .getByRole('navigation', { name: 'Navigation mobile' })
     .getByRole('link', { name: /Explorer/ })
     .click()
   expect(new URL(mobile.url()).pathname === '/explorer', 'navigation mobile')
+  await mobile.locator('.burger').click()
+  await mobile.locator('.nav-overlay').waitFor()
+  expect((await mobile.locator('.nav-overlay a').count()) >= 5, 'panneau burger avec nav canonique')
+  await mobile.locator('.nav-overlay').getByRole('link', { name: 'Accueil', exact: true }).click()
+  expect(new URL(mobile.url()).pathname === '/', 'navigation depuis le panneau')
+  expect((await mobile.locator('.nav-overlay').count()) === 0, 'panneau fermé après navigation')
   await mobile.close()
 
-  console.log('✅ Figma Make : 4 écrans principaux et écrans secondaires alignés')
+  console.log('✅ Navigation canonique, tokens et écrans secondaires alignés')
 } finally {
   await browser.close()
 }
