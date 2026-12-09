@@ -249,6 +249,7 @@ export function MakeFooter() {
       </div>
       <div className="legal frame">
         <span>© 2026 Tsinjo. Tous droits réservés.</span>
+        <span>Mentions légales | Politique de confidentialité | Conditions d’utilisation</span>
         <span>Antananarivo · Madagascar</span>
       </div>
     </footer>
