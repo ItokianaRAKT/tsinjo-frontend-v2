@@ -181,6 +181,20 @@
   align-content: start;
 }
 
+/* --- Header adaptatif : la navigation complète tient à partir de ~1080px,
+ * en dessous elle se replie dans le panneau burger. -------------------- */
+@media (max-width: 1080px) {
+  .figma-page .header nav {
+    display: none;
+  }
+  .figma-page .burger {
+    display: grid;
+  }
+  .figma-page .header-auth {
+    display: none;
+  }
+}
+
 /* --- Navigation mobile (panneau plein écran) --------------------------- */
 .figma-page .nav-overlay {
   position: fixed;
