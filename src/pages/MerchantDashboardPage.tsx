@@ -278,7 +278,7 @@ export function MerchantDashboardPage() {
             </Link>
           </p>
         ) : error !== null ? (
-          <p role="alert" className="font-semibold text-warn">
+          <p role="alert" className="font-semibold text-danger">
             {error}
           </p>
         ) : loading ? (
