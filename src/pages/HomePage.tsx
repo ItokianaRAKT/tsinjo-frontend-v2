@@ -5,7 +5,7 @@ import { ArrowButton, LeafMark, PhotoPlaceholder } from '../components/figma/Mak
 import { Icon } from '../components/ui/Icon'
 import { formatAr, offerBadge } from '../lib/format'
 import { variantOf } from '../lib/makeVariants'
-import type { Offer } from '../schemas/offer.schema'
+import { mainImageOf, type Offer } from '../schemas/offer.schema'
 import { listOffers } from '../services/offers.service'
 
 const STEPS = [
@@ -102,7 +102,7 @@ export function HomePage() {
         </div>
 
         {error !== null && (
-          <p role="alert" className="mt-4 font-semibold text-warn">
+          <p role="alert" className="mt-4 font-semibold text-danger">
             {error}
           </p>
         )}
@@ -114,6 +114,7 @@ export function HomePage() {
                 <PhotoPlaceholder
                   label={`Photo · ${offer.title}`}
                   variant={variantOf(offer.category)}
+                  image={mainImageOf(offer)?.url}
                 />
                 {offerBadge(offer.price, offer.discountPercentage) !== null && (
                   <span className="save-tag">

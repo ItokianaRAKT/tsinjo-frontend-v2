@@ -6,11 +6,12 @@ import { mainImageOf, type Offer } from '../../schemas/offer.schema'
 
 const ANTANANARIVO: L.LatLngExpression = [-18.8792, 47.5079]
 
-/** Pin dessiné en CSS : aucune image d'icône à résoudre par le bundler. */
+/** Pin dessiné en CSS : aucune image d'icône à résoudre par le bundler.
+ * Les couleurs vivent dans `system.css` (`.map-pin`), pas en dur ici. */
 function pinIcon(): L.DivIcon {
   return L.divIcon({
     className: '',
-    html: '<span style="display:block;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1d7a3a;border:2px solid #f6efe1;box-shadow:0 2px 6px rgba(0,0,0,.3)"></span>',
+    html: '<span class="map-pin"></span>',
     iconSize: [22, 22],
     iconAnchor: [11, 22],
     popupAnchor: [0, -20],
@@ -20,7 +21,7 @@ function pinIcon(): L.DivIcon {
 /** Popup : photo principale, titre, prix, badge marchand et lien détail. */
 function popupOf(offer: Offer): HTMLElement {
   const root = document.createElement('div')
-  root.style.cssText = 'display:grid;gap:4px;min-width:180px'
+  root.className = 'map-popup'
 
   const image = mainImageOf(offer)
   if (image !== null) {
@@ -28,7 +29,6 @@ function popupOf(offer: Offer): HTMLElement {
     img.src = image.url
     img.alt = offer.title
     img.loading = 'lazy'
-    img.style.cssText = 'width:100%;height:96px;object-fit:cover;border-radius:12px'
     root.append(img)
   }
 
@@ -41,8 +41,7 @@ function popupOf(offer: Offer): HTMLElement {
   if (offer.merchant !== null && offer.discountPercentage !== null) {
     const badge = document.createElement('span')
     badge.textContent = `-${offer.discountPercentage}%`
-    badge.style.cssText =
-      'justify-self:start;background:#a9cc3b;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600'
+    badge.className = 'map-popup-badge'
     root.append(badge)
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import explorationPage from '../assets/images/exploration_page.png'
 import { LeafMark, PhotoPlaceholder } from '../components/figma/MakeUI'
@@ -10,6 +10,7 @@ import {
   FoodCategorySchema,
   FOOD_CATEGORY_LABELS,
   FOOD_CATEGORY_VALUES,
+  mainImageOf,
   type FoodCategory,
   type ListOffersParams,
   type Offer,
@@ -44,6 +45,23 @@ export function ExplorerPage() {
   const [search, setSearch] = useState(filters.query)
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [mapOpen, setMapOpen] = useState(false)
+  const categoryRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!categoryOpen) return
+    const onPointerDown = (event: PointerEvent): void => {
+      if (categoryRef.current?.contains(event.target as Node) !== true) setCategoryOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setCategoryOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [categoryOpen])
 
   // Lien profond depuis l'accueil (`?q=` ou `?category=`).
   useEffect(() => {
@@ -140,7 +158,7 @@ export function ExplorerPage() {
           </button>
         </form>
         <div className="filter-buttons">
-          <div className="category-filter">
+          <div className="category-filter" ref={categoryRef}>
             <button
               type="button"
               className="category-toggle"
@@ -196,7 +214,7 @@ export function ExplorerPage() {
           {loading ? 'Chargement…' : `${list.length} offre${list.length > 1 ? 's' : ''}`}
         </p>
         {error !== null && (
-          <p role="alert" className="font-semibold text-warn">
+          <p role="alert" className="catalog-error">
             {error}
           </p>
         )}
@@ -214,18 +232,35 @@ export function ExplorerPage() {
                 ? 'Essayez une autre recherche ou parcourez une autre catégorie.'
                 : 'Revenez bientôt : de nouvelles offres sont publiées chaque jour.'}
             </p>
+            {hasFilters && (
+              <button
+                type="button"
+                className="catalog-reset"
+                onClick={() => {
+                  setSearch('')
+                  filters.resetFilters()
+                }}
+              >
+                Réinitialiser les filtres
+              </button>
+            )}
           </div>
         ) : (
           <div className="catalog-grid">
             {list.map((offer) => {
               const favorite = favorites.includes(offer.id)
+              const image = mainImageOf(offer)
               return (
                 <article className="catalog-card" key={offer.id}>
                   <div className="catalog-photo">
-                    <PhotoPlaceholder
-                      label={`Photo · ${offer.title}`}
-                      variant={variantOf(offer.category)}
-                    />
+                    {image !== null ? (
+                      <img src={image.url} alt={offer.title} loading="lazy" />
+                    ) : (
+                      <PhotoPlaceholder
+                        label={`Photo · ${offer.title}`}
+                        variant={variantOf(offer.category)}
+                      />
+                    )}
                     {offerBadge(offer.price, offer.discountPercentage) !== null && (
                       <span className="save-tag">
                         {offerBadge(offer.price, offer.discountPercentage)}
@@ -240,7 +275,7 @@ export function ExplorerPage() {
                       } favoris`}
                       onClick={() => toggleFavorite(offer.id)}
                     >
-                      <Icon name="heart" style={{ opacity: favorite ? 1 : 0.4 }} />
+                      <Icon name="heart" />
                     </button>
                   </div>
                   <div className="catalog-card-info">
