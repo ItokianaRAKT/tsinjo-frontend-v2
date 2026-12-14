@@ -111,7 +111,7 @@
 .figma-page .input-shell input, .figma-page .input-shell select { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--wine); background: transparent; font-size: 15px; }
 .figma-page .input-shell select { appearance: auto; }
 .figma-page .input-shell .papicon { flex: none; font-size: 18px; }
-.figma-page .input-shell:has([aria-invalid="true"]) { border-color: var(--coral); }
+.figma-page .input-shell:has([aria-invalid="true"]) { border-color: var(--color-danger); }
 .figma-page .price-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .figma-page .quantity-row { display: flex; align-items: center; gap: 20px; }
 .figma-page .quantity-control { min-width: 210px; height: 52px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 17px; overflow: hidden; }
@@ -228,4 +228,4 @@
   .figma-page .merchant-form-footer p { border-radius: 22px; }
 }
 .figma-page .publish-status { margin-top: 14px; color: var(--color-success); font-size: 13px; font-weight: 700; }
-.figma-page .publish-error { margin-top: 10px; color: var(--coral); font-size: 13px; font-weight: 700; }
+.figma-page .publish-error { margin-top: 10px; color: var(--color-danger); font-size: 13px; font-weight: 700; }
