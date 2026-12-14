@@ -139,6 +139,8 @@
 
 /* --- Overlay modal ----------------------------------------------------- */
 .modal {
+  /* Le preflight Tailwind remet les marges à 0 : on rend au <dialog> son centrage natif. */
+  margin: auto;
   padding: 0;
   border: 0;
   background: transparent;
