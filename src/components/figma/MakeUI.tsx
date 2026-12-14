@@ -23,7 +23,6 @@ export function MakeLogo({ inverse = false }: { inverse?: boolean }) {
       aria-label="Tsinjo, accueil"
     >
       <span>t</span>sinjo
-      <LeafMark />
     </Link>
   )
 }
