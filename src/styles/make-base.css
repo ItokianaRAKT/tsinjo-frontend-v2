@@ -43,17 +43,15 @@ button, [role='button'] { user-select: none; -webkit-user-select: none; }
 .figma-page .mobile-tabbar { display: none; }
 .figma-page .logo { display: inline-flex; align-items: center; font-size: 45px; line-height: 1; font-weight: 700; letter-spacing: -3px; position: relative; }
 .figma-page .header .logo { font-size: 32px; letter-spacing: -2px; }
-.figma-page .header .logo .leaf-mark { width: 28px; height: 26px; margin-left: 6px; }
-.figma-page .header .logo .leaf-mark i { width: 16px; height: 4px; left: 4px; top: 11px; }
-.figma-page .header .logo > span:first-child::before { font-size: 14px; top: -9px; left: 5px; }
 .figma-page .logo > span:first-child { position: relative; }
-.figma-page .logo > span:first-child::before { content: '♥'; color: var(--coral); position: absolute; font-size: 20px; transform: rotate(12deg); top: -13px; left: 7px; }
+.figma-page .logo > span:first-child::before { content: ''; position: absolute; width: .3em; height: .17em; top: -.12em; left: .14em; border-radius: 0 100% 0 100%; background: currentColor; transform: rotate(-28deg); }
 .figma-page .logo--inverse { color: #fff; }
-.figma-page .leaf-mark { width: 38px; height: 36px; display: inline-flex; position: relative; vertical-align: middle; margin-left: 8px; }
-.figma-page .leaf-mark i { position: absolute; width: 22px; height: 6px; border-radius: 99px; background: var(--lime); transform-origin: left center; left: 6px; top: 16px; }
-.figma-page .leaf-mark i:first-child { transform: rotate(-45deg); }
-.figma-page .leaf-mark i:nth-child(2) { transform: rotate(0); }
-.figma-page .leaf-mark i:last-child { transform: rotate(45deg); }
+.figma-page .leaf-mark { width: 44px; height: 40px; display: inline-flex; position: relative; vertical-align: top; margin-left: 12px; color: var(--wine); }
+/* Trois traits « éclat » des maquettes, rayonnant depuis le coin bas-gauche. */
+.figma-page .leaf-mark i { position: absolute; left: 6px; bottom: 8px; height: 2px; border-radius: 99px; background: currentColor; transform-origin: left center; }
+.figma-page .leaf-mark i:first-child { width: 22px; transform: rotate(-62deg); }
+.figma-page .leaf-mark i:nth-child(2) { width: 22px; transform: translate(10px, -4px) rotate(-30deg); }
+.figma-page .leaf-mark i:last-child { width: 16px; transform: translate(14px, 6px); }
 .figma-page .button { position: relative; isolation: isolate; overflow: hidden; min-height: 48px; padding: 0 24px; border: 1.5px solid var(--wine); border-radius: 999px; color: #fff; background: var(--wine); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 15px; cursor: pointer; transition: transform .2s, background .2s; }
 .figma-page .button > span, .figma-page .button > .papicon { position: relative; z-index: 1; }
 .figma-page .button:not(:disabled):hover { transform: translateY(-2px); background: var(--wine-dark); }
