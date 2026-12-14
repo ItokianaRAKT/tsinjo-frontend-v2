@@ -1,292 +1,93 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import mesProduits from '../assets/images/mes_produits.png'
-import { LeafMark } from '../components/figma/MakeUI'
 import { MerchantShopForm } from '../components/features/MerchantShopForm'
+import { MyOfferCard } from '../components/features/offers/MyOfferCard'
+import { OffersHero } from '../components/features/offers/OffersHero'
+import { PublishOfferModal } from '../components/features/offers/PublishOfferModal'
+import { ReceivedReservations } from '../components/features/offers/ReceivedReservations'
 import { Icon } from '../components/ui/Icon'
+import { Tabs } from '../components/ui/Tabs'
+import { useMyOffers } from '../hooks/useMyOffers'
 import { useMyShop } from '../hooks/useMyShop'
-import { usePublishOfferForm } from '../hooks/usePublishOfferForm'
-import { FOOD_CATEGORY_LABELS, FOOD_CATEGORY_VALUES } from '../schemas/offer.schema'
-import type { Shop } from '../schemas/merchant.schema'
 import { useAuthStore } from '../store/useAuthStore'
 
-const MAX_QUANTITY = 99
+type Tab = 'online' | 'received' | 'finished'
 
-interface PublishFormProps {
-  shop: Shop
-  isMerchant: boolean
+const EMPTY: Record<Tab, string> = {
+  online: 'Aucune offre en ligne pour le moment. Publiez votre premier produit !',
+  received: 'Aucune réservation reçue pour le moment.',
+  finished: 'Aucune offre terminée.',
 }
 
-/** Formulaire « Publier un produit » de la maquette, branché sur l'API. */
-function MakePublishForm({ shop, isMerchant }: PublishFormProps) {
-  const {
-    values, errors, submitting, success, setValue, setFiles, handleSubmit,
-  } = usePublishOfferForm({ shop, isMerchant })
-  const [preview, setPreview] = useState<string | null>(null)
-
-  const chooseFiles = (next: File[]): void => {
-    setPreview((previous) => {
-      if (previous !== null) URL.revokeObjectURL(previous)
-      const first = next.at(0)
-      return first === undefined ? null : URL.createObjectURL(first)
-    })
-    setFiles(next)
-  }
-
-  // Un seul champ date visible : retrait à 18 h, DLC à 23 h 59 le même jour.
-  const setSaleDate = (date: string): void => {
-    setValue('pickupDeadline', date === '' ? '' : `${date}T18:00`)
-    setValue('expirationDate', date === '' ? '' : `${date}T23:59`)
-  }
-
-  const quantity = Number(values.quantityAvailable)
-  const setQuantity = (next: number): void => {
-    setValue('quantityAvailable', String(Math.min(MAX_QUANTITY, Math.max(1, next))))
-  }
-
-  return (
-    <form className="merchant-form frame" noValidate onSubmit={handleSubmit}>
-      <div className="merchant-left">
-        <label
-          className={`photo-dropzone ${preview !== null ? 'has-photo' : ''}`}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault()
-            chooseFiles(Array.from(event.dataTransfer.files))
-          }}
-        >
-          <input
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => chooseFiles(Array.from(event.target.files ?? []))}
-          />
-          {preview !== null ? (
-            <img src={preview} alt="Aperçu du produit" />
-          ) : (
-            <>
-              <span className="upload-icon">
-                <Icon name="gallery" />
-                <b><Icon name="plus" /></b>
-              </span>
-              <strong>Ajouter une photo</strong>
-              <small>Glissez-déposez ou cliquez pour sélectionner</small>
-            </>
-          )}
-        </label>
-        <p className="file-hint">JPG, PNG, WebP · Max 5 Mo · 1 à 5 photos</p>
-
-        <label className="form-field">
-          <span>
-            Date limite de vente <b>*</b>
-          </span>
-          <div className="input-shell">
-            <Icon name="calendar" />
-            <input
-              type="date"
-              required
-              value={values.pickupDeadline.slice(0, 10)}
-              onChange={(event) => setSaleDate(event.target.value)}
-            />
-          </div>
-        </label>
-
-        <label className="form-field">
-          <span>
-            Lieu de retrait <b>*</b>
-          </span>
-          <div className="input-shell">
-            <Icon name="apple" />
-            <input
-              type="text"
-              placeholder="Votre ville ou quartier"
-              required
-              value={values.address}
-              onChange={(event) => setValue('address', event.target.value)}
-            />
-            <i>⌾</i>
-          </div>
-        </label>
-      </div>
-
-      <div className="merchant-fields">
-        <label className="form-field">
-          <span>
-            Nom du produit <b>*</b>
-          </span>
-          <div className="input-shell">
-            <input
-              type="text"
-              required
-              placeholder="Ex : Pain artisanal, Tomates cerises..."
-              value={values.title}
-              onChange={(event) => setValue('title', event.target.value)}
-            />
-          </div>
-        </label>
-
-        <label className="form-field">
-          <span>
-            Catégorie <b>*</b>
-          </span>
-          <div className="input-shell">
-            <Icon name="heart" />
-            <select
-              required
-              value={values.category}
-              onChange={(event) => setValue('category', event.target.value)}
-            >
-              <option value="" disabled>
-                Choisir une catégorie
-              </option>
-              {FOOD_CATEGORY_VALUES.map((category) => (
-                <option key={category} value={category}>
-                  {FOOD_CATEGORY_LABELS[category]}
-                </option>
-              ))}
-            </select>
-          </div>
-        </label>
-
-        <div className="form-field">
-          <span>
-            Prix Tsinjo <b>*</b>
-          </span>
-          <div className="price-fields">
-            <div className="input-shell">
-              <input
-                type="number"
-                min="0"
-                step="1"
-                required
-                placeholder="Ex : 1500"
-                value={values.price}
-                onChange={(event) => setValue('price', event.target.value)}
-              />
-              <i>Ar</i>
-            </div>
-            <div className="input-shell">
-              <input
-                type="number"
-                min="0"
-                step="1"
-                placeholder="Prix initial (optionnel)"
-                value={values.originalPrice}
-                onChange={(event) => setValue('originalPrice', event.target.value)}
-              />
-              <i>Ar</i>
-            </div>
-          </div>
-        </div>
-
-        <div className="form-field">
-          <span>
-            Quantité disponible <b>*</b>
-          </span>
-          <div className="quantity-row">
-            <div className="quantity-control">
-              <button type="button" onClick={() => setQuantity(quantity - 1)}>
-                −
-              </button>
-              <strong>{values.quantityAvailable || '1'}</strong>
-              <button type="button" onClick={() => setQuantity(quantity + 1)}>
-                <Icon name="plus" />
-              </button>
-            </div>
-            <div className="input-shell">
-              <select aria-label="Unité">
-                <option>Pièce(s)</option>
-                <option>Kilogramme(s)</option>
-                <option>Lot(s)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <label className="form-field">
-          <span>Description</span>
-          <textarea
-            placeholder="Décrivez votre produit (qualité, particularités...)"
-            value={values.description}
-            onChange={(event) => setValue('description', event.target.value)}
-          />
-        </label>
-      </div>
-
-      <div className="merchant-form-footer">
-        <p>
-          <Icon name="heart" /> En publiant ce produit, vous contribuez à lutter contre le gaspillage
-          alimentaire !
-        </p>
-        <button
-          type="submit"
-          className={`publish-button ${success !== null ? 'published' : ''}`}
-          disabled={submitting}
-        >
-          {submitting
-            ? 'Publication…'
-            : success !== null
-              ? <>Produit publié ! <Icon name="check" /></>
-              : <>Publier mon produit <Icon name="arrow" /></>}
-        </button>
-      </div>
-
-      {success !== null && (
-        <p role="status" className="publish-status">
-          Offre « {success} » publiée !
-        </p>
-      )}
-      {Object.entries(errors).map(([field, message]) =>
-        message === undefined ? null : (
-          <p key={field} role="alert" className="publish-error">
-            {message}
-          </p>
-        ),
-      )}
-    </form>
-  )
-}
-
-/** Route `/merchant` : publication d'offre dans le design de la maquette. */
+/** Route `/merchant` : « Mes offres » — en ligne, réservations reçues, terminées ; publication en modale. */
 export function MerchantDashboardPage() {
   const user = useAuthStore((state) => state.user)
-  const { shop, loading, error, reload } = useMyShop()
+  const { shop, loading: shopLoading, error: shopError, reload: reloadShop } = useMyShop()
+  const { online, received, finished, loading, error, reload } = useMyOffers()
+  const [tab, setTab] = useState<Tab>('online')
+  const [publishing, setPublishing] = useState(false)
+
+  const countOf = (offerId: string): number =>
+    received.filter((reservation) => reservation.offerId === offerId).length
+  const list = tab === 'online' ? online : finished
+  const failure = shopError ?? error
 
   return (
-    <div className="merchant-page">
-      <section className="merchant-hero frame">
-        <div className="merchant-hero-copy">
-          <h1>
-            Mes <span>produits</span> <LeafMark />
-          </h1>
-          <p>Donnez une seconde vie à vos invendus !</p>
-        </div>
-        <div className="merchant-hero-image">
-          <img
-            src={mesProduits}
-            alt="Produits frais proposés par un commerçant"
-          />
-        </div>
-      </section>
+    <div className="offers-page">
+      <OffersHero onPublish={user !== null && shop !== null ? () => setPublishing(true) : undefined} />
 
-      <section className="frame">
+      <section className="offers-content frame">
         {user === null ? (
-          <p>
-            Connectez-vous pour publier une offre.{' '}
-            <Link to="/login" className="font-semibold underline">
-              Se connecter
+          <div className="offers-empty">
+            <p>Connectez-vous pour publier et suivre vos offres.</p>
+            <Link to="/login" className="button">
+              <span>Se connecter</span> <Icon name="arrow" />
             </Link>
+          </div>
+        ) : failure !== null ? (
+          <p role="alert" className="offers-error">
+            {failure}
           </p>
-        ) : error !== null ? (
-          <p role="alert" className="font-semibold text-danger">
-            {error}
-          </p>
-        ) : loading ? (
-          <p>Chargement de votre boutique…</p>
+        ) : shopLoading ? (
+          <p aria-live="polite">Chargement de votre boutique…</p>
         ) : shop === null ? (
-          <MerchantShopForm key="new" shop={null} onSaved={reload} />
+          <MerchantShopForm key="new" shop={null} onSaved={reloadShop} />
         ) : (
-          <MakePublishForm shop={shop} isMerchant={user.role === 'MERCHANT'} />
+          <>
+            <Tabs
+              ariaLabel="Mes offres"
+              className="offers-tabs"
+              value={tab}
+              onChange={(id) => setTab(id as Tab)}
+              tabs={[
+                { id: 'online', label: <><Icon name="bag" /> En ligne</>, count: online.length },
+                { id: 'received', label: <><Icon name="calendar" /> Réservations reçues</>, count: received.length },
+                { id: 'finished', label: <><Icon name="check" /> Terminées</>, count: finished.length },
+              ]}
+            />
+            <div role="tabpanel" aria-busy={loading}>
+              {loading ? (
+                <p aria-live="polite">Chargement de vos offres…</p>
+              ) : tab === 'received' ? (
+                received.length === 0 ? <p className="offers-empty">{EMPTY.received}</p> : <ReceivedReservations reservations={received} />
+              ) : list.length === 0 ? (
+                <p className="offers-empty">{EMPTY[tab]}</p>
+              ) : (
+                <div className="offers-grid">
+                  {list.map((offer) => (
+                    <MyOfferCard key={offer.id} offer={offer} reservations={countOf(offer.id)} />
+                  ))}
+                </div>
+              )}
+            </div>
+            <PublishOfferModal
+              open={publishing}
+              onClose={() => setPublishing(false)}
+              shop={shop}
+              isMerchant={user.role === 'MERCHANT'}
+              onPublished={reload}
+            />
+          </>
         )}
       </section>
     </div>

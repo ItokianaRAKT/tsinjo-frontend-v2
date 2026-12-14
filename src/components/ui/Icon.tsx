@@ -27,6 +27,7 @@ const FILES = {
   home: 'home',
   tag: 'gallery',
   gallery: 'gallery',
+  camera: 'camera',
   apple: 'apple',
   carrot: 'cutlery',
   bread: 'gallery',
