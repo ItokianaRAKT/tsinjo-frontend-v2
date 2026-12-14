@@ -10,8 +10,8 @@ button, [role='button'] { user-select: none; -webkit-user-select: none; }
   --cream-2: #fdfaf2;
   --wine: #0e2e1c;
   --wine-dark: #07200f;
-  --coral: #a8431f;
-  --lime: #a9cc3b;
+  --coral: #3d5646;
+  --lime: #d8d9a4;
   --blush: #cfdccf;
   --line: #d9ceb6;
   background: var(--cream);
