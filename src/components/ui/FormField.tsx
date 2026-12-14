@@ -5,6 +5,8 @@ interface FieldControl {
   id: string
   'aria-invalid': boolean
   'aria-describedby': string | undefined
+  /** Nom accessible = le seul libellé (un bouton intégré au champ n'y est pas mêlé). */
+  'aria-labelledby': string
 }
 
 interface FormFieldProps {
@@ -22,11 +24,12 @@ export function FormField({ id, label, error, children }: FormFieldProps) {
 
   return (
     <label className="form-field" htmlFor={id}>
-      <span>{label}</span>
+      <span id={`${id}-label`}>{label}</span>
       {children({
         id,
         'aria-invalid': invalid,
         'aria-describedby': invalid ? errorId : undefined,
+        'aria-labelledby': `${id}-label`,
       })}
       {invalid && (
         <p id={errorId} role="alert" className="publish-error">
