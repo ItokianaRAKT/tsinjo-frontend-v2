@@ -1,24 +1,49 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import photo from '../../../assets/images/auth_market_crate.jpg'
+import { MakeLogo } from '../../figma/MakeUI'
+import { Icon } from '../../ui/Icon'
 
 interface AuthShellProps {
-  eyebrow: string
   title: string
   description: string
   children: ReactNode
 }
 
-/** Gabarit commun des écrans d'authentification, dans le style Make. */
-export function AuthShell({ eyebrow, title, description, children }: AuthShellProps) {
+const VALUES = ['Moins de gaspillage', 'Plus de solidarité', 'Une consommation plus responsable'] as const
+
+/** Gabarit plein écran des écrans d'authentification (design/connection.png). */
+export function AuthShell({ title, description, children }: AuthShellProps) {
   return (
-    <section className="section frame">
-      <div className="auth-card">
-        <header className="grid gap-3">
-          <p className="badge badge--blush">{eyebrow}</p>
-          <h1>{title}</h1>
-          <p className="text-[15px] font-medium text-ink-2">{description}</p>
-        </header>
-        <div className="panel">{children}</div>
-      </div>
-    </section>
+    <div className="auth-shell">
+      <aside className="auth-visual">
+        <img src={photo} alt="" />
+        <MakeLogo inverse />
+        <div className="auth-visual-copy">
+          <p className="auth-visual-title">
+            Ensemble, <em>réduisons le gaspillage alimentaire.</em>
+          </p>
+          <p>Des produits frais, une communauté engagée, un impact positif.</p>
+        </div>
+        <ul className="auth-values">
+          {VALUES.map((value) => (
+            <li key={value}>{value}</li>
+          ))}
+        </ul>
+      </aside>
+
+      <section className="auth-panel">
+        <Link to="/" className="auth-back">
+          <Icon name="back" /> Retour à l’accueil
+        </Link>
+        <div className="auth-card">
+          <header>
+            <h1>{title}</h1>
+            <p>{description}</p>
+          </header>
+          {children}
+        </div>
+      </section>
+    </div>
   )
 }

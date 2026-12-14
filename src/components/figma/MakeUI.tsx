@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuthStore } from '../../store'
+import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 
 /** Marque feuille commune aux écrans issus de la maquette Figma Make. */
@@ -22,7 +23,6 @@ export function MakeLogo({ inverse = false }: { inverse?: boolean }) {
       aria-label="Tsinjo, accueil"
     >
       <span>t</span>sinjo
-      <LeafMark />
     </Link>
   )
 }
@@ -74,7 +74,18 @@ export function ProfileAvatar() {
   )
 }
 
-/** Barre d'onglets fixe qui remplace la navigation masquée sur mobile. */
+/** Navigation canonique — définie par REDESIGN.md §5 et validée par l'utilisateur. */
+const NAV_ITEMS: readonly { to: string; label: string; end?: boolean }[] = [
+  { to: '/', label: 'Accueil', end: true },
+  { to: '/explorer', label: 'Explorer' },
+  { to: '/reservations', label: 'Mes réservations' },
+  { to: '/merchant', label: 'Mes offres' },
+  { to: '/profile', label: 'Profile' },
+]
+
+const navClass = ({ isActive }: { isActive: boolean }): string => (isActive ? 'nav-active' : '')
+
+/** Barre d'onglets fixe en bas d'écran, sous 760px. */
 export function MobileTabBar() {
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     `mobile-tab ${isActive ? 'mobile-tab--active' : ''}`
@@ -84,39 +95,108 @@ export function MobileTabBar() {
         <Icon name="search" /> Explorer
       </NavLink>
       <NavLink to="/reservations" className={tabClass}>
-        <Icon name="calendar" /> Réservations
+        <Icon name="calendar" /> Mes réservations
       </NavLink>
       <NavLink to="/merchant" className={tabClass}>
-        <Icon name="bag" /> Mes produits
+        <Icon name="bag" /> Mes offres
       </NavLink>
     </nav>
   )
 }
 
+function HeaderAuthActions() {
+  const user = useAuthStore((state) => state.user)
+  if (user !== null) {
+    return (
+      <Button to="/profile" variant="outline">
+        Mon profil
+      </Button>
+    )
+  }
+  return (
+    <>
+      <Button to="/login" variant="outline">
+        Se connecter
+      </Button>
+      <Button to="/register">S’inscrire</Button>
+    </>
+  )
+}
+
 export function MakeHeader({ className = '' }: { className?: string }) {
-  const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-active' : '')
+  const [open, setOpen] = useState(false)
+  const loggedIn = useAuthStore((state) => state.user !== null)
+
+  // Le panneau se referme à l'appui sur Échap ; la navigation depuis le
+  // panneau le referme via `onNavigate`.
+  useEffect(() => {
+    if (!open) return
+    const closeOnEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [open])
+
   return (
     <>
       <header className={`header ${className}`}>
         <div className="header-inner">
-          <MakeLogo />
+          <span onClick={() => setOpen(false)}>
+            <MakeLogo />
+          </span>
           <nav aria-label="Navigation principale">
-            <NavLink to="/" end className={navClass}>
-              Accueil
-            </NavLink>
-            <NavLink to="/explorer" className={navClass}>
-              Explorer
-            </NavLink>
-            <NavLink to="/reservations" className={navClass}>
-              Réservation
-            </NavLink>
-            <NavLink to="/merchant" className={navClass}>
-              Mes produits
-            </NavLink>
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
-          <ProfileAvatar />
+          <div className="header-actions">
+            <Link to="/explorer" className="header-search" aria-label="Rechercher une offre">
+              <Icon name="search" />
+            </Link>
+            {loggedIn ? (
+              <ProfileAvatar />
+            ) : (
+              <span className="header-auth">
+                <Button to="/login" variant="outline">
+                  Se connecter
+                </Button>
+                <Button to="/register">S’inscrire</Button>
+              </span>
+            )}
+            <button
+              type="button"
+              className="burger"
+              aria-expanded={open}
+              aria-controls="nav-overlay"
+              aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+              onClick={() => setOpen((isOpen) => !isOpen)}
+            >
+              <Icon name={open ? 'x' : 'menu'} />
+            </button>
+          </div>
         </div>
       </header>
+
+      {open && (
+        <div className="nav-overlay" id="nav-overlay">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={() => setOpen(false)}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <div className="nav-overlay-auth" onClick={() => setOpen(false)}>
+            <HeaderAuthActions />
+          </div>
+        </div>
+      )}
       <MobileTabBar />
     </>
   )
@@ -149,26 +229,27 @@ export function PageHead({ backTo, backLabel, title, description, children }: Pa
 export function MakeFooter() {
   return (
     <footer>
-      <div className="footer-wave frame">
+      <div className="footer-main frame">
         <div className="footer-brand">
           <MakeLogo inverse />
           <p>
-            Moins de gaspillage.
+            Moins de gaspillage,
             <br />
-            Plus de bonnes choses.
+            plus de partage.
           </p>
         </div>
+        <nav aria-label="Navigation du pied de page" className="footer-nav">
+          {NAV_ITEMS.map((item) => (
+            <Link key={item.to} to={item.to}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </div>
       <div className="legal frame">
-        <span>© 2025 Tsinjo. Tous droits réservés.</span>
-        <span>
-          Mentions légales | Politique de confidentialité | Conditions d’utilisation
-        </span>
-      </div>
-      <div className="footer-plant" aria-hidden="true">
-        <i />
-        <i />
-        <i />
+        <span>© 2026 Tsinjo. Tous droits réservés.</span>
+        <span>Mentions légales | Politique de confidentialité | Conditions d’utilisation</span>
+        <span>Antananarivo · Madagascar</span>
       </div>
     </footer>
   )

@@ -49,11 +49,10 @@ export function VerifyPhonePage() {
   if (phone === '') {
     return (
       <AuthShell
-        eyebrow="Vérification"
         title="Aucun numéro à vérifier"
         description="Inscrivez-vous d'abord pour recevoir un code par SMS."
       >
-        <Link to="/register" className="font-semibold text-leaf">
+        <Link to="/register" className="auth-link">
           Créer un compte
         </Link>
       </AuthShell>
@@ -62,12 +61,11 @@ export function VerifyPhonePage() {
 
   return (
     <AuthShell
-      eyebrow="Vérification"
       title="Vérifiez votre téléphone"
       description={`Un code à 6 caractères a été envoyé par SMS au ${phone}. Il expire au bout de 10 minutes.`}
     >
       {canSimulate ? (
-        <form noValidate onSubmit={handleSubmit} className="grid">
+        <form noValidate onSubmit={handleSubmit}>
           {failure !== null && (
             <p role="alert" className="notice notice--alert mb-4">
               {failure}
@@ -85,7 +83,7 @@ export function VerifyPhonePage() {
             onChange={setCode}
           />
 
-          <button type="submit" className="button" disabled={pending}>
+          <button type="submit" className="button auth-submit" disabled={pending}>
             {pending ? 'Vérification…' : 'Simuler la vérification SMS'}
           </button>
 
@@ -96,10 +94,10 @@ export function VerifyPhonePage() {
           </p>
         </form>
       ) : (
-        <p className="text-ink-2">
+        <p className="auth-switch">
           La vérification est confirmée automatiquement par le fournisseur SMS. Une fois le SMS
           reçu,{' '}
-          <Link to="/login" className="font-semibold text-leaf">
+          <Link to="/login" className="auth-link">
             connectez-vous
           </Link>
           .

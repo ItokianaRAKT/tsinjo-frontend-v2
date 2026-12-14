@@ -4,6 +4,13 @@ import {
   UploadOfferImagesResponseSchema,
 } from '../src/schemas/publish.schema.ts'
 
+// Dates relatives au lancement : des valeurs figées expirent et font échouer le test.
+const inDays = (days) => {
+  const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
 const base = {
   title: 'Pain du soir',
   description: 'Pain de la journée.',
@@ -15,8 +22,8 @@ const base = {
   quartier: 'Analakely',
   latitude: '-18.9',
   longitude: '47.5',
-  expirationDate: '2026-12-02T18:00',
-  pickupDeadline: '2026-12-01T12:00',
+  expirationDate: inDays(2),
+  pickupDeadline: inDays(1),
 }
 
 const valid = PublishOfferFieldsSchema.parse(base)
@@ -26,7 +33,7 @@ assert.equal(valid.expirationDate.endsWith('Z'), true)
 
 const reversed = PublishOfferFieldsSchema.safeParse({
   ...base,
-  pickupDeadline: '2026-12-03T12:00',
+  pickupDeadline: inDays(3),
 })
 assert.equal(reversed.success, false)
 if (!reversed.success) {

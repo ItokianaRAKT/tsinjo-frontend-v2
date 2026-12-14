@@ -1,0 +1,329 @@
+/* Design system partagé — chargé en dernier : ses règles l'emportent sur
+ * les styles legacy de `make-base.css` / `make-pages.css` à spécificité égale. */
+
+/* --- Sur-titre de section --------------------------------------------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.eyebrow::after {
+  content: '';
+  width: 44px;
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* --- En-tête de section ------------------------------------------------ */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.section-head-copy {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.section-head h2 {
+  margin: 0;
+}
+.section-head p {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--color-ink-2);
+}
+.section-head-action {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+/* --- Bouton fantôme (variante du primitif Button) ---------------------- */
+.figma-page .button--ghost {
+  border-color: transparent;
+  color: var(--wine);
+  background: transparent;
+  font-weight: 600;
+}
+.figma-page .button--ghost:hover {
+  background: var(--color-paper-2);
+}
+
+/* --- Badges de statut -------------------------------------------------- */
+/* Une seule règle par ton : fond teinté + texte sémantique, sauf `danger`
+ * qui reste plein pour que la polarité (foncé/clair) distingue l'erreur des
+ * autres états même en vision déficiente. Le libellé et l'icône portent
+ * l'information, la couleur ne fait que la renforcer. */
+.figma-page .badge--neutral {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+.figma-page .badge--success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.figma-page .badge--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.figma-page .badge--info {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+.figma-page .badge--danger {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+}
+.figma-page .badge .papicon {
+  flex: none;
+}
+
+/* --- Onglets segmentés ------------------------------------------------- */
+.figma-page .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.figma-page .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--wine);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.figma-page .tab:hover {
+  border-color: var(--wine);
+  background: var(--color-paper-2);
+}
+.figma-page .tab--active {
+  border-color: var(--wine);
+  color: #fff;
+  background: var(--wine);
+}
+.figma-page .tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 700;
+}
+.figma-page .tab:not(.tab--active) .tab-count {
+  background: var(--color-paper-2);
+}
+
+/* --- Overlay modal ----------------------------------------------------- */
+.modal {
+  /* Le preflight Tailwind remet les marges à 0 : on rend au <dialog> son centrage natif. */
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+.modal::backdrop {
+  background: rgba(7, 32, 15, 0.55);
+  backdrop-filter: blur(2px);
+}
+.modal-panel {
+  width: min(34rem, 92vw);
+  max-height: min(88dvh, 900px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 26px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+  overflow-y: auto;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.modal-head h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.modal-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  color: var(--wine);
+  background: transparent;
+  cursor: pointer;
+}
+.modal-close:hover {
+  background: var(--color-paper-2);
+}
+.modal-body {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+/* --- Header adaptatif : la navigation complète tient à partir de ~1080px,
+ * en dessous elle se replie dans le panneau burger. -------------------- */
+@media (max-width: 1080px) {
+  .figma-page .header nav {
+    display: none;
+  }
+  .figma-page .burger {
+    display: grid;
+  }
+  .figma-page .header-auth {
+    display: none;
+  }
+}
+
+/* --- Navigation mobile (panneau plein écran) --------------------------- */
+.figma-page .nav-overlay {
+  position: fixed;
+  inset: 56px 0 0;
+  z-index: 790;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 28px var(--spacing-pad) 40px;
+  background: var(--cream);
+  overflow-y: auto;
+}
+.figma-page .nav-overlay a {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--wine);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  font-weight: 600;
+  text-decoration: none;
+}
+.figma-page .nav-overlay a:last-of-type {
+  border-bottom: 0;
+}
+.figma-page .nav-overlay .nav-overlay-auth {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* --- Focus des champs de formulaire ------------------------------------ */
+/* Les coquilles réinitialisent `outline` : c'est elles qui dessinent l'anneau,
+ * pour qu'il entoure le champ entier plutôt que la zone de saisie. */
+.input-shell :is(input, select, textarea):focus-visible,
+.explorer-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.input-shell:focus-within,
+.explorer-search:focus-within {
+  border-color: var(--color-focus);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+textarea:focus-visible {
+  border-color: var(--color-focus);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* La région principale prend le focus au changement de route : pas d'anneau. */
+.main-content:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* --- États désactivés --------------------------------------------------- */
+/* Les composants inactifs sont exemptés des seuils de contraste (WCAG 1.4.3) :
+ * on marque l'invalidité par l'opacité et le curseur, jamais par la couleur
+ * seule. Les effets de survol sont neutralisés par `:not(:disabled)`. */
+.figma-page button:disabled,
+.figma-page input:disabled,
+.figma-page select:disabled,
+.figma-page textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* --- Survol des contrôles ------------------------------------------------ */
+/* Règle unique : un fond teinté doux, perceptible quel que soit le déficit de
+ * vision. Les états actifs (`.active`, `.filled`, `aria-pressed`) et les
+ * contrôles désactivés sont exclus : ils sont déjà portés par un remplissage
+ * plein ou par l'opacité. */
+.figma-page
+  :is(.filters button, .reservation-tabs button, .quantity-control button, .pagination button, .map-close, .reservation-action button, .favorite, .photo-dropzone)
+  :not(.active, .tab--active, .filled, [aria-pressed='true'], :disabled):hover {
+  background: var(--color-paper-2);
+}
+
+/* --- Carte Leaflet ------------------------------------------------------ */
+/* Le pin est identifié par sa forme (losange) et son contour crème, pas par
+ * sa teinte : lisible sur tuiles claires comme sombres. Toutes les offres
+ * partagent le même pin — l'information est portée par la popup et par la
+ * liste synchronisée, jamais par la couleur du marqueur. */
+.map-pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--color-leaf);
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 2px 6px rgba(14, 46, 28, 0.3);
+}
+.map-popup {
+  display: grid;
+  gap: 4px;
+  min-width: 180px;
+}
+.map-popup img {
+  width: 100%;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-field);
+}
+.map-popup-badge {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-lime);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.map-popup a {
+  color: var(--color-leaf);
+  font-weight: 600;
+}

@@ -29,11 +29,13 @@ function App() {
           <Route path="/merchant" element={<MerchantDashboardPage />} />
           <Route path="/merchants/:id" element={<MerchantPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+        <Route element={<MainLayout bare />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/verify-phone" element={<VerifyPhonePage />} />
-          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

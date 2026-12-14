@@ -14,7 +14,7 @@ interface LocationPickerMapProps {
 function pinIcon(): L.DivIcon {
   return L.divIcon({
     className: '',
-    html: '<span style="display:block;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#a8431f;border:2px solid #f6efe1;box-shadow:0 2px 6px rgba(0,0,0,.3)"></span>',
+    html: '<span class="map-pin"></span>',
     iconSize: [22, 22],
     iconAnchor: [11, 22],
   })
@@ -109,7 +109,7 @@ export function LocationPickerMap({
         Utiliser ma position actuelle
       </button>
       {geoError !== null && (
-        <p role="alert" className="text-sm font-semibold text-warn">
+        <p role="alert" className="text-sm font-semibold text-danger">
           {geoError}
         </p>
       )}

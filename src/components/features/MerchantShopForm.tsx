@@ -125,7 +125,7 @@ export function MerchantShopForm({ shop, onSaved }: MerchantShopFormProps) {
         <NumberField id="longitude" label="Longitude" min={-180} value={values.longitude} error={errors.longitude} onChange={set('longitude')} />
       </div>
 
-      {errors.form !== undefined && <p role="alert" className="mt-4 font-semibold text-warn">{errors.form}</p>}
+      {errors.form !== undefined && <p role="alert" className="mt-4 font-semibold text-danger">{errors.form}</p>}
       {saved && (
         <p role="status" className="mt-4 flex items-center gap-2 font-semibold text-leaf">
           <Icon name="check" />

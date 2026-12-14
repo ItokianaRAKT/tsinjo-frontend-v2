@@ -22,7 +22,11 @@ const linkClass = (isActive: boolean, mobileOnly = false): string =>
   [
     'font-serif text-[2.4rem] font-bold no-underline lg:border-b-2 lg:font-sans lg:text-[0.95rem] lg:font-medium',
     mobileOnly ? 'lg:hidden' : '',
-    isActive ? 'text-lime lg:border-lime lg:text-ink' : 'text-paper lg:border-transparent lg:text-ink',
+    // Mobile (fond encre) : lime sur encre. Desktop (papier) : soulignement
+    // encre + graisse — l'onglet actif ne repose jamais sur la seule couleur.
+    isActive
+      ? 'text-lime lg:border-ink lg:text-ink lg:font-semibold'
+      : 'text-paper lg:border-transparent lg:text-ink',
   ].join(' ')
 
 /**

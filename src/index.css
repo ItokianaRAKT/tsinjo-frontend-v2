@@ -31,15 +31,43 @@
   /* Palette */
   --color-paper: #f6efe1;
   --color-paper-2: #efe6d3;
+  --color-surface: #fdfaf2;
   --color-ink: #0e2e1c;
   --color-ink-2: #3d5646;
   --color-leaf: #1d7a3a;
-  --color-lime: #a9cc3b;
+  --color-lime: #d8d9a4;
   --color-line: #d9ceb6;
-  --color-warn: #a8431f;
+  --color-success: #4c6512;
   --color-search: #fbf7ee;
   --color-mint: #cfdccf;
   --color-tint: #6f9a4b;
+  --color-star: #7d5c00;
+
+  /* États sémantiques : une seule source de vérité pour success / warning /
+   * danger / info. Chaque paire texte-fond est vérifiée en WCAG 2.2 AA par
+   * `npm run test:a11y`, en vision normale comme sous protanopie,
+   * déutranopie et tritanopie. `danger` est le seul rempli (texte blanc) :
+   * cette différence de polarité survit aux déficits de vision, au même titre
+   * que les icônes et les libellés — la couleur n'est jamais le seul signal. */
+  --color-success-bg: #e2ebd3;
+  --color-warning: #875100;
+  --color-warning-bg: #f6e5c4;
+  --color-danger: #a3231b;
+  --color-danger-bg: #f8dcd8;
+  --color-danger-hover: #7f1c14;
+  --color-on-danger: #ffffff;
+  --color-info: #17546f;
+  --color-info-bg: #d9e8f1;
+
+  /* Anneau de focus deux tons : l'anneau sombre tient sur fond clair, le halo
+   * clair sur fond sombre (footer, bandeau, panneau burger) — ≥3:1 des deux
+   * côtés, exigences WCAG 1.4.11 et 2.4.7. */
+  --color-focus: #0e2e1c;
+  --color-focus-halo: #ffffff;
+
+  /* Contours des contrôles (boutons, champs, filtres) : ≥3:1 sur les fonds
+   * clairs. `--color-line` reste le filet décoratif, sous le seuil. */
+  --color-line-strong: #8a7c5e;
 
   /* Échelle typographique des titres */
   --text-h1: clamp(2.7rem, 8.5vw, 5.6rem);
@@ -51,6 +79,20 @@
   --text-h3: 1.35rem;
   --text-h3--line-height: 1.15;
   --text-h3--letter-spacing: -0.02em;
+
+  /* Échelle typographique du corps */
+  --text-detail: 0.875rem;
+  --text-detail--line-height: 1.5;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  /* Formes & élévations : deux rayons et deux ombres, pas davantage. */
+  --radius-card: 16px;
+  --radius-field: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(14, 46, 28, 0.06), 0 14px 30px -22px rgba(14, 46, 28, 0.45);
+  --shadow-pop: 0 24px 60px -30px rgba(14, 46, 28, 0.55);
 
   /* Gouttière responsive (équivalent de `--pad` dans la maquette) */
   --spacing-pad: clamp(1.25rem, 5vw, 4.5rem);
@@ -74,7 +116,7 @@
   h2,
   h3 {
     font-family: var(--font-serif);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.02;
     letter-spacing: -0.02em;
   }
@@ -92,9 +134,13 @@
     line-height: 1.15;
   }
 
+  /* Anneau de focus deux tons (voir les tokens) : visible sur papier comme
+   * sur les sections sombres. Les champs déléguent l'anneau à leur coquille
+   * (`.input-shell:focus-within`, système.css). */
   :focus-visible {
-    outline: 2px solid var(--color-leaf);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-focus-halo);
   }
 }
 

@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { FormField } from './FormField'
+import { Icon, type IconName } from './Icon'
 
 interface ControlProps {
   id: string
@@ -15,6 +17,8 @@ interface TextFieldProps extends ControlProps {
   /** `email`/`password` pour les formulaires d'authentification. */
   type?: 'email' | 'password' | 'datetime-local'
   autoComplete?: string
+  /** Icône décorative en tête de champ. */
+  icon?: IconName
 }
 
 interface NumberFieldProps extends ControlProps {
@@ -42,7 +46,9 @@ export function TextField({
   multiline = false,
   type,
   autoComplete,
+  icon,
 }: TextFieldProps) {
+  const [revealed, setRevealed] = useState(false)
   return (
     <FormField id={id} label={label} error={error}>
       {(control) =>
@@ -57,15 +63,27 @@ export function TextField({
           />
         ) : (
           <div className="input-shell">
+            {icon !== undefined && <Icon name={icon} />}
             <input
               {...control}
-              type={type}
+              type={type === 'password' && revealed ? 'text' : type}
               value={value}
               maxLength={maxLength}
               placeholder={placeholder}
               autoComplete={autoComplete}
               onChange={(event) => onChange(event.target.value)}
             />
+            {type === 'password' && (
+              <button
+                type="button"
+                className="input-reveal"
+                aria-pressed={revealed}
+                aria-label={revealed ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                onClick={() => setRevealed((value) => !value)}
+              >
+                <Icon name={revealed ? 'unlock' : 'lock'} />
+              </button>
+            )}
           </div>
         )
       }

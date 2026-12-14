@@ -36,7 +36,7 @@ export function ProfileForm() {
       />
 
       {errors.form !== undefined && (
-        <p role="alert" className="mb-4 font-semibold text-warn">
+        <p role="alert" className="mb-4 font-semibold text-danger">
           {errors.form}
         </p>
       )}
