@@ -46,18 +46,17 @@ try {
   )
 
   await page.getByRole('button', { name: /Découvrir les offres/ }).click()
-  await page.getByRole('heading', { name: /Découvrir/ }).waitFor()
+  await page.getByRole('heading', { name: /Explorer les offres/ }).waitFor()
   expect(new URL(page.url()).pathname === '/explorer', 'bouton hero -> catalogue')
-  expect((await page.locator('.category-list').count()) === 0, 'catégories hors grille')
-  await page.getByRole('button', { name: /Toutes catégories/ }).click()
-  expect((await page.locator('.category-menu [role="menuitem"]').count()) === 11, 'catégories dans le filtre')
-  expect((await page.locator('.search-field').count()) === 1, 'champ de recherche Make')
+  expect((await page.getByRole('radio').count()) === 11, 'catégories dans le panneau de filtres')
+  expect((await page.locator('.explorer-search').count()) === 1, 'champ de recherche')
   expect(
-    (await page.locator('.catalog-intro-photo').getAttribute('src')).includes('exploration_page-'),
-    'photo locale découverte',
+    (await page.locator('.explorer-hero-photo').getAttribute('src')).includes('explorer_hero_carrots-'),
+    'photo locale explorer',
   )
+  expect((await page.locator('.explorer-map .leaflet-container').count()) === 1, 'carte Leaflet intégrée')
   expect(
-    (await page.locator('.catalog-grid, .empty-state').count()) > 0,
+    (await page.locator('.explorer-grid, .explorer-empty').count()) > 0,
     'grille ou état vide du catalogue',
   )
   expect((await page.locator('.pagination').count()) === 0, 'pagination masquée sans page suivante')
