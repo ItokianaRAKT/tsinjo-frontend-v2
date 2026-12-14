@@ -62,11 +62,10 @@ export function RegisterPage() {
 
   return (
     <AuthShell
-      eyebrow="Inscription"
       title="Rejoindre Tsinjo"
       description="Créez votre compte : un code à 6 caractères vous sera envoyé par SMS pour vérifier votre numéro."
     >
-      <form noValidate onSubmit={handleSubmit} className="grid">
+      <form noValidate onSubmit={handleSubmit}>
         {failure !== null && (
           <p role="alert" className="notice notice--alert mb-4">
             {failure}
@@ -80,6 +79,7 @@ export function RegisterPage() {
           error={errors.fullName}
           maxLength={100}
           autoComplete="name"
+          icon="user"
           onChange={setFullName}
         />
         <TextField
@@ -89,6 +89,7 @@ export function RegisterPage() {
           error={errors.phone}
           placeholder="+261341234567"
           autoComplete="tel"
+          icon="phone"
           onChange={setPhone}
         />
         <TextField
@@ -98,6 +99,7 @@ export function RegisterPage() {
           value={email}
           error={errors.email}
           autoComplete="email"
+          icon="mail"
           onChange={setEmail}
         />
         <TextField
@@ -107,6 +109,7 @@ export function RegisterPage() {
           value={password}
           error={errors.password}
           autoComplete="new-password"
+          icon="lock"
           onChange={setPassword}
         />
         <SelectField
@@ -118,14 +121,14 @@ export function RegisterPage() {
           onChange={(value) => setRole(value === 'MERCHANT' ? 'MERCHANT' : 'USER')}
         />
 
-        <button type="submit" className="button" disabled={pending}>
+        <button type="submit" className="button auth-submit" disabled={pending}>
           {pending ? 'Création…' : 'Créer mon compte'}
         </button>
       </form>
 
-      <p className="text-ink-2">
+      <p className="auth-switch">
         Déjà inscrit ?{' '}
-        <Link to="/login" className="font-semibold text-leaf">
+        <Link to="/login" className="auth-link">
           Se connecter
         </Link>
       </p>

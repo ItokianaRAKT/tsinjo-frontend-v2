@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthShell } from '../components/features/auth/AuthShell'
 import { TextField } from '../components/ui/FormControls'
+import { Icon } from '../components/ui/Icon'
 import { authErrorMessage } from '../lib/authErrors'
 import { mapIssues, type ZodIssue } from '../lib/zodIssues'
 import { LoginPayloadSchema } from '../schemas/auth.schema'
@@ -49,9 +50,8 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      eyebrow="Connexion"
-      title="Bon retour sur Tsinjo"
-      description="Connectez-vous avec votre numéro de téléphone ou votre e-mail."
+      title="Se connecter"
+      description="Accédez à votre compte Tsinjo avec votre téléphone ou votre e-mail."
     >
       {verified && (
         <p role="status" className="notice">
@@ -59,7 +59,7 @@ export function LoginPage() {
         </p>
       )}
 
-      <form noValidate onSubmit={handleSubmit} className="grid">
+      <form noValidate onSubmit={handleSubmit}>
         {failure !== null && (
           <p role="alert" className="notice notice--alert mb-4">
             {failure}
@@ -72,6 +72,8 @@ export function LoginPage() {
           value={identifier}
           error={errors.identifier}
           autoComplete="username"
+          icon="mail"
+          placeholder="vous@exemple.com ou +261…"
           onChange={setIdentifier}
         />
         <TextField
@@ -81,20 +83,23 @@ export function LoginPage() {
           value={password}
           error={errors.password}
           autoComplete="current-password"
+          icon="lock"
+          placeholder="Votre mot de passe"
           onChange={setPassword}
         />
 
-        <Link to="/forgot-password" className="justify-self-start text-[13px] font-semibold text-leaf">
+        <Link to="/forgot-password" className="auth-link auth-forgot">
           Mot de passe oublié ?
         </Link>
-        <button type="submit" className="button" disabled={pending}>
-          {pending ? 'Connexion…' : 'Se connecter'}
+        <button type="submit" className="button auth-submit" disabled={pending}>
+          <span>{pending ? 'Connexion…' : 'Se connecter'}</span>
+          <Icon name="arrow" />
         </button>
       </form>
 
-      <p className="text-ink-2">
-        Pas encore de compte ?{' '}
-        <Link to="/register" className="font-semibold text-leaf">
+      <p className="auth-switch">
+        Vous n’avez pas de compte ?
+        <Link to="/register" className="auth-link">
           Créer un compte
         </Link>
       </p>

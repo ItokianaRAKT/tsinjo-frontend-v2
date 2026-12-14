@@ -15,11 +15,10 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      eyebrow="Récupération"
       title="Mot de passe oublié ?"
       description="Saisissez votre e-mail ou votre numéro de téléphone pour réinitialiser votre mot de passe."
     >
-      <form noValidate onSubmit={handleSubmit} className="grid">
+      <form noValidate onSubmit={handleSubmit}>
         <TextField
           id="recovery-identifier"
           label="E-mail ou numéro de téléphone"
@@ -27,7 +26,7 @@ export function ForgotPasswordPage() {
           value={identifier}
           onChange={setIdentifier}
         />
-        <button type="submit" className="button">
+        <button type="submit" className="button auth-submit">
           Envoyer le lien
         </button>
       </form>
@@ -37,8 +36,8 @@ export function ForgotPasswordPage() {
           Si un compte correspond, un lien vous sera envoyé par e-mail ou par SMS.
         </p>
       )}
-      <p className="mt-4 text-ink-2">
-        <Link to="/login" className="font-semibold text-leaf">
+      <p className="auth-switch">
+        <Link to="/login" className="auth-link">
           Retour à la connexion
         </Link>
       </p>
