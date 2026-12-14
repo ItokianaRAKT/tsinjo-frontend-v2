@@ -116,7 +116,7 @@
   h2,
   h3 {
     font-family: var(--font-serif);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.02;
     letter-spacing: -0.02em;
   }
