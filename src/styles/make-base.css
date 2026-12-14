@@ -91,13 +91,9 @@ button, [role='button'] { user-select: none; -webkit-user-select: none; }
 .figma-page .promise-strip .frame { display: flex; align-items: center; gap: 18px; }
 .figma-page .promise-strip .leaf-mark { margin-left: auto; transform: rotate(15deg); }
 .figma-page .tiny-leaf { color: var(--lime); font-size: 20px; }
-.figma-page .filters button .papicon { font-size: 14px; }
 .figma-page .stars { display: inline-flex; gap: 2px; }
 .figma-page .section-heading { display: flex; align-items: center; gap: 28px; margin-bottom: 22px; }
 .figma-page .section-heading h2 { flex: none; }
-.figma-page .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-.figma-page .filters button { border: 1px solid var(--color-line-strong); color: var(--wine); background: transparent; padding: 9px 15px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; }
-.figma-page .filters button.active { color: #fff; background: var(--wine); border-color: var(--wine); }
 .figma-page .all-link { margin-left: auto; padding: 0; border: 0; background: transparent; color: inherit; text-decoration: underline; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .figma-page .offer-grid { display: grid; grid-template-columns: 1.12fr 1.12fr 1.22fr .62fr; gap: 18px; align-items: stretch; }
 .figma-page .offer-card { background: var(--cream-2); border-radius: 18px; overflow: hidden; box-shadow: 0 8px 18px rgba(14,46,28,.08); min-width: 0; }
