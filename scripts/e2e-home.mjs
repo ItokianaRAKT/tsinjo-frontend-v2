@@ -73,13 +73,13 @@ try {
   )
 
   await page.locator('.header').getByRole('link', { name: 'Mes offres', exact: true }).click()
-  await page.getByRole('heading', { name: /Mes produits/ }).waitFor()
+  await page.getByRole('heading', { name: /Mes offres, mon impact/ }).waitFor()
   expect(
-    (await page.locator('.merchant-hero-image img').getAttribute('src')).includes('mes_produits-'),
-    'photo locale mes produits',
+    (await page.locator('.offers-hero-photo').getAttribute('src')).includes('offers_hero_crate-'),
+    'photo locale mes offres',
   )
   expect(
-    (await page.locator('.merchant-page section.frame a[href="/login"]').count()) === 1,
+    (await page.locator('.offers-content a[href="/login"]').count()) === 1,
     'accès protégé',
   )
   expect((await page.locator('footer').count()) === 1, 'pied de page sur /merchant')
