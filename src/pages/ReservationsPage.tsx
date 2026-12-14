@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import reservationPage from '../assets/images/reservation_page.png'
+import heroPhoto from '../assets/images/reservations_hero_basket.jpg'
 import { LeafMark } from '../components/figma/MakeUI'
 import { ReservationCard } from '../components/features/ReservationCard'
 import { ReviewForm } from '../components/features/ReviewForm'
@@ -48,23 +48,20 @@ export function ReservationsPage() {
 
   return (
     <div className="reservations-page">
-      <section className="reservations-hero frame">
-        <div className="reservations-hero-copy">
-          <p className="catalog-kicker">Suivi des paniers</p>
+      <section className="reservations-hero">
+        <div className="reservations-hero-copy frame">
+          <span className="eyebrow">Suivi des paniers</span>
           <h1>
-            Mes
-            <br />
-            <span>réservations</span> <LeafMark />
+            Mes <em>réservations</em>
+            <LeafMark />
           </h1>
-          <p>
-            Retrouvez vos réservations en cours,
-            <br />
-            confirmées ou passées, en un seul endroit.
-          </p>
+          <p>Retrouvez vos réservations en cours, confirmées ou passées, en un seul endroit.</p>
         </div>
-        <div className="reservations-hero-image">
-          <img src={reservationPage} alt="Produits locaux sur un étal de marché" />
-        </div>
+        <img
+          className="reservations-hero-photo wave-photo"
+          src={heroPhoto}
+          alt="Panier de légumes frais sur un marché"
+        />
       </section>
 
       <section className="reservations-content frame">
