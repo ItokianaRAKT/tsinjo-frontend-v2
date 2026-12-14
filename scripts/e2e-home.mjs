@@ -91,12 +91,16 @@ try {
     expect((await page.getByText(label, { exact: false }).count()) === 0, `footer sans ${label}`)
   }
 
+  // Authentification : plein écran, sans en-tête ni pied (design/connection.png).
+  for (const path of ['/login', '/forgot-password', '/register', '/verify-phone']) {
+    await page.goto(`${BASE_URL}${path}`)
+    await page.locator('.auth-shell .auth-card h1').waitFor()
+    expect((await page.locator('.header, footer').count()) === 0, `auth plein écran sur ${path}`)
+    expect((await page.locator('.auth-back[href="/"]').count()) === 1, `retour accueil sur ${path}`)
+  }
+
   // Écrans secondaires : même canvas, même en-tête, mêmes tokens.
   const secondary = [
-    ['/login', '.auth-card'],
-    ['/forgot-password', '.auth-card'],
-    ['/register', '.auth-card'],
-    ['/verify-phone', '.auth-card'],
     ['/profile', '.page-head'],
     ['/offers/00000000-0000-0000-0000-000000000000', '.notice'],
     ['/merchants/inconnu', '.page-head'],

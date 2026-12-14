@@ -111,10 +111,6 @@ button, [role='button'] { user-select: none; -webkit-user-select: none; }
 .figma-page .badge--blush { background: var(--blush); }
 .figma-page .stack { display: grid; gap: 24px; }
 .figma-page .profile-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 30px; }
-.figma-page .auth-card { display: grid; gap: 22px; width: min(100%, 520px); margin-inline: auto; }
-.figma-page .auth-card h1 { font-size: clamp(38px, 5vw, 58px); }
-.figma-page .auth-card form { display: grid; gap: 18px; }
-.figma-page .auth-card .button { margin-top: 8px; }
 .figma-page .notice { padding: 16px 20px; border-radius: 18px; background: var(--blush); font-size: 14px; font-weight: 600; }
 .figma-page .notice--alert { background: rgba(255,90,79,.14); color: #9d2c25; }
 @media (max-width: 900px) {

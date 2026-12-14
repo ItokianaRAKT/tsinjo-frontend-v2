@@ -39,6 +39,7 @@ const FILES = {
   mail: 'mail',
   phone: 'phone',
   lock: 'lock',
+  unlock: 'unlock',
   star: 'star',
   'arrow-right': 'arrow-right',
   'arrow-left': 'arrow-left',
@@ -48,7 +49,7 @@ const FILES = {
   'map-pin': 'map-pin',
 } as const
 
-type IconName = keyof typeof FILES
+export type IconName = keyof typeof FILES
 
 interface IconProps {
   name: IconName
