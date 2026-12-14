@@ -22,15 +22,27 @@ const STATUS_LABEL: Record<ReservationStatus, string> = {
   CANCELLED_BY_CREATOR: 'Annulée par le vendeur',
 }
 
-function statusOf(reservation: Reservation, role: 'buyer' | 'creator'): { label: string; className: string } {
-  if (role === 'creator' && reservation.status === 'PENDING' && !reservation.creatorConfirmed) {
-    return { label: 'Nouvelle', className: 'new' }
-  }
-  if (reservation.status === 'COMPLETED') return { label: 'Récupérée', className: 'delivery' }
-  return { label: STATUS_LABEL[reservation.status], className: '' }
+type Status = {
+  label: string
+  tone: 'info' | 'accent' | 'success' | 'danger' | 'neutral'
+  icon: 'bell' | 'clock' | 'check' | 'x'
 }
 
-/** Carte de réservation du Make, branchée sur les actions de validation API. */
+function statusOf(reservation: Reservation, role: 'buyer' | 'creator'): Status {
+  if (role === 'creator' && reservation.status === 'PENDING' && !reservation.creatorConfirmed) {
+    return { label: 'Nouvelle', tone: 'info', icon: 'bell' }
+  }
+  if (reservation.status === 'PENDING') return { label: 'À récupérer', tone: 'accent', icon: 'clock' }
+  if (reservation.status === 'COMPLETED') return { label: 'Récupérée', tone: 'success', icon: 'check' }
+  if (reservation.status === 'NO_SHOW') return { label: 'Non récupérée', tone: 'danger', icon: 'x' }
+  return { label: STATUS_LABEL[reservation.status], tone: 'neutral', icon: 'x' }
+}
+
+function quantityLabel(quantity: number): string {
+  return quantity > 1 ? `${quantity} articles réservés` : '1 article réservé'
+}
+
+/** Carte de réservation : statut, informations de retrait et actions API. */
 export function ReservationCard({
   reservation,
   role,
@@ -45,6 +57,8 @@ export function ReservationCard({
   const pending = reservation.status === 'PENDING'
   const status = statusOf(reservation, role)
   const originalPrice = reservation.offer.originalPrice
+  const place = reservation.offer.quartier ?? reservation.offer.address
+  const counterpart = role === 'creator' ? reservation.buyer.fullName : 'Votre réservation'
 
   const run = async (action: (id: string) => Promise<void>): Promise<void> => {
     setBusy(true)
@@ -65,36 +79,48 @@ export function ReservationCard({
           label={`Photo · ${reservation.offer.title}`}
           variant={variantOf(reservation.offer.category)}
         />
-        <span className={`reservation-status ${status.className}`}>
-          <Icon name="check" /> {status.label}
+        <span className={`reservation-status ${status.tone}`}>
+          <Icon name={status.icon} /> {status.label}
         </span>
       </div>
 
       <div className="reservation-details">
+        <p className="reservation-card-kicker">
+          {role === 'creator' ? 'Demande reçue' : 'Panier réservé'}
+        </p>
         <h3>{reservation.offer.title}</h3>
-        <p className="shop-name">
-          {role === 'creator' ? reservation.buyer.fullName : 'Votre réservation'}
-        </p>
-        <p>
-          <Icon name="pin" /> {reservation.offer.quartier ?? reservation.offer.address}
-        </p>
-        <p>
-          <Icon name="calendar" /> {formatDateTime(reservation.estimatedPickupTime)}
-        </p>
-        <p>
-          <Icon name="bag" /> {role === 'creator' ? 'Réservation reçue' : 'Réservation effectuée'}
-        </p>
-        <p>
-          <Icon name={reservation.buyerConfirmed ? 'check' : 'x'} /> Acheteur ·{' '}
-          <Icon name={reservation.creatorConfirmed ? 'check' : 'x'} /> Vendeur
-        </p>
+        <p className="shop-name">{counterpart}</p>
+
+        <div className="reservation-meta">
+          <p>
+            <Icon name="pin" /> {place}
+          </p>
+          <p>
+            <Icon name="calendar" /> {formatDateTime(reservation.estimatedPickupTime)}
+          </p>
+          <p>
+            <Icon name="bag" /> {quantityLabel(reservation.quantity)}
+          </p>
+        </div>
+
+        <div className="reservation-confirmations" aria-label="Confirmations de récupération">
+          <span className={reservation.buyerConfirmed ? 'is-done' : ''}>
+            <Icon name={reservation.buyerConfirmed ? 'check' : 'clock'} /> Acheteur
+          </span>
+          <span className={reservation.creatorConfirmed ? 'is-done' : ''}>
+            <Icon name={reservation.creatorConfirmed ? 'check' : 'clock'} /> Vendeur
+          </span>
+        </div>
       </div>
 
       <div className="reservation-action">
-        <strong>{formatAr(reservation.offer.price * reservation.quantity)}</strong>
-        {originalPrice !== null && originalPrice > reservation.offer.price && (
-          <span>{formatAr(originalPrice * reservation.quantity)}</span>
-        )}
+        <div className="reservation-price">
+          <strong>{formatAr(reservation.offer.price * reservation.quantity)}</strong>
+          {originalPrice !== null && originalPrice > reservation.offer.price && (
+            <span>{formatAr(originalPrice * reservation.quantity)}</span>
+          )}
+        </div>
+
         {pending && !ownConfirmed && (
           <button
             type="button"
@@ -102,25 +128,29 @@ export function ReservationCard({
             disabled={busy}
             onClick={() => void run(onConfirm)}
           >
-            Confirmer la récupération <Icon name="arrow" />
+            {busy ? 'Confirmation…' : 'Confirmer la récupération'} <Icon name="arrow" />
           </button>
+        )}
+        {pending && ownConfirmed && (
+          <p className="reservation-waiting">En attente de l’autre confirmation.</p>
         )}
         {pending && (
           <button type="button" disabled={busy} onClick={() => void run(onCancel)}>
-            Annuler la réservation
+            {busy ? 'Annulation…' : 'Annuler la réservation'}
           </button>
         )}
+
         <Link className="reservation-detail-link" to={`/offers/${reservation.offer.id}`}>
-          Voir le détail <Icon name="arrow" />
+          Voir l’offre <Icon name="arrow" />
         </Link>
       </div>
 
       {error !== null && (
-        <p role="alert" className="font-semibold text-warn">
+        <p role="alert" className="publish-error reservation-card-error">
           {error}
         </p>
       )}
-      {children}
+      {children ? <div className="reservation-extra">{children}</div> : null}
     </article>
   )
 }

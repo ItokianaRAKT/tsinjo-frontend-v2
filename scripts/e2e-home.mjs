@@ -67,7 +67,7 @@ try {
   expect((await page.locator('.reservation-tabs button').count()) === 2, 'onglets Make')
   expect((await page.locator('.reservations-hero img').count()) === 1, 'visuel réservations')
   expect(
-    (await page.locator('.reservations-hero img').getAttribute('src')).includes('reservation_page-'),
+    (await page.locator('.reservations-hero-photo').getAttribute('src')).includes('reservations_hero_basket-'),
     'photo locale réservations',
   )
 
