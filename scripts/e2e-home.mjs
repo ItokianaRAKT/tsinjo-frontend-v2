@@ -18,15 +18,15 @@ try {
   await page.locator('.hero-title').waitFor()
   expect(
     (await page.locator('.hero-title').innerText()).replace(/\s+/g, ' ') ===
-      'moins de gaspillage, plus de partage',
-    'hero Make',
+      'Moins de gaspillage, plus de partage.',
+    'titre hero',
   )
-  expect((await page.locator('.hero .photo-placeholder.hero-photo').count()) === 1, 'hero Make')
-  const heroImage = await page.locator('.hero-photo').getAttribute('src')
-  expect(heroImage.includes('home_hero-'), 'photo locale dans le hero')
-  expect((await page.getByRole('heading', { name: /À sauver aujourd’hui/ }).count()) === 1, 'offres')
-  expect((await page.locator('.mission-benefits > div').count()) === 3, 'bénéfices mission')
-  expect((await page.locator('.step').count()) === 4, 'quatre étapes')
+  expect((await page.locator('h1.hero-title').count()) === 1, 'hero en h1')
+  const heroImage = await page.locator('.home-hero-photo').getAttribute('src')
+  expect(heroImage.includes('home_hero_crate-'), 'photo locale dans le hero')
+  expect((await page.getByRole('heading', { name: /Des produits frais/ }).count()) === 1, 'offres')
+  expect((await page.locator('.home-values li').count()) === 4, 'quatre engagements')
+  expect((await page.locator('.home-steps li').count()) === 3, 'trois étapes')
   const mask = await page.locator('.papicon').first().evaluate((el) => getComputedStyle(el).maskImage)
   expect(mask.includes('cdn.jsdelivr.net/gh/PapillonApp/Papicons'), 'icônes Papicons via CDN')
 
@@ -45,7 +45,7 @@ try {
     'pilule S’inscrire',
   )
 
-  await page.getByRole('button', { name: /Découvrir les offres/ }).click()
+  await page.getByRole('link', { name: /Découvrir les offres/ }).click()
   await page.getByRole('heading', { name: /Découvrir/ }).waitFor()
   expect(new URL(page.url()).pathname === '/explorer', 'bouton hero -> catalogue')
   expect((await page.locator('.category-list').count()) === 0, 'catégories hors grille')

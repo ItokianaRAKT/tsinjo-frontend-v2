@@ -1,0 +1,111 @@
+/* Accueil (design/home.png). Rythme vertical : multiples de 8px. */
+.figma-page .home-page { --home-gap: clamp(56px, 7vw, 96px); padding-bottom: var(--home-gap); }
+
+/* --- Hero ------------------------------------------------------------ */
+.figma-page .home-hero { position: relative; display: flex; align-items: center; min-height: clamp(520px, 44vw, 640px); }
+.figma-page .home-hero-copy { position: relative; z-index: 1; display: grid; justify-items: start; gap: 24px; padding-block: 56px; }
+.figma-page .home-hero .hero-title { max-width: min(8.2em, 44vw); margin: 0; font: 500 clamp(3rem, 5.6vw, 5.25rem)/1.02 'Fraunces', serif; letter-spacing: -0.035em; }
+.figma-page .home-hero .hero-title em { font-style: italic; color: inherit; }
+.figma-page .home-hero .hero-title .leaf-mark { vertical-align: top; margin-top: -.1em; }
+.figma-page .home-hero-copy > p { max-width: min(30em, 44vw); margin: 0; font-size: 17px; line-height: 1.6; color: var(--color-ink-2); }
+.figma-page .home-hero-actions { display: flex; align-items: center; gap: 32px; margin-top: 8px; }
+.figma-page .home-text-link { color: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.figma-page .home-text-link:hover { color: var(--color-leaf); }
+.figma-page .home-hero-photo { position: absolute; top: 0; right: 0; width: 58%; height: 100%; }
+
+/* --- Engagements ------------------------------------------------------ */
+.figma-page .home-values { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 auto; padding: 32px 0; list-style: none; }
+.figma-page .home-values li { display: grid; justify-items: center; gap: 16px; padding-inline: 16px; text-align: center; font-size: 15px; line-height: 1.45; white-space: pre-line; }
+.figma-page .home-values li + li { border-left: 1px solid var(--line); }
+.figma-page .home-values .papicon { font-size: 30px; }
+
+/* --- Accroche de section (offres, étapes) ----------------------------- */
+.figma-page .home-intro { display: grid; justify-items: start; align-content: start; gap: 16px; }
+.figma-page .home-intro h2 { margin: 0; font: 500 clamp(2rem, 3vw, 2.6rem)/1.08 'Fraunces', serif; letter-spacing: -0.03em; }
+.figma-page .home-intro p { margin: 0 0 8px; font-size: 16px; line-height: 1.55; color: var(--color-ink-2); }
+
+/* --- Offres ----------------------------------------------------------- */
+.figma-page .home-offers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: 40px; align-items: center; padding-top: var(--home-gap); }
+.figma-page .home-offer-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.figma-page .home-offer-empty { grid-column: 1 / -1; margin: 0; padding: 48px 24px; border: 1px dashed var(--line); border-radius: var(--radius-card); text-align: center; color: var(--color-ink-2); }
+.figma-page .home-offer { position: relative; overflow: hidden; border-radius: var(--radius-card); background: var(--cream-2); box-shadow: var(--shadow-card); transition: transform .2s ease; }
+.figma-page .home-offer:hover { transform: translateY(-3px); }
+.figma-page .home-offer-photo { position: relative; aspect-ratio: 4 / 3; }
+.figma-page .home-offer-photo .photo-placeholder { object-fit: cover; }
+.figma-page .home-offer-badge { position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 999px; background: var(--cream-2); font-size: 12px; font-weight: 700; }
+.figma-page .home-offer-fav { position: absolute; z-index: 2; top: 8px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; color: #fff; background: rgba(14, 46, 28, .28); font-size: 20px; cursor: pointer; }
+.figma-page .home-offer-fav[aria-pressed='true'] { color: var(--color-danger); background: var(--cream-2); }
+.figma-page .home-offer-body { display: grid; gap: 6px; padding: 16px 18px 18px; }
+.figma-page .home-offer-body h3 { margin: 0; font: 600 16px/1.3 'Figtree', sans-serif; letter-spacing: 0; }
+.figma-page .home-offer-body h3 a { color: inherit; text-decoration: none; }
+/* Lien étiré : toute la carte est cliquable, le cœur reste au-dessus. */
+.figma-page .home-offer-body h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.figma-page .home-offer-body p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--color-ink-2); }
+.figma-page .home-offer-body .home-offer-price { gap: 10px; margin-top: 6px; color: var(--wine); }
+.figma-page .home-offer-price strong { font-size: 17px; }
+.figma-page .home-offer-price del { font-size: 13px; color: var(--color-ink-2); }
+
+/* --- Impact ----------------------------------------------------------- */
+.figma-page .home-impact { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2.4fr) minmax(0, 1fr); align-items: center; gap: 32px; margin-top: var(--home-gap); overflow: hidden; border-radius: 28px; color: var(--cream); background: var(--wine); }
+.figma-page .home-impact-photo { width: 100%; height: 100%; min-height: 190px; object-fit: cover; border-radius: 0 50% 50% 0 / 0 60% 40% 0; }
+.figma-page .home-impact-stats { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; margin: 0; }
+.figma-page .home-impact-stats div { display: flex; flex-direction: column-reverse; gap: 6px; padding-inline: 24px; }
+.figma-page .home-impact-stats div + div { border-left: 1px solid rgba(255, 255, 255, .25); }
+.figma-page .home-impact-stats dd { margin: 0; font: 500 clamp(2.2rem, 3.6vw, 3.25rem)/1 'Fraunces', serif; }
+.figma-page .home-impact-stats dt { font-size: 13px; font-weight: 600; opacity: .9; }
+.figma-page .home-impact-sign { margin: 0; padding-right: 32px; font: italic 500 26px/1.15 'Fraunces', serif; transform: rotate(-6deg); }
+
+/* --- Étapes ----------------------------------------------------------- */
+.figma-page .home-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: 40px; padding-top: var(--home-gap); }
+.figma-page .home-steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 0; padding: 0; list-style: none; }
+.figma-page .home-steps li { counter-increment: step; position: relative; display: flex; flex-direction: column; gap: 8px; padding-top: 56px; }
+.figma-page .home-steps li::before { content: counter(step); position: absolute; top: 0; left: 0; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--lime); font: 600 17px 'Fraunces', serif; }
+/* Filet reliant les numéros. */
+.figma-page .home-steps li:not(:last-child)::after { content: ''; position: absolute; top: 18px; left: 52px; right: -16px; height: 1px; background: var(--line); }
+.figma-page .home-steps h3 { margin: 0; font: 500 22px/1.2 'Fraunces', serif; }
+.figma-page .home-steps p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--color-ink-2); }
+.figma-page .home-step-icon { display: grid; place-items: center; width: 96px; height: 88px; margin-top: auto; padding-top: 0; border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%; background: color-mix(in srgb, var(--lime) 55%, transparent); font-size: 40px; }
+
+/* --- Rejoindre -------------------------------------------------------- */
+.figma-page .home-join { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 160px; margin-top: var(--home-gap); padding: 32px 48px; overflow: hidden; border-radius: 28px; color: var(--cream); background: var(--wine); }
+.figma-page .home-join-photo { position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 45%); mask: linear-gradient(90deg, transparent, #000 45%); }
+.figma-page .home-join-copy { position: relative; display: grid; gap: 8px; max-width: 34rem; }
+.figma-page .home-join h2 { margin: 0; font: 500 clamp(1.6rem, 2.6vw, 2.2rem)/1.12 'Fraunces', serif; letter-spacing: -0.02em; }
+.figma-page .home-join p { margin: 0; font-size: 15px; opacity: .9; }
+.figma-page .home-join .home-join-cta { position: relative; flex: none; border-color: var(--cream-2); color: var(--wine); background: var(--cream-2); }
+.figma-page .home-join .home-join-cta::before { background: var(--lime); }
+@media (hover: hover) and (pointer: fine) {
+  .figma-page .home-join .home-join-cta:not(:disabled):hover { color: var(--wine); }
+}
+
+/* --- Tablette ---------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .figma-page .home-hero-photo { width: 52%; }
+  .figma-page .home-offers, .figma-page .home-how { grid-template-columns: 1fr; }
+  .figma-page .home-impact { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .figma-page .home-impact-sign { grid-column: 1 / -1; padding: 0 32px 32px; text-align: right; transform: none; }
+}
+
+/* --- Mobile ------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .figma-page .home-hero .hero-title, .figma-page .home-hero-copy > p { max-width: none; }
+  .figma-page .home-hero { flex-direction: column; align-items: stretch; min-height: 0; }
+  .figma-page .home-hero-copy { padding-block: 40px 32px; }
+  .figma-page .home-hero-photo { position: static; order: -1; width: 100%; height: 260px; }
+  .figma-page .home-hero-actions { flex-wrap: wrap; gap: 16px 24px; }
+  .figma-page .home-values { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+  .figma-page .home-values li:nth-child(3) { border-left: 0; }
+  .figma-page .home-offer-list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .figma-page .home-offer { scroll-snap-align: start; }
+  .figma-page .home-impact { grid-template-columns: 1fr; gap: 24px; }
+  .figma-page .home-impact-photo { height: 160px; border-radius: 0 0 50% 50% / 0 0 30% 30%; }
+  .figma-page .home-impact-stats { padding-inline: 8px; }
+  .figma-page .home-impact-stats div { padding-inline: 12px; }
+  .figma-page .home-steps { grid-template-columns: 1fr; }
+  .figma-page .home-steps li:not(:last-child)::after { display: none; }
+  .figma-page .home-steps li { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding-top: 48px; }
+  .figma-page .home-steps h3, .figma-page .home-steps p { grid-column: 1; }
+  .figma-page .home-step-icon { grid-column: 2; grid-row: 1 / span 2; width: 64px; height: 60px; margin: 0; font-size: 28px; }
+  .figma-page .home-join { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+  .figma-page .home-join-photo { width: 100%; opacity: .45; }
+}
